@@ -190,3 +190,10 @@ exports.repsAnnouncement=onCall({region:REGION},async req=>{
  if(!['reviews','announcements'].includes(category)||typeof title!=='string'||!title.trim()||title.length>100||typeof body!=='string'||body.length>240||typeof id!=='string'||id.length>100)throw new HttpsError('invalid-argument','Invalid announcement');
  return repsNotify(category+'-'+id,category,title,body,category==='reviews'?'index.html#review-stories':'index.html');
 });
+
+exports.repsDailyChallenge=onSchedule({region:REGION,schedule:'*/5 12 * * *',timeZone:'Asia/Seoul'},async ()=>{
+ const day=currentSeoulDate(),s=await db.collection('dailyChallenges').doc(day).get();
+ const now=Date.now(),open=s.get('openAt')?.toMillis(),close=s.get('closeAt')?.toMillis();
+ if(!s.exists||!open||!close||now<open||now>=close||now-open>3600000)return;
+ return repsNotify('challenge-'+day,'challenge','🔥 Today’s Daily Challenge is LIVE!','오늘의 데일리 챌린지가 시작됐어요! 2분 안에 몇 문제를 맞힐 수 있을까요?','daily-challenge.html');
+});

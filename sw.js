@@ -27,8 +27,10 @@ self.addEventListener('push', event => {
   if (!event.data) return;
   let payload={};
   try { payload=event.data.json(); } catch (_) { return; }
+  payload=payload.data||payload;
   const title=payload.title||'Reps';
-  const target=new URL('./index.html#review-stories',self.registration.scope).href;
+  const candidate=new URL(payload.path||'./index.html#review-stories',self.registration.scope);
+  const target=candidate.href.startsWith(self.registration.scope)?candidate.href:new URL('./index.html',self.registration.scope).href;
   event.waitUntil(self.registration.showNotification(title,{
     body:payload.body||'오늘의 복습 자료가 준비됐어요!',
     icon:new URL('./icons/icon-192.png',self.registration.scope).href,

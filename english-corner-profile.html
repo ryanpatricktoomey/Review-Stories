@@ -46,7 +46,7 @@ $('form').onsubmit=async e=>{
  e.preventDefault();if(!user)return;
  const nickname=$('nickname').value.trim(),classTime=$('classTime').value;
  if(nickname.length<2||nickname.length>30||!['06:30','07:15','08:45','09:30','10:20','12:00'].includes(classTime)){ $('status').textContent='Enter a nickname (2–30 characters) and select a class.';return}
- try{await db.collection('publicProfiles').doc(user.uid).set({nickname,classTime,emoji:selectedEmoji});location.href='index.html'}
+ try{await db.collection('publicProfiles').doc(user.uid).set({nickname,classTime,emoji:selectedEmoji});location.href=({ 'lesson-files.html':'lesson-files.html','wordbank.html':'wordbank.html','english-corner-notifications.html':'english-corner-notifications.html' })[new URLSearchParams(location.search).get('returnTo')]||'index.html'}
  catch(err){$('status').textContent='Could not save: '+err.message}
 };
 })();

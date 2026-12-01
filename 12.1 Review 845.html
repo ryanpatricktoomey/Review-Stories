@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | In Search of the World's Weakest Coffee</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">☕</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">In Search of the World's Weakest Coffee</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">weak coffee</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">연한 커피</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">bland</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">맛이 밋밋한 / 특색 없는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">expand my vocabulary</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">어휘력을 늘리다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">wood carving</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">목공 조각 / 나무 조각</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">get it out of your system</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">실컷 해 보고 미련을 없애다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">run it's course</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">자연스럽게 진행되다가 끝나다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">go through a phase</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">한동안 특정한 것에 빠지다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">over it</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">더 이상 관심이 없다 / 흥미가 식었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">I got into it</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그거에 빠지게 됐어요</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">I've gotten into it</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그거에 빠지게 됐어요 (현재도 관심이 있다는 느낌)</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Weak vs. bland</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">Weak는 맛이나 농도가 연하다는 뜻이고, bland는 맛에 특별한 특징이 없거나 심심하다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Get it out of your system</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">하고 싶은 일을 충분히 해서 더 이상 하고 싶은 마음이 들지 않게 한다는 뜻이에요. 감정을 실컷 표출할 때도 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Run its course</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">어떤 현상이나 관심사가 억지로 중단되지 않고 자연스럽게 진행되다가 끝나는 것을 의미해요. 여기서 its에는 아포스트로피를 쓰지 않아요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Go through a phase</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">특정한 관심사나 행동에 일시적으로 빠져 있는 시기를 겪는다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Be over it</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">예전에 좋아하거나 신경 쓰던 것에 더 이상 관심이 없거나 감정적으로 미련이 없다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">I got into it vs. I've gotten into it</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">전자는 과거에 관심을 갖게 된 사실에 초점을 두고, 후자는 과거에 생긴 관심과 현재의 연결성을 강조해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">I've recently gotten into finding and reviewing extremely <b class="highlight quiz-target" data-ans="weak coffee" data-kor="연한 커피">weak coffee</b>. It's a surprisingly rewarding hobby, and I genuinely believe there's a huge amount of enjoyment to be found in a disappointing cup of coffee.</p>
+                <p class="mb-6"><b class="highlight quiz-target" data-ans="I got into it" data-kor="그거에 빠지게 됐어요">I got into it</b> completely by accident. I ordered a coffee at a small hotel, and it was so weak that I could barely tell whether it contained coffee at all. I was fascinated. How could someone use actual coffee beans and produce something so <b class="highlight quiz-target" data-ans="bland" data-kor="밋밋한">bland</b>?</p>
+                <p class="mb-6">I started visiting inexpensive cafés and hotel breakfast buffets specifically looking for <b class="highlight quiz-target" data-ans="weak coffee" data-kor="연한 커피">weak coffee</b>. Before I knew it, I was planning entire weekends around potential discoveries.</p>
+                <p class="mb-6">Since <b class="highlight quiz-target" data-ans="I've gotten into it" data-kor="이 취미에 빠진">I've gotten into it</b>, I've become much more sensitive to subtle differences in flavour. I've even started reading professional coffee reviews to <b class="highlight quiz-target" data-ans="expand my vocabulary" data-kor="어휘력을 늘리다">expand my vocabulary</b>. It's surprisingly difficult to describe something that tastes almost like nothing.</p>
+                <p class="mb-6">My current favourite is the coffee at a small furniture store near my house. It's almost completely transparent. The woman who works there has noticed how much I enjoy it and occasionally offers me a second cup.</p>
+                <p class="mb-6">I've dabbled in several hobbies, including <b class="highlight quiz-target" data-ans="wood carving" data-kor="나무 조각">wood carving</b>, but nothing has given me quite the same sense of accomplishment as discovering an exceptionally <b class="highlight quiz-target" data-ans="weak coffee" data-kor="연한 커피">weak coffee</b>.</p>
+                <p class="mb-6">My husband thinks I'm just <b class="highlight quiz-target" data-ans="going through a phase" data-kor="잠깐 빠진 거">going through a phase</b>.</p>
+                <p class="mb-6">“You'll eventually <b class="highlight quiz-target" data-ans="get it out of your system" data-kor="미련도 없어지겠지">get it out of your system</b>,” he told me.</p>
+                <p class="mb-6">He's decided to let my obsession <b class="highlight quiz-target" data-ans="run its course" data-kor="자연스럽게 식을 때까지">run its course</b>. He occasionally comes with me, although I can tell he's pretty much <b class="highlight quiz-target" data-ans="over it" data-kor="흥미를 잃은">over it</b>. Last Saturday, he brought his own coffee in a thermos, which I found a little disappointing.</p>
+                <p class="mb-6">If you're interested in giving this hobby a try, I'd recommend avoiding specialist coffee shops. They're generally too concerned with making good coffee. Instead, look for places where coffee isn't their main business.</p>
+                <p class="mb-6">Furniture stores, small hotels and office waiting rooms are excellent starting points.</p>
+                <p class="mb-6">You'll also want to keep a record of your discoveries. I rate each coffee according to its colour, aroma, temperature and how difficult it is to identify as coffee.</p>
+                <p class="mb-6">I find it strangely addictive, and it really helps me unwind.</p>
+                <p class="mb-6">I'm currently planning a weekend trip to a hotel that has several online complaints about its breakfast coffee. One guest described it as hot water with a slight brown colour.</p>
+                <p class="mb-6">I've already booked a room. I honestly haven't been this excited about a weekend away in years.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">세상에서 가장 연한 커피를 찾아서</p>
+                <p class="mb-6">최근에 아주 <b class="highlight">연한 커피</b>를 찾아다니며 평가하는 취미에 빠졌어요. 의외로 정말 보람 있는 취미인데요. 실망스러운 커피 한 잔에서도 엄청난 즐거움을 발견할 수 있다고 진심으로 생각해요.</p>
+                <p class="mb-6">완전히 우연히 <b class="highlight">빠지게 됐어요</b>. 작은 호텔에서 커피를 주문했는데, 너무 연해서 커피가 들어 있기는 한 건지조차 알기 어려웠어요. 정말 신기했죠. 어떻게 실제 커피 원두를 사용해서 이렇게 <b class="highlight">밋밋한</b> 맛을 만들어 낼 수 있을까요?</p>
+                <p class="mb-6">그때부터 <b class="highlight">연한 커피</b>를 찾기 위해 일부러 저렴한 카페와 호텔 조식 뷔페를 찾아다니기 시작했어요. 정신을 차려 보니 새로운 커피를 발견할 만한 장소를 중심으로 주말 일정 전체를 짜고 있더라고요.</p>
+                <p class="mb-6"><b class="highlight">이 취미에 빠진</b> 후로 미묘한 맛의 차이에 훨씬 민감해졌어요. <b class="highlight">어휘력을 늘리기</b> 위해 전문적인 커피 리뷰까지 읽기 시작했답니다. 거의 아무 맛도 나지 않는 것을 묘사하는 게 의외로 어렵거든요.</p>
+                <p class="mb-6">요즘 제가 가장 좋아하는 커피는 집 근처의 작은 가구점에서 제공하는 커피예요. 거의 투명할 정도랍니다. 그곳에서 일하는 직원분도 제가 커피를 얼마나 좋아하는지 알아차리셨는지 가끔 한 잔 더 주시기도 해요.</p>
+                <p class="mb-6"><b class="highlight">나무 조각</b>을 비롯해 여러 취미를 가볍게 즐겨 봤지만, 유난히 <b class="highlight">연한 커피</b>를 발견했을 때만큼 큰 성취감을 느끼게 해 준 취미는 없었어요.</p>
+                <p class="mb-6">남편은 제가 그냥 <b class="highlight">잠깐 빠진 거</b>라고 생각해요.</p>
+                <p class="mb-6">“실컷 하다 보면 결국 <b class="highlight">미련도 없어지겠지</b>.”</p>
+                <p class="mb-6">남편은 제가 이 취미에 대한 열정이 <b class="highlight">자연스럽게 식을 때까지</b> 내버려 두기로 했어요. 가끔 저와 함께 가기는 하지만, 이제는 거의 <b class="highlight">흥미를 잃은</b> 게 느껴져요. 지난 토요일에는 보온병에 자기 커피를 따로 담아 왔는데, 조금 실망스러웠어요.</p>
+                <p class="mb-6">이 취미를 한번 시작해 보고 싶으시다면 커피 전문점은 피하는 것을 추천해요. 그런 곳은 대체로 맛있는 커피를 만드는 데 너무 신경을 쓰거든요. 대신 커피가 주된 사업이 아닌 곳을 찾아보세요.</p>
+                <p class="mb-6">가구점, 작은 호텔, 사무실 대기 공간은 시작하기에 아주 좋은 장소예요.</p>
+                <p class="mb-6">발견한 커피들을 기록해 두는 것도 좋아요. 저는 커피마다 색깔, 향, 온도, 그리고 커피라는 사실을 얼마나 알아차리기 어려운지를 기준으로 평가한답니다.</p>
+                <p class="mb-6">이상하게 자꾸 하게 되고, 긴장을 풀고 쉬는 데도 정말 도움이 돼요.</p>
+                <p class="mb-6">현재는 조식 커피에 대한 불만이 인터넷에 여러 건 올라와 있는 호텔로 주말 여행을 계획하고 있어요. 한 투숙객은 그곳의 커피를 약간 갈색을 띠는 뜨거운 물이라고 표현했더라고요.</p>
+                <p class="mb-6">이미 객실 예약도 마쳤어요. 정말 몇 년 만에 이렇게 주말 여행이 기대되는지 모르겠어요.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "121845.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

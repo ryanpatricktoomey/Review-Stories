@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Raising Independent Snails</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🐌</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Raising Independent Snails</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">comparatively</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">비교적 / 다른 것과 비교했을 때</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">relatively</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">상대적으로 / 비교적</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">vanity</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">허영심 / 외모나 자신에 대한 지나친 자부심</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">move out</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">독립해서 나가 살다 / 집에서 나가다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">become independent</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">독립하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">financial support</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">경제적 지원</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">what flavor?</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">무슨 맛이에요?</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">live vicariously</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">다른 사람의 경험을 통해 대리 만족을 느끼다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">self reliant</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">자립적인 / 남에게 의존하지 않는</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Comparatively vs. relatively</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">둘 다 ‘비교적’이라는 뜻이에요. Comparatively는 다른 대상과의 비교를 조금 더 강조하고, relatively는 일반적인 기준에 비해 어느 정도 그렇다는 의미로 자주 사용돼요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Vanity</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">자신의 외모, 능력, 성취 등을 지나치게 자랑스럽게 여기거나 남들에게 잘 보이고 싶어 하는 마음이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Live vicariously through someone</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">자신이 직접 경험하지 않고 다른 사람의 경험을 통해 대리 만족을 느낀다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Self-reliant</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">다른 사람의 도움에 의존하지 않고 스스로 문제를 해결하거나 생활할 수 있다는 뜻이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">I've recently gotten into building fully furnished apartments for garden snails. I know it sounds a little unusual, but I genuinely think more people should give it a try.</p>
+                <p class="mb-6">It started with a snail I found on my balcony. I made a small shelter for him out of an old flowerpot, and before I knew it, I was making miniature furniture.</p>
+                <p class="mb-6">I'm now responsible for eight snails, each with its own apartment. I've even built a communal dining area where they can enjoy meals together.</p>
+                <p class="mb-6">Snails are <b class="highlight quiz-target" data-ans="relatively" data-kor="비교적">relatively</b> easy to look after, and building their furniture is <b class="highlight quiz-target" data-ans="comparatively" data-kor="다른 것과 비교했을 때">comparatively</b> inexpensive. Most of my materials come from things people throw away.</p>
+                <p class="mb-6">What I find really satisfying is watching young snails <b class="highlight quiz-target" data-ans="move out" data-kor="독립해서 나가다">move out</b> of the shared enclosure and <b class="highlight quiz-target" data-ans="become independent" data-kor="독립하다">become independent</b>. Obviously, they still rely on me for food and housing, but I'm hoping to raise increasingly <b class="highlight quiz-target" data-ans="self-reliant" data-kor="자립적인">self-reliant</b> snails.</p>
+                <p class="mb-6">My daughter recently <b class="highlight quiz-target" data-ans="moved out" data-kor="독립했다">moved out</b> of our family home and no longer needs much <b class="highlight quiz-target" data-ans="financial support" data-kor="경제적 지원">financial support</b>. This means I have considerably more money available for snail furniture.</p>
+                <p class="mb-6">She thinks I'm trying to <b class="highlight quiz-target" data-ans="live vicariously" data-kor="대리 만족을 느끼다">live vicariously</b> through my snails because I miss looking after her. Personally, I think she's overthinking it.</p>
+                <p class="mb-6">I've also been dabbling in snail nutrition. I recently served my snails three different kinds of vegetable purée. When my wife saw me preparing their dinner, she asked, “<b class="highlight quiz-target" data-ans="What flavor?" data-kor="무슨 맛이야?">What flavor?</b>”</p>
+                <p class="mb-6">She thought I was making soup for us. She was understandably disappointed.</p>
+                <p class="mb-6">One thing I particularly admire about snails is their complete lack of <b class="highlight quiz-target" data-ans="vanity" data-kor="허영심">vanity</b>. You can spend hours decorating their apartments, but they don't care how impressive their homes look. They're perfectly happy sleeping underneath a piece of lettuce.</p>
+                <p class="mb-6">There's something about watching a snail slowly explore a room you've spent hours building that I find incredibly satisfying. It really helps me unwind.</p>
+                <p class="mb-6">If you're interested in picking up this hobby, I'd recommend starting with a simple shelter and a suitable enclosure. Don't spend too much money on furniture until you've worked out what your snails actually need.</p>
+                <p class="mb-6">My wife thinks it might just be a phase, but I think I'll stick with it. I'm currently working on a retirement community for elderly snails.</p>
+                <p class="mb-6">I'd love to build a little public library for them, too. Obviously, they won't read the books, but I think it would make the neighbourhood feel more complete.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">독립적인 달팽이 키우기</p>
+                <p class="mb-6">최근에 정원 달팽이들을 위해 가구까지 완벽하게 갖춘 아파트를 만드는 취미에 빠졌어요. 조금 특이하게 들린다는 건 알지만, 정말 더 많은 사람이 한번 해봤으면 좋겠어요.</p>
+                <p class="mb-6">발코니에서 발견한 달팽이 한 마리로 시작됐어요. 오래된 화분으로 작은 쉼터를 만들어 줬는데, 정신을 차려 보니 미니어처 가구까지 만들고 있더라고요.</p>
+                <p class="mb-6">지금은 달팽이 여덟 마리를 돌보고 있는데, 각각 자기 아파트가 있어요. 함께 식사를 즐길 수 있도록 공동 식사 공간까지 만들었답니다.</p>
+                <p class="mb-6">달팽이는 <b class="highlight">비교적</b> 돌보기 쉽고, 가구를 만드는 데 드는 비용도 <b class="highlight">다른 취미에 비해</b> 저렴해요. 대부분의 재료는 사람들이 버리는 물건에서 구해요.</p>
+                <p class="mb-6">제가 정말 뿌듯함을 느끼는 순간은 어린 달팽이들이 공동 사육 공간에서 <b class="highlight">나와</b> <b class="highlight">독립하는</b> 모습을 볼 때예요. 물론 여전히 먹을 것과 살 곳은 저에게 의존하고 있지만, 점점 더 <b class="highlight">자립적인</b> 달팽이로 키우고 싶어요.</p>
+                <p class="mb-6">최근에 딸이 집에서 <b class="highlight">독립했고</b>, 이제는 <b class="highlight">경제적인 지원</b>도 많이 필요하지 않아요. 덕분에 달팽이 가구에 쓸 수 있는 돈이 상당히 많아졌어요.</p>
+                <p class="mb-6">딸은 제가 자신을 돌보던 시절이 그리워서 달팽이들을 통해 <b class="highlight">대리 만족을 느끼려는</b> 거라고 생각해요. 개인적으로는 너무 깊게 생각하는 것 같아요.</p>
+                <p class="mb-6">요즘은 달팽이 영양학도 가볍게 공부하고 있어요. 최근에는 달팽이들에게 채소를 갈아 만든 퓌레 세 종류를 대접했어요. 제가 저녁 식사를 준비하는 모습을 본 아내가 물었죠.</p>
+                <p class="mb-6">“<b class="highlight">무슨 맛이야?</b>”</p>
+                <p class="mb-6">아내는 제가 우리 부부를 위한 수프를 만드는 줄 알았어요. 당연히 실망했죠.</p>
+                <p class="mb-6">제가 달팽이들에게서 특히 높이 평가하는 점은 <b class="highlight">허영심</b>이 전혀 없다는 거예요. 몇 시간 동안 아파트를 꾸며 줘도 자기 집이 얼마나 멋져 보이는지 전혀 신경 쓰지 않아요. 상추 한 장 밑에서 자는 것만으로도 충분히 행복해하죠.</p>
+                <p class="mb-6">몇 시간에 걸쳐 만든 방을 달팽이가 천천히 탐색하는 모습을 보고 있으면 뭔가 엄청난 만족감이 느껴져요. 긴장을 풀고 쉬는 데 정말 도움이 된답니다.</p>
+                <p class="mb-6">이 취미를 시작해 보고 싶다면 간단한 쉼터와 적절한 사육 공간부터 마련하는 것을 추천해요. 달팽이들에게 실제로 무엇이 필요한지 파악하기 전까지는 가구에 너무 많은 돈을 쓰지 마세요.</p>
+                <p class="mb-6">아내는 제가 그냥 잠깐 빠진 것일 수도 있다고 생각하지만, 저는 계속할 것 같아요. 현재는 나이 든 달팽이들을 위한 은퇴자 마을을 만들고 있어요.</p>
+                <p class="mb-6">작은 공공 도서관도 만들어 주고 싶어요. 물론 달팽이들이 책을 읽지는 않겠지만, 도서관이 있으면 마을이 한층 더 완성된 느낌이 들 것 같거든요.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "121715.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

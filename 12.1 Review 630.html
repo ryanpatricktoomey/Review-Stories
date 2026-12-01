@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Most Exciting Aisle in the Supermarket</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🛒</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Most Exciting Aisle in the Supermarket</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">dip my feet into it</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">가볍게 한번 시작해 보다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">if she lets me</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그녀가 허락해 준다면</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">nutcracker</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">호두까기 인형 / 호두까기 도구</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">cuckoo clock</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">뻐꾸기시계</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">russian nesting dolls</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">러시아 마트료시카 인형</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">grape variety</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">포도 품종</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Dip my feet into it</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">새로운 활동을 본격적으로 시작하기 전에 가볍게 경험해 본다는 의미예요. 다만 원어민들은 dip my toes into it 또는 dip my toe in the water라는 표현을 더 자연스럽게 사용해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">If she lets me</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">상대방이 어떤 행동을 하도록 허락해 준다는 뜻이에요. let + 사람 + 동사원형 구조이며, 무엇을 허락하는지 문맥상 분명하면 뒤의 동사를 생략할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Russian nesting dolls</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">크기가 다른 인형들이 하나씩 포개어 들어가는 러시아 전통 목각 인형이에요. Nest는 여기서 물건이 서로 포개어 들어간다는 뜻이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">I’ve recently gotten into weighing individual grapes at the supermarket, and I honestly don’t think I’ve ever enjoyed a hobby this much.</p>
+                <p class="mb-6">It started with a conversation about wine. A coworker told me that every <b class="highlight quiz-target" data-ans="grape variety" data-kor="포도 품종">grape variety</b> has slightly different characteristics, and I became curious about their weight. I bought a small digital scale just to <b class="highlight quiz-target" data-ans="dip my toes into it" data-kor="가볍게 한번 시작해 보다">dip my toes into it</b>. Within a week, I was hooked.</p>
+                <p class="mb-6">You wouldn’t believe how exciting it is to find an unusually heavy grape. My personal record is 24 grams. I still have a photo of it on my phone, and I occasionally show it to people at work.</p>
+                <p class="mb-6">What I love most about this hobby is that you never know what you’re going to find. Two grapes can look almost identical but have completely different weights. I find it strangely addictive.</p>
+                <p class="mb-6">My wife thinks it might just be a phase. I went through a <b class="highlight quiz-target" data-ans="cuckoo clock" data-kor="뻐꾸기시계">cuckoo clock</b> phase last winter, followed by a brief period of collecting <b class="highlight quiz-target" data-ans="nutcrackers" data-kor="호두까기 인형">nutcrackers</b>. I also spent several months trying to find the smallest commercially available set of <b class="highlight quiz-target" data-ans="Russian nesting dolls" data-kor="러시아 마트료시카 인형">Russian nesting dolls</b>.</p>
+                <p class="mb-6">But this one might actually last.</p>
+                <p class="mb-6">I’ve gone down a bit of a grape-growing rabbit hole lately. I’ve started keeping a spreadsheet with the weight, colour, variety, price and country of origin of every grape I measure. I've even started buying grapes that I don't particularly enjoy eating because I'm interested in their weight.</p>
+                <p class="mb-6">My wife and I are planning a holiday in Italy next spring. There’s a grape farm I’d love to visit, <b class="highlight quiz-target" data-ans="if she lets me" data-kor="그녀가 허락해 준다면">if she lets me</b> spend an entire afternoon there.</p>
+                <p class="mb-6">If you're looking for a hobby that helps you unwind, I genuinely recommend grape weighing. You don't need expensive equipment, special training or even particularly good grapes. In fact, ordinary supermarket grapes are perfect for beginners.</p>
+                <p class="mb-6">My biggest piece of advice is to weigh your grapes before eating them. There's nothing more frustrating than realising you've just eaten what could have been a personal record.</p>
+                <p class="mb-6">I also recommend weighing your grapes at home. Supermarket employees tend to get concerned when you've been standing in the fruit section for forty minutes.</p>
+                <p class="mb-6">I'm hoping to get my brother into it over Christmas. I've already bought him a digital scale and prepared a beginner's spreadsheet.</p>
+                <p class="mb-6">I really hope he enjoys it. It would be wonderful to finally have someone to discuss my results with.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">슈퍼마켓에서 가장 신나는 코너</p>
+                <p class="mb-6">최근에 슈퍼마켓에서 파는 포도의 무게를 한 알씩 재는 취미에 빠졌는데요. 정말이지 이렇게까지 즐거웠던 취미는 없었던 것 같아요.</p>
+                <p class="mb-6">와인에 관한 대화에서 시작됐어요. 직장 동료가 <b class="highlight">포도 품종</b>마다 조금씩 다른 특징이 있다고 알려 줬는데, 포도의 무게가 궁금해지더라고요. <b class="highlight">가볍게 한번 시작해 보려고</b> 작은 디지털 저울을 샀어요. 일주일도 안 돼서 완전히 빠져 버렸죠.</p>
+                <p class="mb-6">유난히 무거운 포도알을 발견하는 게 얼마나 신나는 일인지 상상도 못 하실 거예요. 제 개인 최고 기록은 24그램이에요. 아직도 휴대폰에 그 포도 사진을 가지고 있고, 가끔 직장 사람들에게 보여 주기도 해요.</p>
+                <p class="mb-6">이 취미에서 가장 마음에 드는 점은 무엇을 발견하게 될지 전혀 알 수 없다는 거예요. 거의 똑같이 생긴 포도알 두 개의 무게가 완전히 다를 수도 있거든요. 이상하게 자꾸 하게 돼요.</p>
+                <p class="mb-6">아내는 제가 그냥 잠깐 빠진 것일 수도 있다고 생각해요. 지난겨울에는 한동안 <b class="highlight">뻐꾸기시계</b>에 빠졌고, 그 후에는 잠깐 <b class="highlight">호두까기 인형</b>을 수집했거든요. 시중에서 판매되는 가장 작은 <b class="highlight">러시아 마트료시카 인형</b> 세트를 찾는 데 몇 달을 보내기도 했어요.</p>
+                <p class="mb-6">하지만 이 취미는 진짜 오래갈 수도 있을 것 같아요.</p>
+                <p class="mb-6">요즘은 포도 재배에 관한 정보를 계속 찾아보다가 꽤 깊이 빠졌어요. 제가 무게를 재는 모든 포도의 무게, 색깔, 품종, 가격, 원산지를 스프레드시트에 기록하기 시작했어요. 심지어 무게가 궁금하다는 이유로 별로 먹고 싶지도 않은 포도까지 사기 시작했답니다.</p>
+                <p class="mb-6">아내와 저는 내년 봄에 이탈리아로 휴가를 갈 계획이에요. 꼭 방문하고 싶은 포도 농장이 있는데, <b class="highlight">아내가 제가 그곳에서 오후 내내 시간을 보내도록 허락해 준다면</b> 좋겠어요.</p>
+                <p class="mb-6">긴장을 풀고 쉴 수 있는 취미를 찾고 계신다면 포도 무게 재기를 진심으로 추천해요. 비싼 장비도, 특별한 훈련도, 심지어 특별히 좋은 포도도 필요하지 않아요. 사실 평범한 슈퍼마켓 포도가 초보자에게는 딱이에요.</p>
+                <p class="mb-6">제가 드리고 싶은 가장 중요한 조언은 포도를 먹기 전에 무게부터 재라는 거예요. 개인 최고 기록을 경신할 수도 있었던 포도를 방금 먹어 버렸다는 사실을 깨닫는 것만큼 속상한 일은 없거든요.</p>
+                <p class="mb-6">그리고 포도의 무게는 집에서 재는 것을 추천해요. 과일 코너에 40분 동안 서 있으면 슈퍼마켓 직원들이 걱정하기 시작하더라고요.</p>
+                <p class="mb-6">크리스마스 연휴에는 제 형제도 이 취미에 빠지게 해 볼 생각이에요. 이미 디지털 저울을 사 놓았고 초보자용 스프레드시트도 준비해 뒀어요.</p>
+                <p class="mb-6">정말 재미있어했으면 좋겠어요. 드디어 제 측정 결과에 대해 이야기를 나눌 사람이 생긴다면 정말 좋을 것 같거든요.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "121630.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

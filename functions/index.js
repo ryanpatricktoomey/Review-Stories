@@ -147,3 +147,46 @@ exports.sendReviewReady = onCall({
     throw new HttpsError('internal','Unable to complete notification delivery. Check Firebase Functions logs before retrying.');
   }
 });
+
+ 
+// FCM device registration: authenticated, profile-gated, server-owned tokens.
+const {getMessaging}=require('firebase-admin/messaging');
+const {onDocumentCreated}=require('firebase-functions/v2/firestore');
+const {onSchedule}=require('firebase-functions/v2/scheduler');
+const categories=['lessons','reviews','challenge','replies','announcements'];
+exports.registerRepsPush=onCall({region:REGION},async req=>{
+ const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first');
+ const {token,preferences,remove}=req.data||{};
+ if(typeof token!=='string'||token.length<20||token.length>4096)throw new HttpsError('invalid-argument','Invalid token');
+ const ref=db.collection('repsPushDevices').doc(subId(token));
+ if(remove){await db.runTransaction(async t=>{const s=await t.get(ref);if(s.get('uid')===uid)t.delete(ref)});return {ok:true}}
+ const p=await db.collection('publicProfiles').doc(uid).get();
+ if(!p.get('nickname')||!p.get('classTime'))throw new HttpsError('failed-precondition','Complete your profile');
+ await ref.set({uid,token,preferences:Object.fromEntries(categories.map(k=>[k,preferences?.[k]===true])),updatedAt:FieldValue.serverTimestamp()});
+ return {ok:true};
+});
+async function repsNotify(id,category,title,body,path,uid=null,month=null){
+ const lock=db.collection('repsPushEvents').doc(subId(id));
+ try{await lock.create({category,createdAt:FieldValue.serverTimestamp()})}catch(e){if(e.code===6)return {duplicate:true};throw e}
+ let query=db.collection('repsPushDevices').where('preferences.'+category,'==',true);
+ if(uid)query=query.where('uid','==',uid);
+ const snap=await query.get(),devices=[];
+ const members=month?await db.collection('lessonMonths').doc(month).collection('members').get():null;
+ const active=members?new Set(members.docs.filter(d=>d.get('active')===true).map(d=>d.id)):null;
+ for(const d of snap.docs)if(!active||active.has(d.get('uid')))devices.push(d);
+ let sent=0,failed=0;
+ for(let i=0;i<devices.length;i+=500){
+ const chunk=devices.slice(i,i+500);
+ const result=await getMessaging().sendEachForMulticast({tokens:chunk.map(d=>d.get('token')),data:{title,body,path,tag:id},webpush:{headers:{TTL:'43200'}}});
+ sent+=result.successCount;failed+=result.failureCount;
+ await Promise.all(result.responses.map((r,j)=>['messaging/registration-token-not-registered','messaging/invalid-registration-token'].includes(r.error?.code)?chunk[j].ref.delete():Promise.resolve()));
+ }
+ await lock.update({sent,failed,finishedAt:FieldValue.serverTimestamp()});return {sent,failed};
+}
+exports.repsLessonPublished=onDocumentCreated({region:REGION,document:'lessonMonths/{month}/packs/{pack}'},async e=>repsNotify('lesson-'+e.params.month+'-'+e.params.pack,'lessons','📚 새로운 수업 자료가 올라왔어요!','다음 수업 자료를 확인해 보세요.','lesson-files.html',null,e.params.month));
+exports.repsReplyPublished=onDocumentCreated({region:REGION,document:'notifications/{uid}/items/{item}'},async e=>repsNotify('reply-'+e.params.uid+'-'+e.params.item,'replies','💬 새로운 답글이 달렸어요!','English Corner에서 확인해 보세요.','english-corner-notifications.html',e.params.uid));
+exports.repsAnnouncement=onCall({region:REGION},async req=>{
+ ensureTeacher(req);const {category,title,body,id}=req.data||{};
+ if(!['reviews','announcements'].includes(category)||typeof title!=='string'||!title.trim()||title.length>100||typeof body!=='string'||body.length>240||typeof id!=='string'||id.length>100)throw new HttpsError('invalid-argument','Invalid announcement');
+ return repsNotify(category+'-'+id,category,title,body,category==='reviews'?'index.html#review-stories':'index.html');
+});

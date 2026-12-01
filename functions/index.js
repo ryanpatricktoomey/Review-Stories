@@ -37,13 +37,13 @@ exports.registerRepsPush=onCall({maxInstances:3,region:REGION},async req=>{
 });
 async function repsNotify(id,category,title,body,path,uid=null,month=null){
  const lock=db.collection('repsPushEvents').doc(subId(id));
- try{await lock.create({category,createdAt:FieldValue.serverTimestamp()})}catch(e){if(e.code===6)return {duplicate:true};throw e}
+ try{await lock.create({category,createdAt:FieldValue.serverTimestamp()})}catch(e){if(e.code===6||e.code==='already-exists')return {duplicate:true};throw e}
  let query=db.collection('repsPushDevices').where('preferences.'+category,'==',true);
- if(uid)query=query.where('uid','==',uid);
+ if(uid)query=db.collection('repsPushDevices').where('uid','==',uid);
  const snap=await query.get(),devices=[];
  const members=month?await db.collection('lessonMonths').doc(month).collection('members').get():null;
  const active=members?new Set(members.docs.filter(d=>d.get('active')===true).map(d=>d.id)):null;
- for(const d of snap.docs)if(!active||active.has(d.get('uid')))devices.push(d);
+ for(const d of snap.docs)if(d.get('preferences.'+category)===true&&(!active||active.has(d.get('uid'))))devices.push(d);
  let sent=0,failed=0;
  for(let i=0;i<devices.length;i+=500){
  const chunk=devices.slice(i,i+500);
@@ -71,6 +71,7 @@ exports.repsDailyChallenge=onSchedule({maxInstances:3,region:REGION,schedule:'*/
 exports.repsReviewReady=onSchedule({maxInstances:3,region:REGION,schedule:'*/5 12-22 * * *',timeZone:'Asia/Seoul'},async ()=>{
  const day=currentSeoulDate(),[y,m,d]=day.split('-'),date=Number(m)+'.'+Number(d);
  const id='reviews-'+day;
+ if(!(await db.collection('dailyChallenges').doc(day).get()).exists)return;
  if((await db.collection('repsPushEvents').doc(subId(id)).get()).exists)return;
  const base=ORIGIN+'/Review-Stories/';
  const ready=await Promise.all(['630','715','845','1020','1200'].map(async time=>{
@@ -80,7 +81,7 @@ exports.repsReviewReady=onSchedule({maxInstances:3,region:REGION,schedule:'*/5 1
  if(!match)return false;
  const audio=new URL(match[1],base);if(!audio.href.startsWith(base))return false;
  const a=await fetch(audio,{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(15000)});
- return a.ok&&Number(a.headers.get('content-length'))>0;
+ return a.ok&&!String(a.headers.get('content-type')).includes('text/html')&&Number(a.headers.get('content-length'))>0;
  }));
  if(ready.every(Boolean))return repsNotify(id,'reviews','Today’s Review Stories Are Ready!','오늘의 복습 스토리가 올라왔어요!','index.html#review-stories');
 });

@@ -210,6 +210,7 @@
         auth.onAuthStateChanged(async user => {
             document.getElementById('loading-screen').classList.add('hidden');
             if (user) {
+                try { const p=await db.collection('publicProfiles').doc(user.uid).get(); if(auth.currentUser?.uid!==user.uid)return; if(!p.data()?.nickname||!p.data()?.classTime){location.href='english-corner-profile.html?setup=1&returnTo=wordbank.html';return} } catch(e){alert('Unable to check your profile. Please reload.');return}
                 currentUser = user;
                 document.getElementById('signin-screen').classList.add('hidden');
                 document.getElementById('app').classList.remove('hidden');

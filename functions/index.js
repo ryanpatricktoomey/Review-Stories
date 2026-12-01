@@ -55,6 +55,14 @@ async function repsNotify(id,category,title,body,path,uid=null,month=null){
 }
 exports.repsLessonPublished=onDocumentCreated({maxInstances:3,region:REGION,document:'lessonMonths/{month}/packs/{pack}'},async e=>repsNotify('lesson-'+e.params.month+'-'+e.params.pack,'lessons','New Lesson Files Are Ready!','새로운 수업 자료가 올라왔어요!','lesson-files.html',null,e.params.month));
 exports.repsReplyPublished=onDocumentCreated({maxInstances:3,region:REGION,document:'notifications/{uid}/items/{item}'},async e=>repsNotify('reply-'+e.params.uid+'-'+e.params.item,'replies','You\'ve Got a New Reply!','새로운 답글을 확인해 보세요!','english-corner-notifications.html',e.params.uid));
+exports.repsShoutoutReply=onDocumentCreated({maxInstances:3,region:REGION,document:'shoutouts/{week}/posts/{post}/replies/{reply}'},async e=>{
+ const reply=e.data?.data();if(!reply?.uid)return;
+ const post=e.data.ref.parent.parent;
+ const owner=(await post.get()).get('uid');
+ if(!owner||owner===reply.uid)return;
+ const ref=db.collection('notifications').doc(owner).collection('items').doc('shoutout-'+e.params.reply);
+ try{await ref.create({collectionName:'shoutouts',activityId:e.params.week,responseUid:e.params.post,replyId:e.params.reply,senderUid:reply.uid,nickname:reply.nickname||'Someone',emoji:reply.emoji||'💬',text:reply.text||'',read:false,createdAt:FieldValue.serverTimestamp()})}catch(err){if(err.code!==6&&err.code!=='already-exists')throw err}
+});
 exports.repsAnnouncement=onCall({maxInstances:3,region:REGION},async req=>{
  ensureTeacher(req);const {category,title,body,id}=req.data||{};
  if(!['reviews','announcements'].includes(category)||typeof title!=='string'||!title.trim()||title.length>100||typeof body!=='string'||body.length>240||typeof id!=='string'||id.length>100)throw new HttpsError('invalid-argument','Invalid announcement');

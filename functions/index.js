@@ -58,10 +58,21 @@ exports.repsReplyPublished=onDocumentCreated({maxInstances:3,region:REGION,docum
 exports.repsShoutoutReply=onDocumentCreated({maxInstances:3,region:REGION,document:'shoutouts/{week}/posts/{post}/replies/{reply}'},async e=>{
  const reply=e.data?.data();if(!reply?.uid)return;
  const post=e.data.ref.parent.parent;
- const owner=(await post.get()).get('uid');
+ const owner=reply.targetReplyId?(await post.collection('replies').doc(reply.targetReplyId).get()).get('uid'):(await post.get()).get('uid');
  if(!owner||owner===reply.uid)return;
  const ref=db.collection('notifications').doc(owner).collection('items').doc('shoutout-'+e.params.reply);
  try{await ref.create({collectionName:'shoutouts',activityId:e.params.week,responseUid:e.params.post,replyId:e.params.reply,senderUid:reply.uid,nickname:reply.nickname||'Someone',emoji:reply.emoji||'💬',text:reply.text||'',read:false,createdAt:FieldValue.serverTimestamp()})}catch(err){if(err.code!==6&&err.code!=='already-exists')throw err}
+});
+exports.repsTargetShoutoutReply=onCall({region:REGION,maxInstances:3},async req=>{
+ const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first');
+ const {week,post,target,text}=req.data||{};
+ if(week!==(()=>{const d=new Date(currentSeoulDate()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)})()||![post,target].every(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x))||typeof text!=='string'||!text.trim()||text.length>500)throw new HttpsError('invalid-argument','Invalid reply');
+ const p=db.collection('shoutouts').doc(week).collection('posts').doc(post);
+ const [profile,parent,recipient]=await Promise.all([db.collection('publicProfiles').doc(uid).get(),p.get(),p.collection('replies').doc(target).get()]);
+ if(!profile.get('nickname')||!profile.get('classTime')||!parent.exists||!recipient.exists)throw new HttpsError('failed-precondition','Profile or reply unavailable');
+ const message='@'+(recipient.get('uid')===TEACHER_UID?'Ryan쌤':recipient.get('nickname')||'Student')+' '+text.trim();
+ if(message.length>500)throw new HttpsError('invalid-argument','Reply must be 500 characters or fewer');
+ await p.collection('replies').add({uid,nickname:profile.get('nickname'),classTime:profile.get('classTime'),emoji:profile.get('emoji')||'😊',text:message,targetReplyId:target,createdAt:FieldValue.serverTimestamp()});return {ok:true};
 });
 exports.repsAnnouncement=onCall({maxInstances:3,region:REGION},async req=>{
  ensureTeacher(req);const {category,title,body,id}=req.data||{};

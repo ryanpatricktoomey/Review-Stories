@@ -183,8 +183,8 @@ async function repsNotify(id,category,title,body,path,uid=null,month=null){
  }
  await lock.update({sent,failed,finishedAt:FieldValue.serverTimestamp()});return {sent,failed};
 }
-exports.repsLessonPublished=onDocumentCreated({region:REGION,document:'lessonMonths/{month}/packs/{pack}'},async e=>repsNotify('lesson-'+e.params.month+'-'+e.params.pack,'lessons','📚 새로운 수업 자료가 올라왔어요!','다음 수업 자료를 확인해 보세요.','lesson-files.html',null,e.params.month));
-exports.repsReplyPublished=onDocumentCreated({region:REGION,document:'notifications/{uid}/items/{item}'},async e=>repsNotify('reply-'+e.params.uid+'-'+e.params.item,'replies','💬 새로운 답글이 달렸어요!','English Corner에서 확인해 보세요.','english-corner-notifications.html',e.params.uid));
+exports.repsLessonPublished=onDocumentCreated({region:REGION,document:'lessonMonths/{month}/packs/{pack}'},async e=>repsNotify('lesson-'+e.params.month+'-'+e.params.pack,'lessons','New Lesson Files Are Ready!','새로운 수업 자료가 올라왔어요!','lesson-files.html',null,e.params.month));
+exports.repsReplyPublished=onDocumentCreated({region:REGION,document:'notifications/{uid}/items/{item}'},async e=>repsNotify('reply-'+e.params.uid+'-'+e.params.item,'replies','You\'ve Got a New Reply!','새로운 답글을 확인해 보세요!','english-corner-notifications.html',e.params.uid));
 exports.repsAnnouncement=onCall({region:REGION},async req=>{
  ensureTeacher(req);const {category,title,body,id}=req.data||{};
  if(!['reviews','announcements'].includes(category)||typeof title!=='string'||!title.trim()||title.length>100||typeof body!=='string'||body.length>240||typeof id!=='string'||id.length>100)throw new HttpsError('invalid-argument','Invalid announcement');
@@ -195,5 +195,22 @@ exports.repsDailyChallenge=onSchedule({region:REGION,schedule:'*/5 12 * * *',tim
  const day=currentSeoulDate(),s=await db.collection('dailyChallenges').doc(day).get();
  const now=Date.now(),open=s.get('openAt')?.toMillis(),close=s.get('closeAt')?.toMillis();
  if(!s.exists||!open||!close||now<open||now>=close||now-open>3600000)return;
- return repsNotify('challenge-'+day,'challenge','🔥 Today’s Daily Challenge is LIVE!','오늘의 데일리 챌린지가 시작됐어요! 2분 안에 몇 문제를 맞힐 수 있을까요?','daily-challenge.html');
+ return repsNotify('challenge-'+day,'challenge','Today’s Daily Challenge Is LIVE!','지금 도전해 보세요!','daily-challenge.html');
+});
+
+exports.repsReviewReady=onSchedule({region:REGION,schedule:'*/5 12-22 * * *',timeZone:'Asia/Seoul'},async ()=>{
+ const day=currentSeoulDate(),[y,m,d]=day.split('-'),date=Number(m)+'.'+Number(d);
+ const id='reviews-'+day;
+ if((await db.collection('repsPushEvents').doc(subId(id)).get()).exists)return;
+ const base=ORIGIN+'/Review-Stories/';
+ const ready=await Promise.all(['630','715','845','1020','1200'].map(async time=>{
+ const res=await fetch(base+encodeURIComponent(date+' Review '+time+'.html'),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!res.ok)return false;
+ const html=await res.text(),match=html.match(/\.src\s*=\s*["']([^"']+\.(?:m4a|mp3))["']/i);
+ if(!match)return false;
+ const audio=new URL(match[1],base);if(!audio.href.startsWith(base))return false;
+ const a=await fetch(audio,{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(15000)});
+ return a.ok&&Number(a.headers.get('content-length'))>0;
+ }));
+ if(ready.every(Boolean))return repsNotify(id,'reviews','Today’s Review Stories Are Ready!','오늘의 복습 스토리가 올라왔어요!','index.html#review-stories');
 });

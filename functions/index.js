@@ -84,3 +84,8 @@ exports.repsReviewReady=onSchedule({maxInstances:3,region:REGION,schedule:'*/5 1
  }));
  if(ready.every(Boolean))return repsNotify(id,'reviews','Today’s Review Stories Are Ready!','오늘의 복습 스토리가 올라왔어요!','index.html#review-stories');
 });
+
+exports.repsTestPush=onCall({region:REGION,maxInstances:1},async req=>{
+ ensureTeacher(req);
+ return repsNotify('test-'+crypto.randomUUID(),'announcements','A Message from Ryan쌤','Reps 알림 테스트입니다!','index.html',req.auth.uid);
+});

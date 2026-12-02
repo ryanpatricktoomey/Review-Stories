@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Can Money Buy a Better Winter?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🛷</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Can Money Buy a Better Winter?</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">flash flood</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">돌발 홍수 / 갑작스러운 홍수</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">muffler</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">목도리</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">my ears are gonna fall off</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">귀가 떨어져 나갈 것 같아</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">freeze off</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">얼어서 떨어져 나가다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">mulled wine</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">뱅쇼 / 향신료와 과일을 넣고 따뜻하게 데운 와인</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">cold draft</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">틈새로 들어오는 찬바람</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">sledding</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">썰매 타기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">arboretum</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">수목원</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">basin</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">분지 / 대야</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">the original</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">원조</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">the first</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">최초의 것 / 첫 번째</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">tourist trap</td>
+                    <td class="p-4 md:p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">관광객을 상대로 바가지를 씌우는 관광 명소</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Muffler</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">목도리라는 뜻이 있지만, 일상 영어에서는 scarf가 더 흔해요. 미국 영어에서는 자동차의 소음기를 뜻하기도 해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">My ears are gonna fall off / freeze off</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">너무 추울 때 사용하는 과장된 표현이에요. <i>My toes are going to freeze off!</i>처럼 다른 신체 부위에도 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Basin</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">대야라는 뜻 외에도 주변이 높은 지형으로 둘러싸인 낮은 지역인 ‘분지’를 뜻해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">The original vs. the first</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">The original은 모방품이 아닌 원조라는 점을, the first는 시간 순서상 최초라는 점을 강조해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Tourist trap</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">관광객을 대상으로 지나치게 높은 가격을 받거나 가격에 비해 별로 볼 것이 없는 관광지를 부정적으로 표현하는 말이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Winter Living Magazine — Consumer Special</p>
+                <p class="mb-6">From freezing ears to boring weekends, winter presents plenty of business opportunities. I tested five unusual inventions and services to see whether they could genuinely improve my winter.</p>
+                <p class="mb-6">1. The Soundproof Winter Muffler — $89</p>
+                <p class="mb-6">Rating: ★★★★☆</p>
+                <p class="mb-6">This battery-powered <b class="highlight quiz-target" data-ans="muffler" data-kor="목도리">muffler</b> features heated ear coverings with built-in noise cancellation.</p>
+                <p class="mb-6">I offered it to my husband when he complained, “<b class="highlight quiz-target" data-ans="My ears are gonna fall off" data-kor="귀가 떨어져 나갈 것 같아">My ears are gonna fall off</b>!”</p>
+                <p class="mb-6">He loved it. Not only did it prevent his ears from feeling like they were going to <b class="highlight quiz-target" data-ans="freeze off" data-kor="얼어서 떨어져 나가다">freeze off</b>, but it also blocked out traffic noise.</p>
+                <p class="mb-6">Unfortunately, it blocked out my voice too. We spent most of our walk communicating through text messages.</p>
+                <p class="mb-6">02. The Indoor Snow-Melting Station — $179</p>
+                <p class="mb-6">Rating: ★★★☆☆</p>
+                <p class="mb-6">Tired of wet floors after your children come home from playing in the snow? This heated <b class="highlight quiz-target" data-ans="basin" data-kor="대야">basin</b> collects melting snow from boots, umbrellas and outdoor equipment.</p>
+                <p class="mb-6">The idea is excellent. However, its water container is ridiculously small.</p>
+                <p class="mb-6">After my three children returned from <b class="highlight quiz-target" data-ans="sledding" data-kor="썰매 타기">sledding</b>, the container overflowed, causing what my husband described as a <b class="highlight quiz-target" data-ans="flash flood" data-kor="돌발 홍수">flash flood</b> in our entrance hall.</p>
+                <p class="mb-6">I'd recommend it to smaller households.</p>
+                <p class="mb-6">03. The Winter Window Seat — $349</p>
+                <p class="mb-6">Rating: ★★★★★</p>
+                <p class="mb-6">This heated seat attaches to your windowsill and includes a transparent panel that blocks any <b class="highlight quiz-target" data-ans="cold draft" data-kor="틈새로 들어오는 찬바람">cold draft</b> coming through the window.</p>
+                <p class="mb-6">There's also a small folding table for snacks and drinks.</p>
+                <p class="mb-6">I spent Saturday evening sitting there with a book and a glass of <b class="highlight quiz-target" data-ans="mulled wine" data-kor="뱅쇼">mulled wine</b>, watching the snow fall.</p>
+                <p class="mb-6">My only regret is buying the single-person version. My husband now wants his own.</p>
+                <p class="mb-6">04. The Sledding Valet — $25 per hour</p>
+                <p class="mb-6">Rating: ★★★★☆</p>
+                <p class="mb-6">A ski resort now offers a service for adults who enjoy <b class="highlight quiz-target" data-ans="sledding" data-kor="썰매 타기">sledding</b> but hate climbing snowy hills.</p>
+                <p class="mb-6">An employee collects you and your sled at the bottom of the hill and drives you back to the top.</p>
+                <p class="mb-6">It felt slightly ridiculous being transported uphill alongside a group of six-year-olds, but I thoroughly enjoyed myself.</p>
+                <p class="mb-6">It's especially appealing for people who aren't physically fit enough to spend hours climbing.</p>
+                <p class="mb-6">05. The Eternal Summer Arboretum — $45 per visit</p>
+                <p class="mb-6">Rating: ★★☆☆☆</p>
+                <p class="mb-6">Built in a sheltered mountain valley, this enormous heated <b class="highlight quiz-target" data-ans="arboretum" data-kor="수목원">arboretum</b> offers tropical trees, walking trails and artificial sunshine throughout winter.</p>
+                <p class="mb-6">Its owners claim to be <b class="highlight quiz-target" data-ans="the first" data-kor="최초">the first</b> company in the country to offer this experience. They also advertise themselves as <b class="highlight quiz-target" data-ans="the original" data-kor="원조">the original</b> winter escape.</p>
+                <p class="mb-6">It was beautiful, but visitors had to pay extra to enter the butterfly garden, use the hammocks or even sit beside the waterfall.</p>
+                <p class="mb-6">What could have been a wonderful escape from winter felt more like an expensive <b class="highlight quiz-target" data-ans="tourist trap" data-kor="관광 명소">tourist trap</b>.</p>
+                <p class="mb-6">Final Verdict</p>
+                <p class="mb-6">The window seat was easily my favorite. You don't necessarily need tropical weather to enjoy winter. Sometimes, a comfortable place to sit and a warm drink are enough.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">돈으로 더 즐거운 겨울을 살 수 있을까?</p>
+                <p class="mb-6">윈터 리빙 매거진 — 소비자 특집</p>
+                <p class="mb-6">얼어붙을 듯한 귀부터 지루한 주말까지, 겨울에는 다양한 사업 기회가 존재합니다. 겨울을 실제로 더 즐겁게 만들어 줄 수 있는지 알아보기 위해 특이한 발명품과 서비스 다섯 가지를 체험해 봤습니다.</p>
+                <p class="mb-6">1. 소음 차단 온열 목도리 — 89달러</p>
+                <p class="mb-6">평점: ★★★★☆</p>
+                <p class="mb-6">배터리로 작동하는 이 <b class="highlight">목도리</b>에는 소음 차단 기능이 내장된 온열 귀마개가 달려 있습니다.</p>
+                <p class="mb-6">남편이 “<b class="highlight">귀가 떨어져 나갈 것 같아</b>!”라고 불평했을 때 이 제품을 건네줬습니다.</p>
+                <p class="mb-6">남편은 정말 좋아했습니다. 귀가 <b class="highlight">얼어서 떨어져 나갈</b> 것 같은 느낌을 없애 줄 뿐만 아니라 자동차 소음까지 차단해 줬기 때문입니다.</p>
+                <p class="mb-6">안타깝게도 제 목소리까지 차단했습니다. 산책하는 동안 대부분 문자 메시지로 대화해야 했습니다.</p>
+                <p class="mb-6">02. 실내 눈 녹임 스테이션 — 179달러</p>
+                <p class="mb-6">평점: ★★★☆☆</p>
+                <p class="mb-6">아이들이 눈밭에서 놀고 돌아온 후 바닥이 젖는 것이 지겨우신가요? 이 온열 <b class="highlight">대야</b>는 부츠, 우산, 야외 활동용 장비에서 녹아내리는 눈을 모아 줍니다.</p>
+                <p class="mb-6">아이디어는 훌륭합니다. 하지만 물통이 말도 안 되게 작습니다.</p>
+                <p class="mb-6">세 아이가 <b class="highlight">썰매를 타고</b> 돌아오자 물통이 넘쳤고, 남편의 표현을 빌리자면 현관에서 <b class="highlight">돌발 홍수</b>가 발생했습니다.</p>
+                <p class="mb-6">가족 구성원이 적은 가정에 추천합니다.</p>
+                <p class="mb-6">03. 겨울용 온열 창가 의자 — 349달러</p>
+                <p class="mb-6">평점: ★★★★★</p>
+                <p class="mb-6">이 온열 의자는 창틀에 설치할 수 있으며, 창문 <b class="highlight">틈새로 들어오는 찬바람</b>을 막아 주는 투명 차단판도 포함되어 있습니다.</p>
+                <p class="mb-6">간식과 음료를 올려놓을 수 있는 작은 접이식 테이블도 있습니다.</p>
+                <p class="mb-6">토요일 저녁에는 그곳에 앉아 책을 읽고 <b class="highlight">뱅쇼</b>를 마시며 눈이 내리는 모습을 감상했습니다.</p>
+                <p class="mb-6">유일하게 후회되는 점은 1인용 제품을 구매했다는 것입니다. 남편도 자기 것을 갖고 싶어 합니다.</p>
+                <p class="mb-6">04. 썰매 전용 픽업 서비스 — 시간당 25달러</p>
+                <p class="mb-6">평점: ★★★★☆</p>
+                <p class="mb-6">한 스키 리조트에서는 <b class="highlight">썰매 타기</b>는 좋아하지만 눈 덮인 언덕을 올라가는 것은 싫어하는 성인들을 위한 서비스를 제공합니다.</p>
+                <p class="mb-6">직원이 언덕 아래에서 손님과 썰매를 태워 정상까지 데려다줍니다.</p>
+                <p class="mb-6">여섯 살짜리 아이들과 함께 차를 타고 언덕 위로 올라가는 것이 조금 우스꽝스럽기는 했지만, 정말 즐거웠습니다.</p>
+                <p class="mb-6">특히 몇 시간씩 언덕을 오를 체력이 부족한 사람들에게 매력적인 서비스입니다.</p>
+                <p class="mb-6">05. 영원한 여름 수목원 — 1회 방문 45달러</p>
+                <p class="mb-6">평점: ★★☆☆☆</p>
+                <p class="mb-6">산으로 둘러싸여 바람이 적은 골짜기에 지어진 이 거대한 온실형 <b class="highlight">수목원</b>에서는 겨울 내내 열대 나무, 산책로, 인공 햇빛을 즐길 수 있습니다.</p>
+                <p class="mb-6">운영자들은 국내 <b class="highlight">최초</b>로 이러한 체험을 제공하는 업체라고 주장합니다. 또한 겨울 탈출 체험의 <b class="highlight">원조</b>라고 홍보합니다.</p>
+                <p class="mb-6">아름다운 곳이었지만 나비 정원에 들어가거나, 해먹을 이용하거나, 심지어 폭포 옆에 앉는 데도 추가 요금을 내야 했습니다.</p>
+                <p class="mb-6">겨울을 벗어날 수 있는 훌륭한 장소가 될 수도 있었지만, 관광객에게 바가지를 씌우는 비싼 <b class="highlight">관광 명소</b>처럼 느껴졌습니다.</p>
+                <p class="mb-6">최종 평가</p>
+                <p class="mb-6">온열 창가 의자가 단연 가장 마음에 들었습니다. 겨울을 즐기기 위해 꼭 열대 기후가 필요한 것은 아닙니다. 때로는 편안하게 앉을 자리와 따뜻한 음료 한 잔이면 충분합니다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1221020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

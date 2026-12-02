@@ -109,3 +109,33 @@ exports.repsTestPush=onCall({region:REGION,maxInstances:1},async req=>{
  ensureTeacher(req);
  return repsNotify('test-'+crypto.randomUUID(),'announcements','A Message from Ryan쌤','Reps 알림 테스트입니다!','index.html',req.auth.uid);
 });
+
+ // Weekly Hall of Fame: immutable snapshots of closed challenge leaderboards.
+async function hallDay(doc){
+ const data=doc.data(),close=data.closeAt?.toMillis(),open=data.openAt?.toMillis();
+ if(!close||!open)return null;
+ if(Date.now()<close)return {date:doc.id,status:Date.now()<open?'upcoming':'active'};
+ const ref=db.collection('repsHallOfFame').doc(doc.id);
+ const saved=await ref.get();if(saved.exists)return saved.data();
+ const results=await doc.ref.collection('results').where('status','==','finished').get();
+ const rows=results.docs.map(d=>d.data()).filter(v=>typeof v.uid==='string'&&Number.isInteger(v.score)&&v.score>=0&&v.score<=10&&Number.isFinite(v.elapsedMs)&&v.elapsedMs>=0).sort((a,b)=>b.score-a.score||a.elapsedMs-b.elapsedMs||a.uid.localeCompare(b.uid));
+ const w=rows[0];let winner=null;
+ if(w){const profile=await db.collection('publicProfiles').doc(w.uid).get();winner={nickname:String(w.nickname||'Student'),emoji:String(w.emoji||''),classTime:String(profile.get('classTime')||''),score:w.score,elapsedMs:w.elapsedMs};}
+ const value={date:doc.id,status:w?'winner':'empty',winner};
+ try{await ref.create(value)}catch(e){if(e.code!==6&&e.code!=='already-exists')throw e;return (await ref.get()).data()}
+ return value;
+}
+exports.repsHallOfFame=onCall({region:REGION,maxInstances:3},async req=>{
+ const week=req.data?.week;
+ if(typeof week!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(week))throw new HttpsError('invalid-argument','Invalid week');
+ const start=new Date(week+'T12:00:00Z');
+ if(!Number.isFinite(+start)||start.toISOString().slice(0,10)!==week||start.getUTCDay()!==1||week>currentSeoulDate()||week<'2026-01-01')throw new HttpsError('invalid-argument','Invalid week');
+ const end=new Date(+start+7*86400000).toISOString().slice(0,10);
+ const docs=await db.collection('dailyChallenges').where('__name__','>=',week).where('__name__','<',end).get();
+ return {days:(await Promise.all(docs.docs.map(hallDay))).filter(Boolean)};
+});
+exports.repsFinalizeWinners=onSchedule({region:REGION,maxInstances:1,schedule:'5 12 * * *',timeZone:'Asia/Seoul'},async()=>{
+ const today=currentSeoulDate(),start=new Date(Date.parse(today+'T12:00:00Z')-35*86400000).toISOString().slice(0,10);
+ const docs=await db.collection('dailyChallenges').where('__name__','>=',start).where('__name__','<=',today).get();
+ for(const doc of docs.docs){if(doc.get('closeAt')?.toMillis()<=Date.now())await hallDay(doc)}
+});

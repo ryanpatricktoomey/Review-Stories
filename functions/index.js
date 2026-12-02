@@ -84,7 +84,7 @@ exports.repsDailyChallenge=onSchedule({maxInstances:3,region:REGION,schedule:'*/
  const day=currentSeoulDate(),s=await db.collection('dailyChallenges').doc(day).get();
  const now=Date.now(),open=s.get('openAt')?.toMillis(),close=s.get('closeAt')?.toMillis();
  if(!s.exists||!open||!close||now<open||now>=close||now-open>3600000)return;
- return repsNotify('challenge-'+day,'challenge','Today’s Daily Challenge Is LIVE!','지금 도전해 보세요!','daily-challenge.html');
+ return repsNotify('challenge-'+day,'challenge','Today’s Daily Challenge Is LIVE!','지금 도전해 보세요!','index.html?dailyChallenge=1');
 });
 
 exports.repsReviewReady=onSchedule({maxInstances:3,region:REGION,schedule:'*/5 12-22 * * *',timeZone:'Asia/Seoul'},async ()=>{

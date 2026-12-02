@@ -17,7 +17,7 @@ async function hall(week=hallMonday()){
  const shift=n=>new Date(Date.parse(week+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
  const fmt=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
  const nav=el('div',undefined,'rq-rank'),prev=button('‹',()=>hall(shift(-7)),'rq-quiet'),next=button('›',()=>hall(shift(7)),'rq-quiet');
- prev.disabled=week<='2026-01-05';next.disabled=week>=hallMonday();nav.append(prev,el('strong',fmt(week)+' – '+fmt(shift(6))),next);
+ prev.disabled=week<='2026-01-05';next.disabled=week>=hallMonday();nav.style.cssText='display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px;padding:4px 0;margin:0;width:100%;box-sizing:border-box';const range=el('strong',fmt(week)+' – '+fmt(shift(6)));range.style.cssText='white-space:nowrap;text-align:center;font-size:clamp(14px,4vw,18px);line-height:1.3;min-width:0';for(const b of [prev,next]){b.style.cssText='width:44px;min-width:0;max-width:44px;padding:0;margin:0;height:40px;font-size:26px;line-height:1;flex:none;justify-self:center';}prev.setAttribute('aria-label','Previous week');next.setAttribute('aria-label','Next week');nav.append(prev,range,next);
  const content=el('div');content.append(el('p','Loading winners…'));
  screen(decorate(el('h2','Weekly Hall of Fame'),'trophy'),nav,content,button('Back to Reps',close,'rq-quiet'));
  try{const result=await firebase.app().functions('asia-northeast3').httpsCallable('repsHallOfFame')({week});if(!content.isConnected)return;content.replaceChildren();

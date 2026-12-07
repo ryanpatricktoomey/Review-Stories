@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Most Considerate Criminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🌙</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Most Considerate Criminal</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">to other people</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">다른 사람들에게</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">humidifier</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">가습기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">twenty first century</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">21세기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">left the light on</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">불을 켜 둔 채로 두었다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">leave the light on</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">불을 끄지 않고 켜 둔 상태로 두는 것을 뜻해요. leave + 목적어 + 상태의 구조로, leave the door open(문을 열어 두다), leave the TV on(TV를 켜 두다) 등에도 활용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">twenty-first century</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">21세기를 영어로 읽거나 표현하는 방법이에요. 글로 쓸 때는 twenty-first처럼 하이픈을 넣는 것이 올바른 표기법이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Thomas had been kidnapped by a man named Edward, who was demanding $50,000 from his family.</p>
+                <p class="mb-6">Edward was perfectly serious about collecting the money. However, he also seemed to believe that being a criminal was no excuse for having bad manners.</p>
+                <p class="mb-6">On the first evening, Thomas mentioned that his throat felt dry.</p>
+                <p class="mb-6">Edward immediately brought him a <b class="highlight quiz-target" data-ans="humidifier" data-kor="가습기">humidifier</b>.</p>
+                <p class="mb-6">“I should have thought of that. Dry air can make it difficult to sleep.”</p>
+                <p class="mb-6">“Being kidnapped can make it difficult to sleep, too.”</p>
+                <p class="mb-6">“Understandably.”</p>
+                <p class="mb-6">Edward turned on the humidifier and brought Thomas a glass of warm water.</p>
+                <p class="mb-6">The following morning, Thomas complained that Edward had <b class="highlight quiz-target" data-ans="left the light on" data-kor="불을 켜 둔">left the light on</b> in the hallway.</p>
+                <p class="mb-6">“Sorry. I didn't realize it was bothering you.”</p>
+                <p class="mb-6">Edward apologized sincerely and promised to keep the hallway dark at night.</p>
+                <p class="mb-6">Thomas watched him leave, feeling increasingly confused.</p>
+                <p class="mb-6">Later that afternoon, Edward brought him a selection of books.</p>
+                <p class="mb-6">“I thought you might be getting bored.”</p>
+                <p class="mb-6">“Edward, it's the <b class="highlight quiz-target" data-ans="twenty-first century" data-kor="21세기">twenty-first century</b>. People generally don't appreciate being locked in a room with no contact with the outside world.”</p>
+                <p class="mb-6">“I know that.”</p>
+                <p class="mb-6">“Then why are you acting as though you've done nothing wrong?”</p>
+                <p class="mb-6">Edward sat down.</p>
+                <p class="mb-6">“I know what I'm doing is wrong. But I don't see why I should cause you unnecessary discomfort.”</p>
+                <p class="mb-6">“Unnecessary discomfort? You're holding me hostage!”<br></p>
+                <p class="mb-6">“Yes, and I'm afraid that won't change until your family pays.”</p>
+                <p class="mb-6">Thomas was beginning to understand that Edward's kindness had very definite limits.</p>
+                <p class="mb-6">Over the following days, Edward remembered how Thomas liked his tea, adjusted the room temperature, and brought him a better pillow when he complained about his neck.</p>
+                <p class="mb-6">One evening, Thomas finally asked him a question.</p>
+                <p class="mb-6">“Are you this considerate <b class="highlight quiz-target" data-ans="to other people" data-kor="다른 사람들에게도">to other people</b>, too?”</p>
+                <p class="mb-6">“I try to be. Why?”</p>
+                <p class="mb-6">“Because I can't understand how someone so thoughtful can also be so cruel.”</p>
+                <p class="mb-6">Edward considered the question.</p>
+                <p class="mb-6">“I suppose people are complicated.”</p>
+                <p class="mb-6">Thomas had no idea how to respond.</p>
+                <p class="mb-6">A week after the kidnapping, Edward received the ransom.</p>
+                <p class="mb-6">He returned Thomas's possessions and told him he could leave.</p>
+                <p class="mb-6">Thomas felt an enormous sense of relief.</p>
+                <p class="mb-6">Then Edward handed him the pillow he had been using.</p>
+                <p class="mb-6">“You said your neck had been hurting for months. You haven't complained about it since I gave you this.”</p>
+                <p class="mb-6">Thomas accepted the pillow.</p>
+                <p class="mb-6">Edward offered him a cup of tea before his journey home.</p>
+                <p class="mb-6">Thomas hesitated. He realized that he had actually been sleeping better here than at home.</p>
+                <p class="mb-6">For one brief moment, the thought of sitting down with a good cup of tea sounded strangely appealing.</p>
+                <p class="mb-6">Then he picked up his belongings.</p>
+                <p class="mb-6">“Goodbye, Edward.”</p>
+                <p class="mb-6">“Take care of your neck.”</p>
+                <p class="mb-6">Thomas left, wishing his kidnapper had been a much easier person to hate.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <h3 class="text-xl font-bold text-slate-300 not-italic">세상에서 가장 배려 깊은 범죄자</h3>
+                <p class="mb-6">토마스는 에드워드라는 남자에게 납치되었다. 에드워드는 토마스의 가족에게 5만 달러를 요구하고 있었다.</p>
+                <p class="mb-6">에드워드는 돈을 받을 생각이 확고했다. 하지만 범죄자라고 해서 예의 없이 행동해도 되는 것은 아니라고 생각하는 듯했다.</p>
+                <p class="mb-6">첫날 저녁, 토마스는 목이 건조하다고 말했다.</p>
+                <p class="mb-6">에드워드는 즉시 <b class="highlight">가습기</b>를 가져다주었다.</p>
+                <p class="mb-6">“그것까지 미리 생각했어야 했는데요. 공기가 건조하면 잠들기 어려울 수 있거든요.”</p>
+                <p class="mb-6">“납치당해도 잠들기 어려울 수 있어요.”</p>
+                <p class="mb-6">“충분히 이해합니다.”</p>
+                <p class="mb-6">에드워드는 가습기를 켜고 토마스에게 따뜻한 물 한 잔을 가져다주었다.</p>
+                <p class="mb-6">다음 날 아침, 토마스는 에드워드가 복도에 <b class="highlight">불을 켜 둔</b> 것에 대해 불평했다.</p>
+                <p class="mb-6">“죄송해요. 그게 방해가 되는 줄 몰랐네요.”</p>
+                <p class="mb-6">에드워드는 진심으로 사과하고 밤에는 복도 불을 꺼 두겠다고 약속했다.</p>
+                <p class="mb-6">토마스는 점점 더 혼란스러운 마음으로 그가 나가는 모습을 바라봤다.</p>
+                <p class="mb-6">그날 오후, 에드워드는 여러 권의 책을 가져다주었다.</p>
+                <p class="mb-6">“슬슬 지루해지실 것 같아서요.”</p>
+                <p class="mb-6">“에드워드, 지금은 <b class="highlight">21세기</b>예요. 사람들은 보통 외부와 연락도 못 한 채 방에 갇혀 있는 걸 좋아하지 않아요.”</p>
+                <p class="mb-6">“알아요.”</p>
+                <p class="mb-6">“그럼 왜 아무 잘못도 하지 않은 사람처럼 행동하는 거죠?”</p>
+                <p class="mb-6">에드워드는 자리에 앉았다.</p>
+                <p class="mb-6">“제가 하는 일이 잘못됐다는 건 알아요. 하지만 불필요하게 불편함까지 드릴 이유는 없다고 생각해요.”</p>
+                <p class="mb-6">“불필요한 불편함이요? 당신은 저를 인질로 잡고 있잖아요!”</p>
+                <p class="mb-6">“네. 안타깝지만 가족분들이 돈을 지불할 때까지 그건 변하지 않을 거예요.”</p>
+                <p class="mb-6">토마스는 에드워드의 친절함에는 아주 분명한 한계가 있다는 것을 이해하기 시작했다.</p>
+                <p class="mb-6">며칠 동안 에드워드는 토마스가 차를 어떻게 마시는지 기억했고, 방의 온도를 조절해 주었으며, 토마스가 목이 아프다고 하자 더 좋은 베개를 가져다주었다.</p>
+                <p class="mb-6">어느 날 저녁, 토마스는 마침내 그에게 질문 하나를 던졌다.</p>
+                <p class="mb-6">“<b class="highlight">다른 사람들에게도</b> 이렇게 배려심 있게 행동하세요?”</p>
+                <p class="mb-6">“그러려고 노력하죠. 왜요?”</p>
+                <p class="mb-6">“이렇게 세심한 사람이 어떻게 동시에 이렇게 잔인할 수 있는지 이해가 안 돼서요.”</p>
+                <p class="mb-6">에드워드는 그 질문을 곰곰이 생각했다.</p>
+                <p class="mb-6">“사람이란 복잡한 존재인가 보죠.”</p>
+                <p class="mb-6">토마스는 뭐라고 대답해야 할지 전혀 몰랐다.</p>
+                <p class="mb-6">납치된 지 일주일이 지나 에드워드는 몸값을 받았다.</p>
+                <p class="mb-6">그는 토마스의 소지품을 돌려주고 이제 자유롭게 떠나도 된다고 말했다.</p>
+                <p class="mb-6">토마스는 엄청난 안도감을 느꼈다.</p>
+                <p class="mb-6">그러자 에드워드는 토마스가 사용하던 베개를 건넸다.</p>
+                <p class="mb-6">“몇 달 동안 목이 아프셨다고 하셨잖아요. 이 베개를 드린 뒤로는 목이 아프다는 말씀을 안 하시더라고요.”</p>
+                <p class="mb-6">토마스는 베개를 받았다.</p>
+                <p class="mb-6">에드워드는 집에 가기 전에 차 한 잔을 마시고 갈 것을 제안했다.</p>
+                <p class="mb-6">토마스는 망설였다. 자신이 집에서보다 이곳에서 오히려 잠을 더 잘 자고 있었다는 사실을 깨달았다.</p>
+                <p class="mb-6">아주 잠깐, 자리에 앉아 맛있는 차 한 잔을 마시고 가는 것이 이상하리만큼 매력적으로 느껴졌다.</p>
+                <p class="mb-6">그러고는 자신의 소지품을 챙겼다.</p>
+                <p class="mb-6">“안녕히 계세요, 에드워드.”</p>
+                <p class="mb-6">“목 관리 잘하세요.”</p>
+                <p class="mb-6">토마스는 밖으로 나갔다. 자신을 납치한 사람이 좀 더 마음 편히 미워할 수 있는 사람이었으면 좋겠다고 생각하면서 말이다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1271200.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

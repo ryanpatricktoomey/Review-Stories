@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Kidnapper Who Took Offense</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🍳</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Kidnapper Who Took Offense</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">body language</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">몸짓이나 표정 등의 비언어적 표현</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">no interrupting</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">말 끊기 금지, 중간에 끼어들지 않기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">make a gaff</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">말이나 행동으로 사회적인 실수를 하다 (철자 오류)</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">make a gaffe</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">말실수하다, 상황에 맞지 않는 실수를 하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">don't bite the hand that feeds you</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">자신을 도와주거나 먹여 살려 주는 사람에게 해를 끼치지 마라</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">make a gaffe</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">상황에 맞지 않는 말이나 행동으로 다른 사람을 당황하게 하거나 자신을 곤란하게 만드는 실수를 뜻해요. 이 의미에서는 gaff가 아니라 gaffe가 올바른 철자예요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">don't bite the hand that feeds you</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">자신을 도와주거나 지원해 주는 사람에게 적대적으로 행동하거나 은혜를 원수로 갚지 말라는 표현이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Daniel had been kidnapped by a man named Martin, who was demanding $100,000 from his family. Martin had made it perfectly clear that Daniel would not be released until the money was paid.</p>
+                <p class="mb-6">Strangely, Martin was also determined to take excellent care of him.</p>
+                <p class="mb-6">On the second morning, Martin brought Daniel breakfast.</p>
+                <p class="mb-6">“I noticed you didn't eat the tomatoes yesterday, so I replaced them with mushrooms.”</p>
+                <p class="mb-6">Daniel pushed the plate away.</p>
+                <p class="mb-6">“I can tell from your <b class="highlight quiz-target" data-ans="body language" data-kor="몸짓">body language</b> that something's bothering you,” Martin said.</p>
+                <p class="mb-6">“Something's bothering me? You've kidnapped—”</p>
+                <p class="mb-6">“Please, <b class="highlight quiz-target" data-ans="no interrupting" data-kor="말 끊기 금지">no interrupting</b>. I was about to ask whether you wanted some coffee.”</p>
+                <p class="mb-6">Daniel stared at him.</p>
+                <p class="mb-6">Martin had provided clean clothes, comfortable slippers, and even a soft toothbrush because Daniel had mentioned having sensitive gums.</p>
+                <p class="mb-6">“You know,” Martin said, “most people don't pay this much attention to detail.”</p>
+                <p class="mb-6">“Most people don't kidnap strangers, either.”</p>
+                <p class="mb-6">“That's a separate issue.”</p>
+                <p class="mb-6">“How is that a separate issue?”</p>
+                <p class="mb-6">Martin sighed.</p>
+                <p class="mb-6">“My mother raised me to be considerate. She always taught me to anticipate other people's needs.”</p>
+                <p class="mb-6">“Well, she clearly failed somewhere.”</p>
+                <p class="mb-6">Martin put down his coffee.</p>
+                <p class="mb-6">“My mother was a wonderful woman.”</p>
+                <p class="mb-6">Daniel immediately realized he had <b class="highlight quiz-target" data-ans="made a gaffe" data-kor="말실수를 했다">made a gaffe</b>.</p>
+                <p class="mb-6">“Sorry. I shouldn't have brought your mother into this.”</p>
+                <p class="mb-6">“Apology accepted.”</p>
+                <p class="mb-6">Martin pushed the breakfast toward him.</p>
+                <p class="mb-6">“Eat something. You know what they say: <b class="highlight quiz-target" data-ans="don't bite the hand that feeds you" data-kor="자신을 먹여 살려 주는 사람에게 은혜를 원수로 갚지 말라">don't bite the hand that feeds you</b>.”</p>
+                <p class="mb-6">“You're the reason I can't feed myself!”</p>
+                <p class="mb-6">“Nevertheless, the eggs are getting cold.”</p>
+                <p class="mb-6">Over the next three days, Daniel became increasingly frustrated. Every complaint about his living conditions was addressed immediately, but every request to go home was refused.</p>
+                <p class="mb-6">Finally, on Friday afternoon, Martin announced that the ransom had been paid.</p>
+                <p class="mb-6">“You're free to leave.”</p>
+                <p class="mb-6">Daniel jumped to his feet.</p>
+                <p class="mb-6">“Seriously?”</p>
+                <p class="mb-6">“Of course. We had an agreement.”</p>
+                <p class="mb-6">Martin handed him his belongings and a bag of homemade sandwiches.</p>
+                <p class="mb-6">“I thought you might get hungry on the way home.”</p>
+                <p class="mb-6">Daniel thanked him reluctantly and headed toward the door.</p>
+                <p class="mb-6">“By the way,” Martin said, “I've just made some fresh coffee. Would you like a cup before you go?”</p>
+                <p class="mb-6">Daniel stopped.</p>
+                <p class="mb-6">Martin made exceptionally good coffee, and Daniel hadn't had a decent cup at home in years.</p>
+                <p class="mb-6">For one ridiculous second, he actually considered staying.</p>
+                <p class="mb-6">Then he remembered where he was.</p>
+                <p class="mb-6">“No, Martin. I really need to go.”</p>
+                <p class="mb-6">“Understandable. Take care of yourself.”</p>
+                <p class="mb-6">Daniel walked out, deeply annoyed that he was going to miss the coffee.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <h3 class="text-xl font-bold text-slate-300 not-italic">기분이 상한 납치범</h3>
+                <p class="mb-6">다니엘은 마틴이라는 남자에게 납치되었다. 마틴은 다니엘의 가족에게 10만 달러를 요구하고 있었다. 돈을 받기 전까지는 절대 풀어 주지 않겠다는 입장을 분명히 밝혔다.</p>
+                <p class="mb-6">그런데 이상하게도 마틴은 다니엘을 극진히 돌봐 주겠다는 의지도 확고했다.</p>
+                <p class="mb-6">둘째 날 아침, 마틴은 다니엘에게 아침 식사를 가져다주었다.</p>
+                <p class="mb-6">“어제 토마토를 안 드시길래 버섯으로 바꿨어요.”</p>
+                <p class="mb-6">다니엘은 접시를 밀어냈다.</p>
+                <p class="mb-6">“<b class="highlight">몸짓</b>을 보니 뭔가 불편하신 것 같네요.” 마틴이 말했다.</p>
+                <p class="mb-6">“뭔가 불편하냐고요? 당신이 날 납치했—”</p>
+                <p class="mb-6">“<b class="highlight">말 끊지 말아 주세요</b>. 커피도 드실 건지 물어보려던 참이었어요.”</p>
+                <p class="mb-6">다니엘은 그를 빤히 쳐다봤다.</p>
+                <p class="mb-6">마틴은 깨끗한 옷과 편안한 슬리퍼를 제공했고, 다니엘이 잇몸이 민감하다고 말하자 부드러운 칫솔까지 준비해 주었다.</p>
+                <p class="mb-6">“있잖아요.” 마틴이 말했다. “대부분의 사람은 이렇게 세세한 부분까지 신경 쓰지 않아요.”</p>
+                <p class="mb-6">“대부분의 사람은 낯선 사람을 납치하지도 않죠.”</p>
+                <p class="mb-6">“그건 별개의 문제예요.”</p>
+                <p class="mb-6">“그게 어떻게 별개의 문제예요?”</p>
+                <p class="mb-6">마틴은 한숨을 쉬었다.</p>
+                <p class="mb-6">“어머니께서는 저를 배려심 있는 사람으로 키우셨어요. 늘 다른 사람에게 필요한 것을 미리 생각하라고 가르치셨죠.”</p>
+                <p class="mb-6">“어딘가에서 교육에 실패하신 게 분명하네요.”</p>
+                <p class="mb-6">마틴은 커피를 내려놓았다.</p>
+                <p class="mb-6">“제 어머니는 훌륭한 분이셨어요.”</p>
+                <p class="mb-6">다니엘은 즉시 자신이 <b class="highlight">말실수를 했다</b>는 것을 깨달았다.</p>
+                <p class="mb-6">“죄송해요. 어머니 이야기는 꺼내지 말았어야 했네요.”</p>
+                <p class="mb-6">“사과 받아들일게요.”</p>
+                <p class="mb-6">마틴은 아침 식사를 다니엘 쪽으로 밀어 주었다.</p>
+                <p class="mb-6">“뭐라도 좀 드세요. <b class="highlight">자신을 먹여 살려 주는 사람에게 은혜를 원수로 갚지 말라</b>는 말도 있잖아요.”</p>
+                <p class="mb-6">“당신 때문에 제가 스스로 먹을 것도 못 구하는 거잖아요!”</p>
+                <p class="mb-6">“그렇다 해도 달걀이 식고 있어요.”</p>
+                <p class="mb-6">그 후 사흘 동안 다니엘은 점점 더 답답해졌다. 생활 환경에 관한 불만은 즉시 해결됐지만, 집에 보내 달라는 요청은 모두 거절당했다.</p>
+                <p class="mb-6">마침내 금요일 오후, 마틴은 몸값을 받았다고 알렸다.</p>
+                <p class="mb-6">“이제 가셔도 됩니다.”</p>
+                <p class="mb-6">다니엘은 벌떡 일어났다.</p>
+                <p class="mb-6">“정말요?”</p>
+                <p class="mb-6">“물론이죠. 약속한 게 있으니까요.”</p>
+                <p class="mb-6">마틴은 다니엘의 소지품과 직접 만든 샌드위치가 담긴 봉투를 건넸다.</p>
+                <p class="mb-6">“집에 가시는 길에 배고프실 수도 있을 것 같아서요.”</p>
+                <p class="mb-6">다니엘은 마지못해 감사 인사를 하고 문으로 향했다.</p>
+                <p class="mb-6">“그런데요.” 마틴이 말했다. “방금 커피를 내렸는데 가시기 전에 한 잔 드실래요?”</p>
+                <p class="mb-6">다니엘은 걸음을 멈췄다.</p>
+                <p class="mb-6">마틴은 커피를 유난히 맛있게 만들었다. 다니엘은 집에서 제대로 된 커피를 마셔 본 지 몇 년이나 됐다.</p>
+                <p class="mb-6">말도 안 되게도 아주 잠깐, 그는 조금 더 머무를까 고민했다.</p>
+                <p class="mb-6">그러다 자신이 어떤 곳에 있는지 떠올렸다.</p>
+                <p class="mb-6">“아니요, 마틴. 정말 가야겠어요.”</p>
+                <p class="mb-6">“이해합니다. 건강 잘 챙기세요.”</p>
+                <p class="mb-6">다니엘은 밖으로 나갔다. 그 커피가 그리울 것이라는 사실이 몹시 짜증 났다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "127630.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

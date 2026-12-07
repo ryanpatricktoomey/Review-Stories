@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Kidnapper's Thoughtful Little Gifts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🖍️</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Kidnapper's Thoughtful Little Gifts</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">crayon</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">크레용</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">classy</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">세련된, 품격 있는, 고급스러운</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">chicken place</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">치킨집</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">doesn't disturb me</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">나를 방해하지 않는다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">get off work</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">퇴근하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">charger</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">충전기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">catch me off guard</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">내가 예상하지 못한 순간에 나를 놀라게 하다, 당황하게 하다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">classy</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">단순히 비싸거나 화려하다는 뜻이 아니라 세련되고 품격 있다는 뜻이에요. 옷차림, 인테리어, 행동 등에도 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">chicken place</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">일상적인 회화에서 place는 특정 음식을 판매하는 식당을 가리킬 때 자연스럽게 사용해요. pizza place, burger place 등도 같은 방식이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">get off work</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">일을 마치고 퇴근한다는 뜻이에요. 실제로 직장을 떠나는 행동뿐만 아니라 근무가 끝나는 시점을 나타낼 때도 사용해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">catch someone off guard</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">상대방이 예상하지 못하거나 마음의 준비가 되어 있지 않은 순간에 놀라게 하거나 당황하게 한다는 뜻이에요. 긍정적인 상황에서도 사용할 수 있어요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Michael had been kidnapped by Andrew, who was demanding a ransom from Michael's family. Until the money arrived, Michael was going to remain locked inside Andrew's house.</p>
+                <p class="mb-6">The bedroom was surprisingly comfortable, with fresh flowers and expensive furniture.</p>
+                <p class="mb-6">“I wanted something <b class="highlight quiz-target" data-ans="classy" data-kor="세련된">classy</b> without making the room feel too formal,” Andrew explained.</p>
+                <p class="mb-6">“I don't care about the furniture. I want to go home.”</p>
+                <p class="mb-6">“I understand. Unfortunately, that's not possible yet.”</p>
+                <p class="mb-6">Andrew handed Michael a phone <b class="highlight quiz-target" data-ans="charger" data-kor="충전기">charger</b> so he could watch movies on an old phone Andrew had provided.</p>
+                <p class="mb-6">“Do you prefer watching movies with headphones?”</p>
+                <p class="mb-6">“Yes. The background noise <b class="highlight quiz-target" data-ans="doesn't disturb me" data-kor="덜 방해되거든요">doesn't disturb me</b> as much that way.”</p>
+                <p class="mb-6">“Good to know.”</p>
+                <p class="mb-6">Within an hour, Andrew had brought him a pair of comfortable headphones.</p>
+                <p class="mb-6">Michael found the man's kindness extremely irritating.</p>
+                <p class="mb-6">At six o'clock, Andrew announced that he was ordering dinner.</p>
+                <p class="mb-6">“There's a great <b class="highlight quiz-target" data-ans="chicken place" data-kor="치킨집">chicken place</b> nearby. Do you like spicy food?”</p>
+                <p class="mb-6">Michael looked at the clock.</p>
+                <p class="mb-6">“My wife usually <b class="highlight quiz-target" data-ans="gets off work" data-kor="퇴근해요">gets off work</b> around now. She's probably crying at home.”</p>
+                <p class="mb-6">Andrew's expression softened.</p>
+                <p class="mb-6">“I'm sorry she's going through that.”</p>
+                <p class="mb-6">“Then stop doing this!”</p>
+                <p class="mb-6">“I can't. I need the money.”</p>
+                <p class="mb-6">Andrew ordered the chicken.</p>
+                <p class="mb-6">During dinner, Michael mentioned that his daughter's fifth birthday was approaching.</p>
+                <p class="mb-6">He was upset that he might miss it.</p>
+                <p class="mb-6">The following morning, Andrew brought him a birthday card and a box of <b class="highlight quiz-target" data-ans="crayons" data-kor="크레용">crayons</b>.</p>
+                <p class="mb-6">“I thought you could make something for your daughter. Children appreciate things their parents make themselves.”</p>
+                <p class="mb-6">The gesture <b class="highlight quiz-target" data-ans="caught Michael off guard" data-kor="마이클을 뜻밖에 당황하게 했다">caught Michael off guard</b>.</p>
+                <p class="mb-6">For a few seconds, he didn't know what to say.</p>
+                <p class="mb-6">It was genuinely thoughtful, which made the whole situation even more upsetting.</p>
+                <p class="mb-6">“You understand that you're the reason I might miss her birthday, right?”</p>
+                <p class="mb-6">“Yes.”</p>
+                <p class="mb-6">“And you're perfectly willing to let that happen?”</p>
+                <p class="mb-6">“Until I receive the money, yes.”</p>
+                <p class="mb-6">Michael shook his head and began decorating the card.</p>
+                <p class="mb-6">Two days later, the ransom was paid. Andrew returned Michael's belongings and told him he could leave.</p>
+                <p class="mb-6">Michael had almost reached the front door when Andrew handed him a wrapped present.</p>
+                <p class="mb-6">“It's a drawing set for your daughter. You mentioned she loves drawing.”</p>
+                <p class="mb-6">Michael stared at the gift.</p>
+                <p class="mb-6">Andrew had remembered a tiny detail from their conversation.</p>
+                <p class="mb-6">“Would you like some tea before you go?” Andrew asked.</p>
+                <p class="mb-6">Michael glanced toward the comfortable living room. Part of him wanted to sit down, finish his card, and enjoy one last peaceful cup of tea.</p>
+                <p class="mb-6">He immediately dismissed the idea.</p>
+                <p class="mb-6">“No. I've got a birthday party to attend.”</p>
+                <p class="mb-6">Andrew smiled.</p>
+                <p class="mb-6">“Of course. Enjoy it.”</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <h3 class="text-xl font-bold text-slate-300 not-italic">납치범의 세심한 작은 선물들</h3>
+                <p class="mb-6">마이클은 앤드루라는 남자에게 납치되었다. 앤드루는 마이클의 가족에게 몸값을 요구하고 있었다. 돈이 들어오기 전까지 마이클은 앤드루의 집에 갇혀 있어야 했다.</p>
+                <p class="mb-6">침실에는 싱싱한 꽃과 고급 가구가 놓여 있었고 놀라울 정도로 편안했다.</p>
+                <p class="mb-6">“너무 격식을 차린 느낌 없이 <b class="highlight">세련된</b> 분위기를 내고 싶었어요.” 앤드루가 설명했다.</p>
+                <p class="mb-6">“가구에는 관심 없어요. 집에 가고 싶다고요.”</p>
+                <p class="mb-6">“이해합니다. 안타깝게도 아직은 불가능해요.”</p>
+                <p class="mb-6">앤드루는 자신이 제공한 오래된 휴대폰으로 영화를 볼 수 있도록 <b class="highlight">충전기</b>를 건넸다.</p>
+                <p class="mb-6">“영화를 볼 때 헤드폰을 쓰는 걸 좋아하세요?”</p>
+                <p class="mb-6">“네. 그러면 주변 소음이 <b class="highlight">덜 방해되거든요</b>.”</p>
+                <p class="mb-6">“알아 두면 좋겠네요.”</p>
+                <p class="mb-6">한 시간도 지나지 않아 앤드루는 착용감이 편한 헤드폰을 가져다주었다.</p>
+                <p class="mb-6">마이클은 이 남자의 친절함이 몹시 짜증 났다.</p>
+                <p class="mb-6">저녁 6시, 앤드루는 저녁 식사를 주문하겠다고 말했다.</p>
+                <p class="mb-6">“근처에 맛있는 <b class="highlight">치킨집</b>이 있어요. 매운 음식 좋아하세요?”</p>
+                <p class="mb-6">마이클은 시계를 바라봤다.</p>
+                <p class="mb-6">“제 아내는 보통 이 시간쯤 <b class="highlight">퇴근해요</b>. 아마 집에서 울고 있을 거예요.”</p>
+                <p class="mb-6">앤드루의 표정이 부드러워졌다.</p>
+                <p class="mb-6">“아내분이 그런 일을 겪고 계셔서 유감이에요.”</p>
+                <p class="mb-6">“그럼 이런 짓을 그만하세요!”</p>
+                <p class="mb-6">“그럴 수 없어요. 돈이 필요하거든요.”</p>
+                <p class="mb-6">앤드루는 치킨을 주문했다.</p>
+                <p class="mb-6">저녁을 먹는 동안 마이클은 딸의 다섯 번째 생일이 다가오고 있다고 이야기했다.</p>
+                <p class="mb-6">딸의 생일을 함께하지 못할 수도 있다는 생각에 속상했다.</p>
+                <p class="mb-6">다음 날 아침, 앤드루는 생일 카드와 <b class="highlight">크레용</b> 한 상자를 가져다주었다.</p>
+                <p class="mb-6">“딸에게 직접 뭔가를 만들어 주시면 좋을 것 같았어요. 아이들은 부모님이 직접 만들어 준 것들을 좋아하잖아요.”</p>
+                <p class="mb-6">그 행동은 <b class="highlight">마이클을 뜻밖에 당황하게 했다</b>.</p>
+                <p class="mb-6">몇 초 동안 그는 무슨 말을 해야 할지 몰랐다.</p>
+                <p class="mb-6">정말 세심한 행동이었다. 그래서 이 상황이 더욱 속상했다.</p>
+                <p class="mb-6">“제가 딸의 생일을 놓칠 수도 있는 이유가 당신이라는 건 아시죠?”</p>
+                <p class="mb-6">“네.”</p>
+                <p class="mb-6">“그런데도 그렇게 되도록 내버려 둘 생각이고요?”</p>
+                <p class="mb-6">“돈을 받을 때까지는 그렇습니다.”</p>
+                <p class="mb-6">마이클은 고개를 저으며 카드를 꾸미기 시작했다.</p>
+                <p class="mb-6">이틀 후, 몸값이 지급됐다. 앤드루는 마이클의 소지품을 돌려주고 이제 가도 된다고 말했다.</p>
+                <p class="mb-6">마이클이 현관문에 거의 다다랐을 때 앤드루는 포장된 선물을 건넸다.</p>
+                <p class="mb-6">“딸에게 줄 그림 그리기 세트예요. 그림 그리는 걸 좋아한다고 말씀하셨잖아요.”</p>
+                <p class="mb-6">마이클은 선물을 바라봤다.</p>
+                <p class="mb-6">앤드루는 두 사람의 대화에 나온 아주 사소한 내용까지 기억하고 있었다.</p>
+                <p class="mb-6">“가기 전에 차 한 잔 드실래요?” 앤드루가 물었다.</p>
+                <p class="mb-6">마이클은 편안해 보이는 거실을 바라봤다. 마음 한편에서는 자리에 앉아 카드를 마저 완성하고 마지막으로 여유롭게 차 한 잔을 즐기고 싶었다.</p>
+                <p class="mb-6">그는 즉시 그 생각을 떨쳐 버렸다.</p>
+                <p class="mb-6">“아니요. 참석해야 할 생일 파티가 있어서요.”</p>
+                <p class="mb-6">앤드루는 미소를 지었다.</p>
+                <p class="mb-6">“물론이죠. 즐거운 시간 보내세요.”</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1271020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

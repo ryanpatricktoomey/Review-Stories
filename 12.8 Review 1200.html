@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Man Who Had 105 Wives</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">💍</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Man Who Had 105 Wives</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">not trusting</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">남을 쉽게 믿지 않는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">skeptical</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">의심하는 / 쉽게 믿지 않는 / 회의적인</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">two-timing me</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">나 몰래 바람피우는 / 나를 두고 양다리를 걸치는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">trust issues</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">다른 사람을 신뢰하는 데 어려움을 겪는 것</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">MLM</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">다단계 판매 / 다단계 마케팅</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">pyramid scheme</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">불법 피라미드식 사기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">something felt off</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">왠지 뭔가 이상했다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">the check bounced</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">수표가 부도 처리되었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">close call</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">아슬아슬하게 위험을 모면한 일</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">speaking style</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">말하는 스타일 / 화법</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">way of speaking</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">말하는 방식 / 말투</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">until the day I die</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">죽는 날까지 / 평생</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">not trusting vs. skeptical</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">not trusting은 사람을 쉽게 신뢰하지 않는 성향을 나타내고, skeptical은 특정 주장이나 정보가 사실인지 의심하는 태도를 나타낸다.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">two-time someone</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">연인 몰래 다른 사람과 사귀다. 주로 연애 관계에서 사용되는 비격식 표현이다.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">trust issues</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">배신이나 상처 등의 경험으로 인해 다른 사람을 쉽게 믿지 못하는 심리적 어려움.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">MLM vs. pyramid scheme</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">MLM은 multi-level marketing의 줄임말로 다단계 판매 방식이다. pyramid scheme은 신규 가입자 모집과 납입금에 주로 의존하는 불법적인 사기 구조이다. 모든 MLM이 불법 피라미드 사기는 아니다.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">the check bounced</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">계좌 잔액 부족 등의 이유로 수표의 지급이 거절되었다는 뜻이다.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">close call</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">위험한 상황에 처할 뻔했지만 간신히 피한 경우. That was a close call!은 "큰일 날 뻔했네!"라는 뜻이다.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5 md:col-span-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">until the day I die</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">평생 지속될 감정이나 기억, 강한 결심 등을 강조할 때 사용하는 표현이다.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Finding out that your husband has been <b class="highlight quiz-target" data-ans="two-timing you" data-kor="몰래 바람을 피우고 있었다">two-timing you</b> would be devastating. But imagine discovering that he might have more than a hundred wives.</p>
+                <p class="mb-6">That was the extraordinary case of Giovanni Vigliotto, a marriage swindler who claimed to have married 105 women between 1949 and 1981 without divorcing them.</p>
+                <p class="mb-6">And if you think his name sounds romantic, there's something you should know: it wasn't even his real name.</p>
+                <p class="mb-6">Vigliotto used numerous false identities throughout his criminal career. Interestingly, he met many of his future wives at flea markets, hardly the most romantic setting for a love story. He was reportedly so confident that he often proposed marriage on the very first date.</p>
+                <p class="mb-6">You might expect women to be <b class="highlight quiz-target" data-ans="skeptical" data-kor="의심할">skeptical</b> of a man who wanted to marry them almost immediately. However, many fell for his charm.</p>
+                <p class="mb-6">One woman who escaped marrying him was Joan Bacarella, a shop owner from New Jersey. She agreed to marry him just four days after meeting him.</p>
+                <p class="mb-6">Unfortunately, she couldn't call it a lucky escape. Before the wedding could even take place, Vigliotto disappeared with approximately $40,000 worth of goods from her shop.</p>
+                <p class="mb-6">In June 1981, Vigliotto married a woman named Sharon Clark. Three weeks later, she found herself abandoned in a Canadian motel without her belongings. Her husband had disappeared with tens of thousands of dollars' worth of property.</p>
+                <p class="mb-6">However, Clark wasn't prepared to simply accept that she'd been scammed. She managed to track him down in Florida several months later.</p>
+                <p class="mb-6">By then, Vigliotto had already married Patricia Gardiner, a real estate agent in Arizona. He had talked her into selling her house and subsequently disappeared with around $36,000 in cash and possessions.</p>
+                <p class="mb-6">You could hardly blame these women if they developed serious <b class="highlight quiz-target" data-ans="trust issues" data-kor="다른 사람을 신뢰하는 데 심각한 어려움">trust issues</b>.</p>
+                <p class="mb-6">When Vigliotto appeared in court in 1983, he actually presented a list of the 105 women he claimed to have married. According to his testimony, he had even managed to marry four women during a single ocean cruise!</p>
+                <p class="mb-6">The jury took just 24 minutes to reach a guilty verdict. Vigliotto was sentenced to 34 years in prison for fraud and bigamy — the crime of marrying someone while already legally married to someone else.</p>
+                <p class="mb-6">Perhaps the most ridiculous part of the story is that Vigliotto continued to portray himself as a hopeless romantic <b class="highlight quiz-target" data-ans="until the day he died" data-kor="죽는 날까지">until the day he died</b> in prison in 1991.</p>
+                <p class="mb-6">Apparently, even after a hundred weddings, he still hadn't quite understood the meaning of commitment.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">남편이 <b class="highlight">몰래 바람을 피우고 있었다</b>는 사실을 알게 된다면 큰 충격을 받을 것이다. 그런데 남편에게 아내가 100명이 넘을 수도 있다는 사실을 알게 된다면 어떨까?</p>
+                <p class="mb-6">이것은 1949년부터 1981년까지 이혼하지 않은 채 105명의 여성과 결혼했다고 주장한 결혼 사기꾼 조반니 비글리오토의 놀라운 이야기다.</p>
+                <p class="mb-6">그의 이름이 낭만적으로 들린다면 한 가지 알아 두어야 할 사실이 있다. 그것은 그의 본명조차 아니었다.</p>
+                <p class="mb-6">비글리오토는 범죄 행각을 벌이는 동안 수많은 가짜 신분을 사용했다. 흥미롭게도 그는 미래의 아내들 중 상당수를 벼룩시장에서 만났다. 사랑 이야기가 시작되기에 그다지 낭만적인 장소는 아니었다. 그는 자신감이 얼마나 넘쳤는지 첫 데이트에서 청혼하는 경우도 많았다고 한다.</p>
+                <p class="mb-6">만난 지 얼마 되지도 않았는데 결혼하자는 남자를 여성들이 <b class="highlight">의심할</b> 것이라고 생각할 수도 있다. 하지만 많은 여성이 그의 매력에 속아 넘어갔다.</p>
+                <p class="mb-6">그와 결혼하는 것을 피한 여성 중 한 명은 뉴저지에서 가게를 운영하던 조앤 바카렐라였다. 그녀는 그를 만난 지 불과 나흘 만에 청혼을 받아들였다.</p>
+                <p class="mb-6">안타깝게도 그녀가 운 좋게 위기를 모면했다고 할 수는 없었다. 결혼식이 열리기도 전에 비글리오토는 그녀의 가게에서 약 4만 달러 상당의 상품을 챙겨 사라졌다.</p>
+                <p class="mb-6">1981년 6월, 비글리오토는 샤론 클라크라는 여성과 결혼했다. 3주 후, 그녀는 자신의 소지품도 없이 캐나다의 한 모텔에 버려진 신세가 되었다. 남편은 수만 달러 상당의 재산을 가지고 사라진 상태였다.</p>
+                <p class="mb-6">하지만 클라크는 자신이 사기를 당했다는 사실을 그냥 받아들이고 넘어갈 생각이 없었다. 몇 달 후, 그녀는 플로리다에서 그의 행방을 찾아내는 데 성공했다.</p>
+                <p class="mb-6">그때 비글리오토는 이미 애리조나의 부동산 중개인인 패트리샤 가디너와 결혼한 상태였다. 그는 그녀를 설득하여 집을 팔게 한 뒤 약 3만 6천 달러 상당의 현금과 재산을 가지고 사라졌다.</p>
+                <p class="mb-6">이 여성들이 <b class="highlight">다른 사람을 신뢰하는 데 심각한 어려움</b>을 겪게 되었다고 해도 전혀 이상하지 않을 것이다.</p>
+                <p class="mb-6">1983년 비글리오토는 법정에 출석했을 때 자신이 결혼했다고 주장하는 여성 105명의 명단을 직접 제출했다. 그의 증언에 따르면 단 한 번의 크루즈 여행 중에 무려 네 명의 여성과 결혼하기도 했다!</p>
+                <p class="mb-6">배심원단이 유죄 평결을 내리는 데 걸린 시간은 단 24분이었다. 비글리오토는 사기와 중혼죄로 징역 34년을 선고받았다. 중혼죄란 이미 법적으로 결혼한 상태에서 다른 사람과 결혼하는 범죄를 뜻한다.</p>
+                <p class="mb-6">어쩌면 이 이야기에서 가장 황당한 부분은 비글리오토가 1991년 감옥에서 <b class="highlight">죽는 날까지</b>도 자신을 사랑에 약한 낭만주의자로 묘사했다는 사실일 것이다.</p>
+                <p class="mb-6">아무래도 결혼식을 100번이나 올리고도 진정한 헌신이 무엇인지는 제대로 이해하지 못했던 모양이다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1281200.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

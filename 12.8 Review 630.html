@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Man Who Sold the Eiffel Tower</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🗼</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Man Who Sold the Eiffel Tower</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">nephew</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">남자 조카</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">niece</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">여자 조카</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">Chinese Zodiac</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">십이지 / 12간지 / 띠</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5 md:col-span-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">Chinese Zodiac</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">태어난 해에 따라 12가지 동물로 띠를 구분하는 체계. 서양의 별자리와는 다르다. "What's your Chinese zodiac sign?"이라고 하면 상대방의 띠를 물어보는 표현이다.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Imagine telling your <b class="highlight quiz-target" data-ans="nephew" data-kor="남자 조카">nephew</b> or <b class="highlight quiz-target" data-ans="niece" data-kor="여자 조카">niece</b> that you've just bought the Eiffel Tower. Not a souvenir or a miniature model, but the actual Eiffel Tower in Paris.</p>
+                <p class="mb-6">As ridiculous as that sounds, in 1925, a businessman named André Poisson fell for a scam that made him believe he had done exactly that.</p>
+                <p class="mb-6">The man behind the scam was Victor Lustig, an experienced con man who noticed a business opportunity where everyone else saw a tourist attraction.</p>
+                <p class="mb-6">At the time, the Eiffel Tower wasn't as universally loved as it is today. It was originally intended to be a temporary structure, and maintaining it was expensive. There were even discussions about whether it should be taken down.</p>
+                <p class="mb-6">Lustig decided to take advantage of the situation.</p>
+                <p class="mb-6">Posing as a government official, he invited scrap-metal dealers to a meeting at a luxury hotel in Paris. He claimed that the government had secretly decided to demolish the Eiffel Tower and sell its metal. The dealers were asked to keep the information confidential.</p>
+                <p class="mb-6">It was an extraordinary business opportunity — if it was real.</p>
+                <p class="mb-6">One of the dealers, André Poisson, was eager to establish himself in the Paris business community. However, his wife thought something seemed off. Why was the whole business being conducted in such secrecy?</p>
+                <p class="mb-6">Interestingly, what finally convinced Poisson was something that should have been a huge red flag: Lustig asked for a bribe.</p>
+                <p class="mb-6">Rather than seeing this as suspicious, Poisson apparently believed he was dealing with a genuine but corrupt government official. He paid Lustig and secured what he thought was the deal of a lifetime.</p>
+                <p class="mb-6">Lustig took the money and escaped to Austria.</p>
+                <p class="mb-6">When Poisson realized he'd been scammed, he was reportedly so embarrassed that he didn't even contact the police. Imagine having to explain that mistake to your family!</p>
+                <p class="mb-6">Meanwhile, Lustig was checking the French newspapers for reports of his crime. When nothing appeared, he decided to return to Paris and attempt a second sale.</p>
+                <p class="mb-6">Unfortunately for Lustig, the next potential buyer was more suspicious. The police were alerted, and Lustig fled the country.</p>
+                <p class="mb-6">His criminal career eventually caught up with him. In 1935, he was arrested in the United States for his involvement in producing fake money and was later sent to the famous Alcatraz prison.</p>
+                <p class="mb-6">In hindsight, Poisson should have known better. But his desire to become a successful businessman was so strong that he let his guard down.</p>
+                <p class="mb-6">Today, millions of tourists visit the Eiffel Tower every year, probably unaware that a man once paid a fortune for the privilege of tearing it down.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6"><b class="highlight">조카</b>에게 에펠탑을 샀다고 말하는 상황을 상상해 보자. 기념품이나 미니어처 모형이 아니라 파리에 있는 실제 에펠탑 말이다.</p>
+                <p class="mb-6">아무리 황당하게 들리더라도, 1925년 앙드레 푸아송이라는 사업가는 자신이 정말로 에펠탑을 샀다고 믿게 만든 사기에 속아 넘어갔다.</p>
+                <p class="mb-6">이 사기의 주인공은 빅토르 루스티그였다. 그는 남들이 관광 명소를 바라볼 때 사업 기회를 발견한 노련한 사기꾼이었다.</p>
+                <p class="mb-6">당시 에펠탑은 오늘날처럼 모든 사람에게 사랑받는 건축물이 아니었다. 원래 임시 건축물로 지어졌으며 유지 비용도 많이 들었다. 심지어 철거해야 하는지를 두고 논의가 이루어지기도 했다.</p>
+                <p class="mb-6">루스티그는 이 상황을 이용하기로 했다.</p>
+                <p class="mb-6">그는 정부 관료를 사칭하며 고철 사업자들을 파리의 고급 호텔에서 열리는 회의에 초대했다. 정부가 비밀리에 에펠탑을 철거하고 그 금속을 판매하기로 결정했다고 주장했다. 사업자들에게는 이 정보를 비밀로 유지해 달라고 요청했다.</p>
+                <p class="mb-6">사실이라면 엄청난 사업 기회였다.</p>
+                <p class="mb-6">사업자 중 한 명인 앙드레 푸아송은 파리의 재계에서 자신의 입지를 다지고 싶어 했다. 하지만 그의 아내는 뭔가 이상하다고 생각했다. 왜 모든 거래가 그렇게 비밀스럽게 진행되는 걸까?</p>
+                <p class="mb-6">흥미롭게도 푸아송을 결국 확신하게 만든 것은 오히려 큰 위험 신호였어야 할 일이었다. 루스티그가 뇌물을 요구한 것이다.</p>
+                <p class="mb-6">푸아송은 이를 수상하게 여기기는커녕 상대방이 실제 정부 관료이지만 부패한 사람이라고 믿었던 것으로 보인다. 그는 루스티그에게 돈을 지불하고 일생일대의 거래라고 생각한 계약을 따냈다.</p>
+                <p class="mb-6">루스티그는 돈을 챙겨 오스트리아로 도망쳤다.</p>
+                <p class="mb-6">푸아송은 자신이 사기를 당했다는 사실을 깨달았을 때 너무 창피한 나머지 경찰에 신고조차 하지 않았다고 한다. 가족에게 그런 실수를 설명해야 하는 상황을 상상해 보자!</p>
+                <p class="mb-6">한편 루스티그는 프랑스 신문에 자신의 범죄에 관한 기사가 실리는지 확인하고 있었다. 아무런 기사도 나오지 않자 파리로 돌아가 에펠탑을 두 번째로 판매하려 했다.</p>
+                <p class="mb-6">루스티그에게는 안타깝게도 다음 구매 후보자는 의심이 더 많았다. 경찰에 신고가 들어갔고 루스티그는 해외로 도망쳤다.</p>
+                <p class="mb-6">결국 그의 범죄 행각에도 대가가 따랐다. 1935년 위조지폐 제작에 가담한 혐의로 미국에서 체포되었고, 이후 유명한 앨커트래즈 교도소에 수감되었다.</p>
+                <p class="mb-6">지나고 보면 푸아송은 좀 더 현명하게 판단했어야 했다. 하지만 성공한 사업가가 되고 싶은 욕망이 너무 강한 나머지 경계심을 풀었던 것이다.</p>
+                <p class="mb-6">오늘날 매년 수백만 명의 관광객이 에펠탑을 방문한다. 아마도 한때 어떤 남자가 에펠탑을 철거할 권리를 얻기 위해 거액을 지불했다는 사실은 모를 것이다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "128630.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

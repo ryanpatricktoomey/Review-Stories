@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Artist Who Had to Prove He Was a Fraud</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🎨</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Artist Who Had to Prove He Was a Fraud</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">knock-off</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">모조품 / 짝퉁</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">crackling sound</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">지지직거리는 소리 / 타닥타닥거리는 소리</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">it was obvious</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">누가 봐도 뻔했다 / 명백했다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">good condition</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">좋은 상태 / 양호한 상태</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">keep your guard up</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">경계심을 늦추지 않다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">felt sorry for us</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">우리를 안쓰럽게 여겼다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">took pity on us</td>
+                    <td onclick="revealCell(this)" class="p-5 text-slate-300 mystery-cell">우리를 불쌍히 여겼다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">knock-off</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">유명 브랜드나 제품의 디자인을 모방한 저렴한 제품. 반드시 정품인 척 판매하는 위조품(counterfeit)을 의미하는 것은 아니다.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">crackling sound</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">불이 타닥타닥 타는 소리, 오래된 레코드판이나 스피커에서 나는 지지직거리는 소리처럼 작고 불규칙하게 터지는 소리.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">keep your guard up</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">위험이나 속임수에 대비해 계속 경계하는 것. 오늘 수업에서 배운 let your guard down(경계심을 풀다)의 반대 표현이다.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔍</span>
+                    <h3 class="font-bold text-amber-400">feel sorry for someone vs. take pity on someone</h3>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">feel sorry for는 상대방을 안타깝게 여기는 감정에 초점을 두고, take pity on은 상대방을 가엾게 여겨 도움을 주거나 너그럽게 대하는 상황에서 자주 쓰인다.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Normally, when someone is accused of selling fake goods, they insist that their products are genuine. But in 1945, a Dutch artist named Han van Meegeren found himself in the opposite situation. His freedom, and possibly his life, depended on convincing people that his paintings were fake.</p>
+                <p class="mb-6">How did he get himself into such a ridiculous situation?</p>
+                <p class="mb-6">Van Meegeren had struggled to gain recognition as an artist. He claimed that he wanted revenge on the art critics who had dismissed his work. So he began creating paintings in the style of Johannes Vermeer, a famous seventeenth-century Dutch painter.</p>
+                <p class="mb-6">However, these weren't ordinary <b class="highlight quiz-target" data-ans="knock-offs" data-kor="짝퉁들">knock-offs</b> of existing masterpieces. Van Meegeren created entirely new paintings and passed them off as previously undiscovered works by Vermeer.</p>
+                <p class="mb-6">Of course, a supposedly 300-year-old painting in suspiciously <b class="highlight quiz-target" data-ans="good condition" data-kor="좋은 상태">good condition</b> might raise questions. Van Meegeren therefore went to considerable trouble to make his paintings appear centuries old.</p>
+                <p class="mb-6">And the experts completely bought it!</p>
+                <p class="mb-6">In 1938, a museum in Rotterdam purchased one of his paintings for 520,000 Dutch guilders. A respected art historian had praised it as an extraordinary masterpiece.</p>
+                <p class="mb-6">Van Meegeren made a fortune selling fake paintings, but his success eventually landed him in serious trouble.</p>
+                <p class="mb-6">During World War II, one of his fake Vermeers ended up in the possession of Hermann Göring, a senior Nazi official.</p>
+                <p class="mb-6">After the war, Dutch authorities traced the painting back to Van Meegeren and arrested him. Selling an important piece of Dutch cultural heritage to the enemy was considered an extremely serious crime.</p>
+                <p class="mb-6">Van Meegeren realized that his only way out was to confess to fraud.</p>
+                <p class="mb-6">There was just one problem: people struggled to believe him.</p>
+                <p class="mb-6">After all, respected experts had already declared his paintings genuine. Accepting his confession meant admitting that they had been fooled by an artist whose work they had previously considered unremarkable.</p>
+                <p class="mb-6">To prove his story, Van Meegeren painted a new work in Vermeer's style under official supervision.</p>
+                <p class="mb-6">Eventually, <b class="highlight quiz-target" data-ans="it was obvious" data-kor="명백했다">it was obvious</b> that the authorities were dealing with an art forger rather than someone who had sold a genuine Vermeer to the enemy.</p>
+                <p class="mb-6">In 1947, he was sentenced to one year in prison but died before serving his sentence.</p>
+                <p class="mb-6">Interestingly, some members of the Dutch public began to admire him for having fooled a powerful Nazi.</p>
+                <p class="mb-6">As for the art experts, perhaps they should have <b class="highlight quiz-target" data-ans="kept their guard up" data-kor="경계심을 늦추지 않았어야 했다">kept their guard up</b>. They were so excited about discovering a lost masterpiece that they failed to see through the deception.</p>
+                <p class="mb-6">Today, the Rotterdam museum still owns its fake Vermeer. However, instead of being celebrated as a masterpiece of seventeenth-century art, it is famous for being one of the most remarkable forgeries in history.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">보통 가짜 상품을 판매했다는 혐의를 받으면 사람들은 자신의 상품이 정품이라고 주장한다. 하지만 1945년, 한 판 메이헤런이라는 네덜란드 화가는 정반대의 상황에 처했다. 자유를 되찾고 어쩌면 목숨까지 구하기 위해서는 자신의 그림이 가짜라는 사실을 사람들에게 납득시켜야 했다.</p>
+                <p class="mb-6">어쩌다가 이렇게 황당한 상황에 처하게 된 것일까?</p>
+                <p class="mb-6">판 메이헤런은 화가로서 인정받는 데 어려움을 겪었다. 그는 자신의 작품을 혹평했던 미술 평론가들에게 복수하고 싶었다고 주장했다. 그래서 17세기의 유명한 네덜란드 화가 요하네스 페르메이르의 화풍으로 그림을 그리기 시작했다.</p>
+                <p class="mb-6">하지만 이것은 기존 명작을 모방한 평범한 <b class="highlight">짝퉁</b>이 아니었다. 판 메이헤런은 완전히 새로운 그림을 그린 뒤, 지금까지 발견되지 않았던 페르메이르의 작품인 것처럼 속였다.</p>
+                <p class="mb-6">물론 300년이나 되었다는 그림의 <b class="highlight">상태가 의심스러울 정도로 좋다면</b> 의문이 생길 수 있다. 그래서 판 메이헤런은 자신의 그림이 수백 년 된 것처럼 보이게 하기 위해 상당한 노력을 기울였다.</p>
+                <p class="mb-6">그리고 전문가들은 완전히 속아 넘어갔다!</p>
+                <p class="mb-6">1938년, 로테르담의 한 미술관은 그의 그림 중 하나를 52만 네덜란드 길더에 구매했다. 저명한 미술사학자는 그 그림을 뛰어난 걸작이라고 극찬했다.</p>
+                <p class="mb-6">판 메이헤런은 가짜 그림을 팔아 막대한 돈을 벌었지만, 결국 그의 성공은 그를 심각한 곤경에 빠뜨렸다.</p>
+                <p class="mb-6">제2차 세계대전 중 그의 가짜 페르메이르 작품 중 하나가 나치 고위 관료였던 헤르만 괴링의 손에 들어갔다.</p>
+                <p class="mb-6">전쟁이 끝난 뒤 네덜란드 당국은 그림의 출처를 추적해 판 메이헤런을 체포했다. 네덜란드의 중요한 문화유산을 적국에 판매하는 것은 매우 심각한 범죄로 여겨졌다.</p>
+                <p class="mb-6">판 메이헤런은 이 상황에서 벗어날 유일한 방법이 사기 행각을 자백하는 것임을 깨달았다.</p>
+                <p class="mb-6">그런데 한 가지 문제가 있었다. 사람들이 그의 말을 쉽게 믿지 못한 것이다.</p>
+                <p class="mb-6">저명한 전문가들이 이미 그의 그림을 진품이라고 판정했기 때문이다. 그의 자백을 받아들인다는 것은 그들이 이전에는 별 볼 일 없다고 여겼던 화가에게 속았다는 사실을 인정하는 것이었다.</p>
+                <p class="mb-6">판 메이헤런은 자신의 주장을 증명하기 위해 당국의 감독 아래 페르메이르의 화풍으로 새로운 작품을 그렸다.</p>
+                <p class="mb-6">결국 당국이 상대하고 있던 사람은 진짜 페르메이르의 작품을 적국에 판매한 사람이 아니라 미술품 위조범이라는 사실이 <b class="highlight">명백해졌다</b>.</p>
+                <p class="mb-6">1947년, 그는 징역 1년을 선고받았지만 복역하기 전에 세상을 떠났다.</p>
+                <p class="mb-6">흥미롭게도 일부 네덜란드 국민들은 나치의 권력자를 속였다는 이유로 그를 대단하게 여기기 시작했다.</p>
+                <p class="mb-6">미술 전문가들은 좀 더 <b class="highlight">경계심을 늦추지 말았어야 했을지도</b> 모른다. 잃어버린 명작을 발견했다는 사실에 너무 들뜬 나머지 속임수를 간파하지 못한 것이다.</p>
+                <p class="mb-6">오늘날에도 로테르담의 미술관은 그 가짜 페르메이르 작품을 소장하고 있다. 하지만 이제는 17세기 미술의 걸작이 아니라 역사상 가장 놀라운 위조 작품 중 하나로 유명하다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1281020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

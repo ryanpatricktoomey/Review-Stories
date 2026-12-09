@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Three Generations, One Dinner — Is It Worth the Money?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🍗</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Three Generations, One Dinner — Is It Worth the Money?</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">out of touch</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">시대의 변화나 현실을 잘 모르는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">abbreviations</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">줄임말 / 약어</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">work-life balance</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">일과 삶의 균형 / 워라밸</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">didn't have many choices</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">선택의 여지가 별로 없었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">cheap dopamine</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">쉽게 얻는 즉각적인 쾌락 / 자극</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">walk-in freezer</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">사람이 직접 들어갈 수 있는 대형 냉동고</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">out of touch</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">시대의 흐름, 사람들의 관심사, 현실적인 상황 등을 제대로 이해하지 못한다는 뜻이에요. out of touch with reality는 '현실 감각이 없는'이라는 의미예요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">cheap dopamine</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">SNS, 숏폼 영상, 게임 등을 통해 별다른 노력 없이 즉각적인 즐거움을 얻는 것을 가리키는 일상적인 표현이에요. 의학적인 전문 용어는 아니에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">walk-in freezer</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">식당이나 대형 마트 등에서 사용하는 사람이 직접 걸어 들어갈 수 있는 냉동 창고예요. walk-in closet은 사람이 들어갈 수 있는 드레스룸을 뜻해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">“So, how did your job interview go?” Karen asked her son during dinner.</p>
+                <p class="mb-6">“Pretty well. The salary's decent, but they expect people to work late several nights a week. I'm not sure I want it.”</p>
+                <p class="mb-6">“Have they offered you the job?” Grandpa asked.</p>
+                <p class="mb-6">“Not yet.”</p>
+                <p class="mb-6">“And you're already considering turning it down?”</p>
+                <p class="mb-6">“I want a reasonable <b class="highlight quiz-target" data-ans="work-life balance" data-kor="워라밸">work-life balance</b>,” Alex explained.</p>
+                <p class="mb-6">Grandpa shook his head.</p>
+                <p class="mb-6">“When I was young, your grandmother and I <b class="highlight quiz-target" data-ans="didn't have many choices" data-kor="선택할 수 있는 게 별로 없었어">didn't have many choices</b>. We had three children and a mortgage. I worked overtime whenever it was available.”</p>
+                <p class="mb-6">“Did you enjoy spending so much time at work?”</p>
+                <p class="mb-6">“Of course not. But the extra money made a difference.”</p>
+                <p class="mb-6">Karen put down her fork.</p>
+                <p class="mb-6">“I understand both sides. When I worked at a restaurant during university, my manager was so unpleasant that sometimes I'd go into the <b class="highlight quiz-target" data-ans="walk-in freezer" data-kor="대형 냉동고">walk-in freezer</b> for a couple of minutes just to cry in private.”</p>
+                <p class="mb-6">“Seriously?” Alex asked. “Why didn't you quit?”</p>
+                <p class="mb-6">“I needed money for tuition. And finding a job that fitted around my classes wasn't easy.”</p>
+                <p class="mb-6">Grandpa looked concerned.</p>
+                <p class="mb-6">“I wish you'd told us how unhappy you were.”</p>
+                <p class="mb-6">Karen smiled slightly.</p>
+                <p class="mb-6">“Dad, you used to tell me that work wasn't supposed to be fun.”</p>
+                <p class="mb-6">“Well, it isn't always fun. But you shouldn't be miserable every day.”</p>
+                <p class="mb-6">Alex's phone vibrated. He glanced at it and began typing a reply.</p>
+                <p class="mb-6">“Could you put that away while we're eating?” Karen asked. “You complain about not having enough free time, but you spend hours scrolling through videos. It's all <b class="highlight quiz-target" data-ans="cheap dopamine" data-kor="쉽게 얻는 즉각적인 자극">cheap dopamine</b>.”</p>
+                <p class="mb-6">“Watching television isn't that different, Mum. You spent most of Saturday watching a detective series.”</p>
+                <p class="mb-6">“That's how I relax.”</p>
+                <p class="mb-6">“Exactly. Why is your way of relaxing better than mine?”</p>
+                <p class="mb-6">Grandpa laughed.</p>
+                <p class="mb-6">“I think that's a fair question.”</p>
+                <p class="mb-6">“Dad, you watch golf for hours,” Karen pointed out.</p>
+                <p class="mb-6">“I wasn't criticizing anyone!”</p>
+                <p class="mb-6">Alex finished his message.</p>
+                <p class="mb-6">“Who are you talking to?” Grandpa asked.</p>
+                <p class="mb-6">“My cousin. He asked how the interview went.”</p>
+                <p class="mb-6">“What did you write?”</p>
+                <p class="mb-6">“'NGL, the hours sound pretty rough.'”</p>
+                <p class="mb-6">“What does NGL mean?”</p>
+                <p class="mb-6">“Not gonna lie. Honestly, Grandpa, you're a little <b class="highlight quiz-target" data-ans="out of touch" data-kor="시대의 흐름을 못 따라가는">out of touch</b>.”</p>
+                <p class="mb-6">“I know how to communicate. I just don't understand all your <b class="highlight quiz-target" data-ans="abbreviations" data-kor="줄임말">abbreviations</b>.”</p>
+                <p class="mb-6">Karen laughed.</p>
+                <p class="mb-6">“Then we're all going to put our phones away and communicate properly.”</p>
+                <p class="mb-6">She turned to Alex.</p>
+                <p class="mb-6">“Before you reject the job, find out whether the overtime is compulsory. There might be some flexibility.”</p>
+                <p class="mb-6">Alex nodded.</p>
+                <p class="mb-6">“Fair enough.”</p>
+                <p class="mb-6">“And if they offer you the position,” Grandpa added, “tell us in complete sentences.”</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">“그래서 면접은 어떻게 됐어?” 저녁 식사 도중 캐런이 아들에게 물었다.</p>
+                <p class="mb-6">“꽤 잘 봤어요. 월급도 괜찮은데 일주일에 며칠씩 야근해야 한대요. 정말 가고 싶은지는 모르겠어요.”</p>
+                <p class="mb-6">“합격 통보는 받았고?” 할아버지가 물었다.</p>
+                <p class="mb-6">“아직요.”</p>
+                <p class="mb-6">“그런데 벌써 거절할 생각을 하는 거야?”</p>
+                <p class="mb-6">“저는 <b class="highlight">워라밸</b>이 어느 정도 보장됐으면 좋겠어요.” 알렉스가 설명했다.</p>
+                <p class="mb-6">할아버지가 고개를 저었다.</p>
+                <p class="mb-6">“내가 젊었을 때는 네 할머니와 내가 <b class="highlight">선택할 수 있는 게 별로 없었어</b>. 아이가 셋이나 있었고 주택 대출금도 갚아야 했거든. 야근할 기회가 있으면 항상 했지.”</p>
+                <p class="mb-6">“그렇게 많은 시간을 직장에서 보내는 게 좋으셨어요?”</p>
+                <p class="mb-6">“당연히 아니지. 하지만 추가로 버는 돈이 생활에 큰 도움이 됐어.”</p>
+                <p class="mb-6">캐런이 포크를 내려놓았다.</p>
+                <p class="mb-6">“저는 양쪽 입장이 다 이해돼요. 대학 다닐 때 식당에서 일했는데, 매니저가 너무 힘들게 해서 가끔 아무도 모르게 울려고 <b class="highlight">대형 냉동고</b>에 몇 분씩 들어가곤 했어요.”</p>
+                <p class="mb-6">“진짜요?” 알렉스가 물었다. “왜 그만두지 않았어요?”</p>
+                <p class="mb-6">“등록금이 필요했거든. 그리고 수업 시간에 맞춰서 일할 수 있는 직장을 구하기도 쉽지 않았어.”</p>
+                <p class="mb-6">할아버지가 걱정스러운 표정을 지었다.</p>
+                <p class="mb-6">“그렇게 힘들었다는 걸 우리한테 이야기하지 그랬니.”</p>
+                <p class="mb-6">캐런이 살짝 미소를 지었다.</p>
+                <p class="mb-6">“아빠는 일이란 원래 재미있는 게 아니라고 하셨잖아요.”</p>
+                <p class="mb-6">“뭐, 항상 재미있을 수는 없지. 하지만 매일 괴로워야 하는 건 아니야.”</p>
+                <p class="mb-6">알렉스의 휴대폰이 진동했다. 알렉스는 화면을 잠깐 확인하고 답장을 입력하기 시작했다.</p>
+                <p class="mb-6">“밥 먹는 동안은 휴대폰 좀 내려놓으면 안 되니?” 캐런이 물었다. “여가 시간이 부족하다고 불평하면서 몇 시간씩 영상을 넘겨 보잖아. 전부 <b class="highlight">쉽게 얻는 즉각적인 자극</b>일 뿐이야.”</p>
+                <p class="mb-6">“엄마, TV 보는 것도 크게 다르지 않아요. 토요일 대부분을 추리 드라마 보면서 보내셨잖아요.”</p>
+                <p class="mb-6">“엄마는 그렇게 쉬는 거야.”</p>
+                <p class="mb-6">“그러니까요. 왜 엄마가 쉬는 방식이 제가 쉬는 방식보다 더 나은데요?”</p>
+                <p class="mb-6">할아버지가 웃었다.</p>
+                <p class="mb-6">“충분히 물어볼 만한 질문이구나.”</p>
+                <p class="mb-6">“아빠도 몇 시간씩 골프 방송 보시잖아요.” 캐런이 지적했다.</p>
+                <p class="mb-6">“난 아무도 비판하지 않았어!”</p>
+                <p class="mb-6">알렉스가 메시지 작성을 마쳤다.</p>
+                <p class="mb-6">“누구랑 이야기하니?” 할아버지가 물었다.</p>
+                <p class="mb-6">“사촌이요. 면접 어떻게 봤냐고 물어봐서요.”</p>
+                <p class="mb-6">“뭐라고 썼는데?”</p>
+                <p class="mb-6">“솔직히 근무 시간이 좀 빡셀 것 같다고요. NGL이라고 줄여서 썼어요.”</p>
+                <p class="mb-6">“NGL이 무슨 뜻인데?”</p>
+                <p class="mb-6">“Not gonna lie요. 솔직히 말하면이라는 뜻이에요. 할아버지, <b class="highlight">시대의 흐름을 조금 못 따라가시는 것 같아요</b>.”</p>
+                <p class="mb-6">“나도 의사소통할 줄 알아. 너희가 쓰는 온갖 <b class="highlight">줄임말</b>을 이해하지 못할 뿐이지.”</p>
+                <p class="mb-6">캐런이 웃었다.</p>
+                <p class="mb-6">“그럼 우리 모두 휴대폰을 내려놓고 제대로 대화합시다.”</p>
+                <p class="mb-6">캐런이 알렉스를 바라보았다.</p>
+                <p class="mb-6">“그 일자리를 거절하기 전에 야근이 의무인지부터 알아봐. 어느 정도 조정할 수 있을지도 모르잖아.”</p>
+                <p class="mb-6">알렉스가 고개를 끄덕였다.</p>
+                <p class="mb-6">“그건 그렇네요.”</p>
+                <p class="mb-6">“그리고 합격 통보를 받으면.” 할아버지가 덧붙였다. “우리한테는 완전한 문장으로 이야기해 주렴.”</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "129845.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

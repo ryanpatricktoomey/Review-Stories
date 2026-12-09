@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Three Generations, One Dinner — A Little More Freedom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🍽️</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Three Generations, One Dinner — A Little More Freedom</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">stay up all night</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">밤을 새우다 / 밤새 깨어 있다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">cut him off</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">그의 말을 끊다 / 경제적 지원을 끊다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">matchmaker</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">중매인 / 남녀를 이어 주는 사람</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">rotary phone</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">다이얼식 전화기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">find the right balance</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">적절한 균형을 찾다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">cut him off</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">문맥에 따라 말을 끊거나, 경제적 지원을 중단하거나, 관계를 단절하는 것을 의미해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">matchmaker</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">전문적인 중매인뿐만 아니라 주변 사람들에게 연애 상대를 소개해 주는 사람에게도 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">find the right balance</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">서로 다른 두 가지 가치나 필요 사이에서 적절한 균형점을 찾는다는 뜻이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">“Is Daniel coming down for dinner?” Grandma asked.</p>
+                <p class="mb-6">“Probably not,” said her daughter, Helen. “He was playing computer games until six this morning. He's still asleep.”</p>
+                <p class="mb-6">“He's nineteen!” Grandma exclaimed. “How can you let him <b class="highlight quiz-target" data-ans="stay up all night" data-kor="밤을 새우다">stay up all night</b>?”</p>
+                <p class="mb-6">“What am I supposed to do? He's practically an adult.”</p>
+                <p class="mb-6">“If he's an adult, stop giving him money. <b class="highlight quiz-target" data-ans="Cut him off" data-kor="경제적 지원을 끊다">Cut him off</b> and see how quickly he finds a job.”</p>
+                <p class="mb-6">Helen's twenty-four-year-old daughter, Emily, looked up from her plate.</p>
+                <p class="mb-6">“Grandma, didn't you say that young people should enjoy themselves before they have responsibilities?”</p>
+                <p class="mb-6">“Enjoying yourself doesn't mean sleeping through dinner.”</p>
+                <p class="mb-6">“Emily has a point, though,” Helen said. “I'm trying to <b class="highlight quiz-target" data-ans="find the right balance" data-kor="적절한 균형을 찾다">find the right balance</b> between giving him independence and being a responsible parent.”</p>
+                <p class="mb-6">Grandpa laughed.</p>
+                <p class="mb-6">“When your mother was nineteen, she thought we were the strictest parents in the world.”</p>
+                <p class="mb-6">“You were!” Helen replied. “You wouldn't even let me talk to boys in private.”</p>
+                <p class="mb-6">“We only had one telephone!”</p>
+                <p class="mb-6">Emily turned to her grandfather.</p>
+                <p class="mb-6">“Was it one of those old phones with a dial?”</p>
+                <p class="mb-6">“A <b class="highlight quiz-target" data-ans="rotary phone" data-kor="다이얼식 전화기">rotary phone</b>, yes. It was in the hallway.”</p>
+                <p class="mb-6">“Mum used to stand beside me pretending to clean something whenever a boy called,” Helen explained.</p>
+                <p class="mb-6">“I was cleaning!” Grandma protested.</p>
+                <p class="mb-6">“For forty minutes?”</p>
+                <p class="mb-6">Everyone laughed.</p>
+                <p class="mb-6">“Anyway,” Grandma said, turning to Emily, “are you seeing anyone at the moment?”</p>
+                <p class="mb-6">“No.”</p>
+                <p class="mb-6">“My friend's grandson is single. He's a lovely young man.”</p>
+                <p class="mb-6">“Please don't.”</p>
+                <p class="mb-6">“I'm only offering to introduce you.”</p>
+                <p class="mb-6">“Mum, stop trying to be a <b class="highlight quiz-target" data-ans="matchmaker" data-kor="중매인">matchmaker</b>,” Helen said.</p>
+                <p class="mb-6">“What's wrong with introducing two people? That's how your father and I met.”</p>
+                <p class="mb-6">Grandpa nodded.</p>
+                <p class="mb-6">“Although your grandmother wasn't particularly interested in me at first.”</p>
+                <p class="mb-6">“You talked about your car for the entire evening,” Grandma said.</p>
+                <p class="mb-6">“I was proud of that car.”</p>
+                <p class="mb-6">Emily smiled.</p>
+                <p class="mb-6">“Honestly, Grandma, meeting someone through friends sounds better than using dating apps sometimes.”</p>
+                <p class="mb-6">“Then shall I give him your number?”</p>
+                <p class="mb-6">“No! I said sometimes.”</p>
+                <p class="mb-6">Just then, Daniel walked into the dining room, still wearing his pyjamas.</p>
+                <p class="mb-6">“Is there any food left?”</p>
+                <p class="mb-6">Grandma looked at Helen.</p>
+                <p class="mb-6">Helen looked at Daniel.</p>
+                <p class="mb-6">“Sit down,” she said. “We need to talk about your sleeping habits.”</p>
+                <p class="mb-6">Daniel took one look at his grandmother's expression.</p>
+                <p class="mb-6">“Can I eat first?”</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">“다니엘은 저녁 먹으러 안 내려오니?” 할머니가 물었다.</p>
+                <p class="mb-6">“아마 안 올 거예요.” 딸 헬렌이 대답했다. “오늘 아침 여섯 시까지 게임을 했거든요. 아직 자고 있어요.”</p>
+                <p class="mb-6">“열아홉 살이잖아! 어떻게 <b class="highlight">밤을 새우게</b> 내버려 두니?” 할머니가 놀라서 말했다.</p>
+                <p class="mb-6">“제가 어떻게 하겠어요? 사실상 어른인데요.”</p>
+                <p class="mb-6">“어른이면 돈을 그만 줘. <b class="highlight">경제적 지원을 끊으면</b> 얼마나 빨리 일자리를 구하는지 봐.”</p>
+                <p class="mb-6">헬렌의 스물네 살 딸 에밀리가 접시에서 고개를 들었다.</p>
+                <p class="mb-6">“할머니, 젊을 때는 책임질 일이 생기기 전에 인생을 즐겨야 한다고 말씀하셨잖아요?”</p>
+                <p class="mb-6">“인생을 즐긴다는 게 저녁 시간까지 자라는 뜻은 아니지.”</p>
+                <p class="mb-6">“그래도 에밀리 말에도 일리가 있어요.” 헬렌이 말했다. “독립성을 주는 것과 책임감 있는 부모가 되는 것 사이에서 <b class="highlight">적절한 균형을 찾으려고</b> 하는 거예요.”</p>
+                <p class="mb-6">할아버지가 웃었다.</p>
+                <p class="mb-6">“네 엄마도 열아홉 살 때는 우리가 세상에서 가장 엄격한 부모라고 생각했단다.”</p>
+                <p class="mb-6">“실제로 그랬잖아요!” 헬렌이 대답했다. “남자애들이랑 단둘이 통화하는 것도 못 하게 하셨고요.”</p>
+                <p class="mb-6">“전화기가 하나밖에 없었으니까!”</p>
+                <p class="mb-6">에밀리가 할아버지를 바라보았다.</p>
+                <p class="mb-6">“옛날에 다이얼 돌리는 전화기였어요?”</p>
+                <p class="mb-6">“그래, <b class="highlight">다이얼식 전화기</b>. 복도에 있었지.”</p>
+                <p class="mb-6">“남자애한테 전화가 오면 엄마가 내 옆에서 뭔가 청소하는 척하곤 했어.” 헬렌이 설명했다.</p>
+                <p class="mb-6">“정말 청소하고 있었어!” 할머니가 항의했다.</p>
+                <p class="mb-6">“40분 동안이나요?”</p>
+                <p class="mb-6">모두 웃었다.</p>
+                <p class="mb-6">“아무튼.” 할머니가 에밀리를 바라보며 말했다. “요즘 만나는 사람은 있니?”</p>
+                <p class="mb-6">“없어요.”</p>
+                <p class="mb-6">“내 친구 손자가 미혼인데, 아주 괜찮은 청년이야.”</p>
+                <p class="mb-6">“제발 그러지 마세요.”</p>
+                <p class="mb-6">“그냥 소개해 주겠다는 거야.”</p>
+                <p class="mb-6">“엄마, <b class="highlight">중매</b> 좀 그만 서세요.” 헬렌이 말했다.</p>
+                <p class="mb-6">“두 사람을 소개해 주는 게 뭐가 어때서? 네 아빠랑 나도 그렇게 만났는데.”</p>
+                <p class="mb-6">할아버지가 고개를 끄덕였다.</p>
+                <p class="mb-6">“물론 네 할머니는 처음에 나한테 별 관심이 없었지.”</p>
+                <p class="mb-6">“저녁 내내 자동차 이야기만 했잖아요.” 할머니가 말했다.</p>
+                <p class="mb-6">“그 차가 자랑스러웠으니까.”</p>
+                <p class="mb-6">에밀리가 미소를 지었다.</p>
+                <p class="mb-6">“솔직히 할머니, 가끔은 데이팅 앱보다 지인을 통해 사람을 만나는 게 더 나은 것 같기는 해요.”</p>
+                <p class="mb-6">“그럼 그 친구한테 네 전화번호를 줄까?”</p>
+                <p class="mb-6">“아니요! 가끔 그렇다고요.”</p>
+                <p class="mb-6">그때 다니엘이 잠옷 차림으로 식당에 들어왔다.</p>
+                <p class="mb-6">“남은 음식 있어요?”</p>
+                <p class="mb-6">할머니가 헬렌을 바라보았다.</p>
+                <p class="mb-6">헬렌은 다니엘을 바라보았다.</p>
+                <p class="mb-6">“앉아 봐. 네 수면 습관에 대해서 이야기 좀 해야겠다.”</p>
+                <p class="mb-6">다니엘은 할머니의 표정을 한번 살펴보았다.</p>
+                <p class="mb-6">“밥부터 먹으면 안 돼요?”</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "129630.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

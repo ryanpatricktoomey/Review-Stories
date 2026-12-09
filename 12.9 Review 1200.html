@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Three Generations, One Dinner — Who's Really Old-Fashioned?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🍷</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Three Generations, One Dinner — Who's Really Old-Fashioned?</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">an old soul</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">나이에 비해 성숙하고 깊이 있는 사람 / 옛 감성을 가진 사람</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">out of touch</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">시대의 흐름이나 현실을 잘 모르는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">speak their mind</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">자신의 생각을 솔직하게 말하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">stability</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">안정성 / 안정적인 상태</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">calculated</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">계산적인 / 치밀하게 계획된</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">voice transcription</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">음성을 문자로 변환하는 것 / 음성 전사</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">voice to text</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">음성-텍스트 변환 / 음성 입력</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">mellow with age</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">나이가 들면서 성격이 부드러워지다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">an old soul</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">나이는 젊지만 사고방식이 성숙하고 깊이가 있거나 옛 세대와 비슷한 취향을 가진 사람을 뜻해요. 대체로 긍정적인 표현이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">speak their mind</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">다른 사람들이 어떻게 받아들일지 지나치게 걱정하지 않고 자신의 의견을 솔직하게 말한다는 뜻이에요. 주어에 따라 speak my mind, speak your mind, speak his mind 등으로 바꿔 사용해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">calculated</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">의도적으로 계산하고 계획한 행동이나 결정을 묘사해요. 긍정적이거나 중립적인 맥락에서는 신중하게 계획했다는 뜻이지만, 자기 이익을 위한 행동에서는 부정적인 뉘앙스를 가질 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">voice transcription / voice to text</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">둘 다 음성을 문자로 변환하는 것을 의미해요. voice transcription은 녹음이나 대화 내용을 문자로 옮기는 작업을, voice-to-text는 말하는 내용을 문자로 입력하는 기능을 가리킬 때 자주 사용해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">mellow with age</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">나이가 들면서 예전보다 성격이 온화해지고, 여유로워지거나 화를 덜 내게 되는 것을 뜻해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">“Rachel's been offered a job at the local university,” Linda told her parents over dinner.</p>
+                <p class="mb-6">“Congratulations!” Grandpa said. “Are you going to accept it?”</p>
+                <p class="mb-6">“I think so. It's a permanent position, the hours are reasonable, and I can start saving for a house.”</p>
+                <p class="mb-6">“You're <b class="highlight quiz-target" data-ans="an old soul" data-kor="나이에 비해 성숙한 사람">an old soul</b>,” Grandma said affectionately. “Most people I knew at twenty-five just wanted to have fun.”</p>
+                <p class="mb-6">“Her friends are travelling around Asia,” Linda explained. “But Rachel wants <b class="highlight quiz-target" data-ans="stability" data-kor="안정적인 삶">stability</b>.”</p>
+                <p class="mb-6">“I can travel later,” Rachel replied. “I'd rather get my finances in order first.”</p>
+                <p class="mb-6">Linda nodded.</p>
+                <p class="mb-6">“I admire that, although I sometimes think your generation's approach to life is a bit too <b class="highlight quiz-target" data-ans="calculated" data-kor="계산적인">calculated</b>. Not every decision needs to make financial sense.”</p>
+                <p class="mb-6">“That's easy to say when you've already bought a house.”</p>
+                <p class="mb-6">“Fair point.”</p>
+                <p class="mb-6">Grandpa smiled.</p>
+                <p class="mb-6">“I certainly wasn't that sensible. I spent almost all my savings on a sports car shortly before your mother was born.”</p>
+                <p class="mb-6">“And I made him sell it,” Grandma added.</p>
+                <p class="mb-6">“Were you angry?” Rachel asked.</p>
+                <p class="mb-6">“Extremely,” Grandpa admitted. “But she was right.”</p>
+                <p class="mb-6">“I've noticed that younger people are more willing to <b class="highlight quiz-target" data-ans="speak their minds" data-kor="자기 의견을 솔직하게 말하다">speak their minds</b> at work,” Rachel said. “I actually asked about the workload during my interview.”</p>
+                <p class="mb-6">“I would have been afraid to ask something like that,” Linda replied. “I wouldn't have wanted the employer to think I was lazy.”</p>
+                <p class="mb-6">“Why should asking about your working conditions make you look lazy?”</p>
+                <p class="mb-6">“It shouldn't. But that was a fairly common attitude.”</p>
+                <p class="mb-6">Grandpa nodded.</p>
+                <p class="mb-6">“I used to take it personally when employees questioned my decisions.”</p>
+                <p class="mb-6">“Used to?” Grandma asked.</p>
+                <p class="mb-6">“I'm much more patient now.”</p>
+                <p class="mb-6">Linda laughed.</p>
+                <p class="mb-6">“I'll give you that. You really have <b class="highlight quiz-target" data-ans="mellowed with age" data-kor="나이가 드시면서 성격이 부드러워지다">mellowed with age</b>.”</p>
+                <p class="mb-6">Grandma reached for her phone.</p>
+                <p class="mb-6">“Rachel, could you recommend something for me? I've been interviewing members of our local history group. I'd like to turn their recordings into written documents.”</p>
+                <p class="mb-6">“You need a good <b class="highlight quiz-target" data-ans="voice transcription" data-kor="음성을 문자로 변환해 주는">voice transcription</b> app. I'll help you find one.”</p>
+                <p class="mb-6">“Is that different from the <b class="highlight quiz-target" data-ans="voice-to-text" data-kor="음성 입력">voice-to-text</b> feature I use for sending messages?”</p>
+                <p class="mb-6">“Similar technology, but it can handle much longer recordings.”</p>
+                <p class="mb-6">Grandpa looked surprised.</p>
+                <p class="mb-6">“You send messages by speaking into your phone?”</p>
+                <p class="mb-6">“Of course. It's much easier than typing.”</p>
+                <p class="mb-6">Rachel smiled.</p>
+                <p class="mb-6">“Grandpa, you're looking a little <b class="highlight quiz-target" data-ans="out of touch" data-kor="시대의 흐름을 못 따라가는">out of touch</b>.”</p>
+                <p class="mb-6">“I'm not. I just prefer doing certain things myself.”</p>
+                <p class="mb-6">“Like typing messages with one finger?” Grandma asked.</p>
+                <p class="mb-6">“It's a perfectly effective method.”</p>
+                <p class="mb-6">“How long did it take you to write that birthday message for Rachel?”</p>
+                <p class="mb-6">“About twenty minutes.”</p>
+                <p class="mb-6">Rachel smiled at him.</p>
+                <p class="mb-6">“It was a lovely message, Grandpa.”</p>
+                <p class="mb-6">He looked rather pleased.</p>
+                <p class="mb-6">“Well, some things are worth taking your time over.”</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">“레이첼이 지역 대학에서 일자리 제안을 받았어요.” 린다가 저녁 식사를 하며 부모님께 말했다.</p>
+                <p class="mb-6">“축하한다!” 할아버지가 말했다. “받아들일 생각이니?”</p>
+                <p class="mb-6">“아마 그럴 것 같아요. 정규직이고 근무 시간도 합리적이고, 집을 사기 위한 저축도 시작할 수 있거든요.”</p>
+                <p class="mb-6">“넌 <b class="highlight">나이에 비해 참 성숙하구나</b>.” 할머니가 다정하게 말했다. “내가 알던 스물다섯 살 사람들은 대부분 그저 놀고 싶어 했는데.”</p>
+                <p class="mb-6">“친구들은 아시아를 여행하고 있대요.” 린다가 설명했다. “하지만 레이첼은 <b class="highlight">안정적인 삶</b>을 원하죠.”</p>
+                <p class="mb-6">“여행은 나중에 해도 되잖아요.” 레이첼이 대답했다. “먼저 경제적인 기반을 마련하고 싶어요.”</p>
+                <p class="mb-6">린다가 고개를 끄덕였다.</p>
+                <p class="mb-6">“그런 점은 대단하다고 생각해. 다만 가끔 너희 세대가 인생을 대하는 방식이 조금 지나치게 <b class="highlight">계산적</b>이라는 생각도 들어. 모든 결정이 경제적으로 합리적일 필요는 없잖아.”</p>
+                <p class="mb-6">“이미 집을 산 사람은 그렇게 말하기 쉽죠.”</p>
+                <p class="mb-6">“일리가 있네.”</p>
+                <p class="mb-6">할아버지가 미소를 지었다.</p>
+                <p class="mb-6">“나는 그렇게 현명하지 못했지. 네 엄마가 태어나기 직전에 모아 둔 돈을 거의 전부 써서 스포츠카를 샀거든.”</p>
+                <p class="mb-6">“그래서 내가 팔게 했지.” 할머니가 덧붙였다.</p>
+                <p class="mb-6">“화나셨어요?” 레이첼이 물었다.</p>
+                <p class="mb-6">“엄청나게 화났지.” 할아버지가 인정했다. “하지만 네 할머니 말이 맞았어.”</p>
+                <p class="mb-6">“요즘 젊은 사람들은 직장에서 <b class="highlight">자기 의견을 좀 더 솔직하게 말하는</b> 것 같아요.” 레이첼이 말했다. “저도 면접 때 실제 업무량이 얼마나 되는지 물어봤거든요.”</p>
+                <p class="mb-6">“나는 그런 질문을 하기가 무서웠을 거야.” 린다가 대답했다. “고용주가 나를 게으른 사람이라고 생각하지 않았으면 했을 테니까.”</p>
+                <p class="mb-6">“근무 조건에 대해 물어보는 게 왜 게으른 사람처럼 보이는 일이죠?”</p>
+                <p class="mb-6">“그럴 이유는 없지. 하지만 당시에는 그런 생각이 꽤 흔했어.”</p>
+                <p class="mb-6">할아버지가 고개를 끄덕였다.</p>
+                <p class="mb-6">“나도 예전에는 직원들이 내 결정에 의문을 제기하면 개인적인 비판으로 받아들이곤 했지.”</p>
+                <p class="mb-6">“예전에는 그랬다고요?” 할머니가 물었다.</p>
+                <p class="mb-6">“지금은 훨씬 참을성이 많아졌지.”</p>
+                <p class="mb-6">린다가 웃었다.</p>
+                <p class="mb-6">“그건 인정할게요. 정말 <b class="highlight">나이가 드시면서 성격이 많이 부드러워지셨어요</b>.”</p>
+                <p class="mb-6">할머니가 휴대폰을 집어 들었다.</p>
+                <p class="mb-6">“레이첼, 나한테 뭐 좀 추천해 줄 수 있니? 요즘 지역 역사 모임 회원들을 인터뷰하고 있거든. 녹음한 내용을 문서로 정리하고 싶어서.”</p>
+                <p class="mb-6">“<b class="highlight">음성을 문자로 변환해 주는</b> 앱이 필요하시겠네요. 괜찮은 걸 찾도록 도와드릴게요.”</p>
+                <p class="mb-6">“내가 문자 메시지 보낼 때 쓰는 <b class="highlight">음성 입력</b> 기능이랑은 다른 거니?”</p>
+                <p class="mb-6">“비슷한 기술인데 훨씬 긴 녹음도 처리할 수 있어요.”</p>
+                <p class="mb-6">할아버지가 놀란 표정을 지었다.</p>
+                <p class="mb-6">“휴대폰에 대고 말해서 메시지를 보낸다고?”</p>
+                <p class="mb-6">“당연하죠. 직접 입력하는 것보다 훨씬 편해요.”</p>
+                <p class="mb-6">레이첼이 미소를 지었다.</p>
+                <p class="mb-6">“할아버지, <b class="highlight">시대의 흐름을 좀 못 따라가시는 것 같은데요</b>.”</p>
+                <p class="mb-6">“그렇지 않아. 그냥 어떤 일들은 직접 하는 게 더 좋을 뿐이야.”</p>
+                <p class="mb-6">“손가락 하나로 문자 메시지를 입력하는 것처럼요?” 할머니가 물었다.</p>
+                <p class="mb-6">“충분히 효과적인 방법이야.”</p>
+                <p class="mb-6">“레이첼에게 생일 축하 메시지를 쓰는 데 얼마나 걸렸죠?”</p>
+                <p class="mb-6">“20분 정도.”</p>
+                <p class="mb-6">레이첼이 할아버지를 보며 미소를 지었다.</p>
+                <p class="mb-6">“정말 좋은 메시지였어요, 할아버지.”</p>
+                <p class="mb-6">할아버지는 꽤 기분이 좋아 보였다.</p>
+                <p class="mb-6">“그래, 어떤 일은 시간을 들여서 할 만한 가치가 있단다.”</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1291200.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

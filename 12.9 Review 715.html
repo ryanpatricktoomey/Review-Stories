@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Three Generations, One Dinner — Have Things Changed for the Better?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🍲</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Three Generations, One Dinner — Have Things Changed for the Better?</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">cohabitation</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">동거</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">move in together</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">함께 살기 시작하다 / 동거를 시작하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">corporal punishment</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">체벌</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">suffer</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">고통받다 / 고생하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">cafeteria food</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">구내식당 음식</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">school lunch</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">학교 급식</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">packed lunch</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">도시락</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">cohabitation / move in together</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">cohabitation은 주로 결혼하지 않은 연인들의 동거를 의미하는 다소 격식 있는 표현이에요. 일상 회화에서는 move in together 또는 live together가 더 자연스러워요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">corporal punishment</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">신체적 고통을 가하는 처벌, 즉 체벌을 뜻해요. 학교나 가정에서의 훈육 방식에 관해 이야기할 때 사용해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">suffer</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">신체적·정신적 고통뿐만 아니라 어려움이나 불편함을 겪는 상황에서도 사용할 수 있어요. suffer from은 특정 질병이나 문제로 고통받는다는 뜻이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">“Ben and I have found an apartment,” Sophie announced during dinner.</p>
+                <p class="mb-6">“Together?” Grandma asked.</p>
+                <p class="mb-6">“Yes. We're planning to <b class="highlight quiz-target" data-ans="move in together" data-kor="같이 살기 시작하다">move in together</b> in February.”</p>
+                <p class="mb-6">“Before you get married?”</p>
+                <p class="mb-6">“We haven't decided whether we want to get married.”</p>
+                <p class="mb-6">Grandma looked at Sophie's father, Robert.</p>
+                <p class="mb-6">“And you're comfortable with this?”</p>
+                <p class="mb-6">“I'm not against <b class="highlight quiz-target" data-ans="cohabitation" data-kor="동거">cohabitation</b>, Mum. I've just told them to be sensible about sharing expenses.”</p>
+                <p class="mb-6">“When I was young, my parents would never have allowed it,” Grandma said.</p>
+                <p class="mb-6">“Even if you were twenty-five?” Sophie asked.</p>
+                <p class="mb-6">“Even then. Although looking back, living together before marriage might have been quite useful.”</p>
+                <p class="mb-6">Grandpa stopped eating.</p>
+                <p class="mb-6">“What do you mean?”</p>
+                <p class="mb-6">“I could have found out how little housework you did.”</p>
+                <p class="mb-6">“That's a bit unfair. I do plenty of housework now.”</p>
+                <p class="mb-6">“After forty-five years of training!”</p>
+                <p class="mb-6">Everyone laughed.</p>
+                <p class="mb-6">Sophie's younger brother, Jack, was looking at his phone.</p>
+                <p class="mb-6">“Jack, put that away,” Robert said.</p>
+                <p class="mb-6">“Sorry. My teacher just posted our homework for Monday.”</p>
+                <p class="mb-6">“You get homework on your phone now?” Grandpa asked.</p>
+                <p class="mb-6">“Yeah. And she gives us extra work if we misbehave.”</p>
+                <p class="mb-6">“You're lucky. At my school, teachers used to hit students. <b class="highlight quiz-target" data-ans="Corporal punishment" data-kor="체벌">Corporal punishment</b> was quite common.”</p>
+                <p class="mb-6">“Didn't you hate school?”</p>
+                <p class="mb-6">“Sometimes. But we were taught not to complain.”</p>
+                <p class="mb-6">Robert nodded.</p>
+                <p class="mb-6">“I had a teacher who used to hit children with a ruler. I was so nervous before his lessons that I'd sometimes feel physically sick.”</p>
+                <p class="mb-6">Grandpa looked surprised.</p>
+                <p class="mb-6">“I didn't know that.”</p>
+                <p class="mb-6">“I didn't tell you because I thought you'd say I deserved it.”</p>
+                <p class="mb-6">Grandpa was quiet for a moment.</p>
+                <p class="mb-6">“I probably would have. That's how our parents treated us.”</p>
+                <p class="mb-6">“But just because you had to <b class="highlight quiz-target" data-ans="suffer" data-kor="고생하다">suffer</b> doesn't mean your children should,” Sophie said.</p>
+                <p class="mb-6">“No,” Grandpa agreed. “I suppose not.”</p>
+                <p class="mb-6">“What was the food like at your school?” Jack asked.</p>
+                <p class="mb-6">“Terrible,” Robert replied. “The <b class="highlight quiz-target" data-ans="cafeteria food" data-kor="학교 식당 음식">cafeteria food</b> was usually cold by the time we got it.”</p>
+                <p class="mb-6">“That's why I started making you a <b class="highlight quiz-target" data-ans="packed lunch" data-kor="도시락">packed lunch</b>,” Grandma said. “You came home hungry almost every day.”</p>
+                <p class="mb-6">“Our <b class="highlight quiz-target" data-ans="school lunches" data-kor="학교 급식">school lunches</b> are actually pretty good,” Jack said. “We get several choices.”</p>
+                <p class="mb-6">“Even vegetarian meals?” Grandma asked.</p>
+                <p class="mb-6">“Of course.”</p>
+                <p class="mb-6">Grandpa smiled.</p>
+                <p class="mb-6">“Better food, no teachers hitting you, and you can complain to your parents.”</p>
+                <p class="mb-6">He turned to Jack.</p>
+                <p class="mb-6">“Perhaps your generation does have a few advantages.”</p>
+                <p class="mb-6">“And we can live with someone before marrying them,” Sophie added.</p>
+                <p class="mb-6">Grandma laughed.</p>
+                <p class="mb-6">“Yes, dear. You've made your point.”</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">“벤이랑 저랑 아파트를 구했어요.” 소피가 저녁 식사 도중에 말했다.</p>
+                <p class="mb-6">“둘이 함께 살 집을?” 할머니가 물었다.</p>
+                <p class="mb-6">“네. 2월에 <b class="highlight">같이 살기 시작할</b> 계획이에요.”</p>
+                <p class="mb-6">“결혼하기 전에?”</p>
+                <p class="mb-6">“결혼하고 싶은지도 아직 결정하지 않았어요.”</p>
+                <p class="mb-6">할머니가 소피의 아버지 로버트를 바라보았다.</p>
+                <p class="mb-6">“넌 이게 괜찮다고 생각하니?”</p>
+                <p class="mb-6">“<b class="highlight">동거</b>를 반대하는 건 아니에요, 엄마. 생활비를 합리적으로 나누라고 이야기했을 뿐이에요.”</p>
+                <p class="mb-6">“내가 젊었을 때는 부모님이 절대 허락하지 않으셨을 거야.” 할머니가 말했다.</p>
+                <p class="mb-6">“스물다섯 살이어도요?” 소피가 물었다.</p>
+                <p class="mb-6">“그 나이에도 그랬지. 하지만 돌이켜 보면 결혼 전에 같이 살아 보는 것도 꽤 유용했을 것 같아.”</p>
+                <p class="mb-6">할아버지가 식사를 멈췄다.</p>
+                <p class="mb-6">“무슨 뜻이야?”</p>
+                <p class="mb-6">“당신이 집안일을 얼마나 안 하는 사람인지 미리 알 수 있었을 테니까요.”</p>
+                <p class="mb-6">“그건 좀 억울한데. 지금은 집안일 많이 하잖아.”</p>
+                <p class="mb-6">“45년 동안 교육받은 결과죠!”</p>
+                <p class="mb-6">모두 웃었다.</p>
+                <p class="mb-6">소피의 남동생 잭은 휴대폰을 보고 있었다.</p>
+                <p class="mb-6">“잭, 휴대폰 내려놔.” 로버트가 말했다.</p>
+                <p class="mb-6">“죄송해요. 선생님이 방금 월요일까지 해야 하는 숙제를 올리셨어요.”</p>
+                <p class="mb-6">“요즘은 숙제도 휴대폰으로 받니?” 할아버지가 물었다.</p>
+                <p class="mb-6">“네. 그리고 잘못하면 선생님이 숙제를 더 주세요.”</p>
+                <p class="mb-6">“운이 좋은 줄 알아. 우리 학교에서는 선생님들이 학생들을 때렸어. <b class="highlight">체벌</b>이 꽤 흔했지.”</p>
+                <p class="mb-6">“학교가 싫지 않았어요?”</p>
+                <p class="mb-6">“그럴 때도 있었지. 하지만 불평하지 말라고 배웠어.”</p>
+                <p class="mb-6">로버트가 고개를 끄덕였다.</p>
+                <p class="mb-6">“저도 자로 아이들을 때리는 선생님이 계셨어요. 그 선생님 수업 전에는 너무 긴장돼서 몸이 아플 정도였죠.”</p>
+                <p class="mb-6">할아버지가 놀란 표정을 지었다.</p>
+                <p class="mb-6">“그런 줄 몰랐구나.”</p>
+                <p class="mb-6">“말씀드리면 제가 맞을 만한 짓을 했다고 하실 것 같아서 이야기하지 않았어요.”</p>
+                <p class="mb-6">할아버지가 잠시 조용해졌다.</p>
+                <p class="mb-6">“아마 그랬을 거야. 우리 부모님도 우리를 그렇게 대하셨으니까.”</p>
+                <p class="mb-6">“하지만 할아버지가 <b class="highlight">고생하셨다고</b> 해서 자녀들도 고생해야 하는 건 아니잖아요.” 소피가 말했다.</p>
+                <p class="mb-6">“그렇지.” 할아버지가 동의했다. “생각해 보니 그렇구나.”</p>
+                <p class="mb-6">“학교 음식은 어땠어요?” 잭이 물었다.</p>
+                <p class="mb-6">“끔찍했지.” 로버트가 대답했다. “<b class="highlight">학교 식당 음식</b>은 우리가 받을 때쯤이면 대개 식어 있었어.”</p>
+                <p class="mb-6">“그래서 내가 너한테 <b class="highlight">도시락</b>을 싸 주기 시작했잖니.” 할머니가 말했다. “거의 매일 배고픈 상태로 집에 왔으니까.”</p>
+                <p class="mb-6">“저희 <b class="highlight">학교 급식</b>은 사실 꽤 괜찮아요.” 잭이 말했다. “여러 메뉴 중에서 고를 수도 있고요.”</p>
+                <p class="mb-6">“채식 메뉴도 있니?” 할머니가 물었다.</p>
+                <p class="mb-6">“당연하죠.”</p>
+                <p class="mb-6">할아버지가 미소를 지었다.</p>
+                <p class="mb-6">“음식도 더 좋고, 선생님이 때리지도 않고, 부모에게 불평할 수도 있고.”</p>
+                <p class="mb-6">할아버지가 잭을 바라보았다.</p>
+                <p class="mb-6">“너희 세대에도 몇 가지 좋은 점이 있는 모양이구나.”</p>
+                <p class="mb-6">“그리고 결혼 전에 연인과 같이 살 수도 있죠.” 소피가 덧붙였다.</p>
+                <p class="mb-6">할머니가 웃었다.</p>
+                <p class="mb-6">“그래, 알겠어. 네가 무슨 말을 하고 싶은지 충분히 알겠다.”</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "129715.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

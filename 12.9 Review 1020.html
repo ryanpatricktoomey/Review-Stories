@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Three Generations, One Dinner — Money and Marriage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🥘</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Three Generations, One Dinner — Money and Marriage</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">pencil lead</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">연필심 / 샤프심</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">save for retirement</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">노후를 대비해 저축하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">knick knacks</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">자잘한 장식품 / 소품</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">split the bill</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">식사 비용을 나눠 내다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">go dutch</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">각자 자기 몫을 내다 / 더치페이하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">temple</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">절 / 사원</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">matchmake</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">중매하다 / 남녀를 이어 주다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">arranged marriage</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">중매결혼</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">interfere</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">간섭하다 / 개입하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">oppressed</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">억압받는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">ghost</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">갑자기 연락을 끊고 잠수 타다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">equality</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">평등</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">joints</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">관절</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">knick knacks</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">실용적인 목적보다는 장식용으로 두는 작은 물건들을 뜻해요. 일반적으로 knick-knacks라고 표기해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">split the bill / go dutch</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">둘 다 비용을 나눠 내는 표현이에요. split the bill은 전체 계산 금액을 나누는 것에, go Dutch는 각자 자신의 비용을 부담한다는 것에 초점이 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">matchmake</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">두 사람이 연애하거나 결혼하도록 이어 주는 것을 뜻해요. 일상 회화에서는 set someone up with someone이라는 표현도 자주 사용해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">arranged marriage</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">가족이나 중매인이 배우자 선택에 관여하는 결혼이에요. 당사자의 동의 없이 이루어지는 강제 결혼(forced marriage)과는 구분돼요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">ghost</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">인간관계에서 아무런 설명 없이 갑자기 연락을 끊는 행동을 뜻해요. He ghosted me.는 '그 남자가 갑자기 연락을 끊고 잠수 탔어요'라는 뜻이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Grandma had brought a homemade dessert to her daughter Susan's house. As they finished dinner, she noticed a collection of little ceramic animals on the kitchen shelf.</p>
+                <p class="mb-6">“Are those yours, Lily?”</p>
+                <p class="mb-6">“Yes. I buy one whenever I visit a new place.”</p>
+                <p class="mb-6">“You young people spend so much money on <b class="highlight quiz-target" data-ans="knick-knacks" data-kor="자잘한 장식품">knick-knacks</b>. You should <b class="highlight quiz-target" data-ans="save for retirement" data-kor="노후를 대비해 저축하다">save for retirement</b>.”</p>
+                <p class="mb-6">“Mum, she's allowed to enjoy herself,” Susan said. “You used to get upset if I threw away a short piece of <b class="highlight quiz-target" data-ans="pencil lead" data-kor="샤프심">pencil lead</b> instead of using it in my mechanical pencil.”</p>
+                <p class="mb-6">“Money was tight in those days.”</p>
+                <p class="mb-6">“I know. But Lily earns her own money.”</p>
+                <p class="mb-6">Grandma nodded reluctantly.</p>
+                <p class="mb-6">“Speaking of money, how was your date on Friday?” Susan asked Lily.</p>
+                <p class="mb-6">“Awkward. He chose a really expensive restaurant and then expected us to <b class="highlight quiz-target" data-ans="split the bill" data-kor="비용을 나눠 내다">split the bill</b>.”</p>
+                <p class="mb-6">“Didn't you want to pay your share?” Susan asked.</p>
+                <p class="mb-6">“I normally prefer to <b class="highlight quiz-target" data-ans="go Dutch" data-kor="더치페이하다">go Dutch</b>. I believe in <b class="highlight quiz-target" data-ans="equality" data-kor="평등">equality</b>, but I wish he'd asked whether I could afford that restaurant.”</p>
+                <p class="mb-6">Grandma looked confused.</p>
+                <p class="mb-6">“If he invited you somewhere expensive, he should have paid. That's just good manners.”</p>
+                <p class="mb-6">“I think the problem was a lack of communication, not who paid,” Susan said.</p>
+                <p class="mb-6">Grandma smiled.</p>
+                <p class="mb-6">“Your grandfather and I went to a Buddhist <b class="highlight quiz-target" data-ans="temple" data-kor="절">temple</b> on our first date. Neither of us had much money.”</p>
+                <p class="mb-6">“How did you meet?” Lily asked.</p>
+                <p class="mb-6">“Our families knew each other. My aunt loved to <b class="highlight quiz-target" data-ans="matchmake" data-kor="중매 서다">matchmake</b>, so she arranged for us to meet.”</p>
+                <p class="mb-6">“Was it an <b class="highlight quiz-target" data-ans="arranged marriage" data-kor="중매결혼">arranged marriage</b>?”</p>
+                <p class="mb-6">“Not exactly. We dated for a year before deciding to get married.”</p>
+                <p class="mb-6">“Didn't women feel <b class="highlight quiz-target" data-ans="oppressed" data-kor="억압받는">oppressed</b> by their families' expectations in those days?”</p>
+                <p class="mb-6">“Some did. My older sister felt enormous pressure to get married. I was fortunate because my parents respected my decision.”</p>
+                <p class="mb-6">Susan looked at Lily.</p>
+                <p class="mb-6">“There's a nice young man at my office. He's single, you know.”</p>
+                <p class="mb-6">“Mum, please don't <b class="highlight quiz-target" data-ans="interfere" data-kor="간섭하다">interfere</b> in my love life.”</p>
+                <p class="mb-6">“Offering an introduction isn't the same as interfering.”</p>
+                <p class="mb-6">“I know, but I need a break from dating. The guy I was seeing before Friday's date <b class="highlight quiz-target" data-ans="ghosted" data-kor="갑자기 잠수 탔다">ghosted</b> me.”</p>
+                <p class="mb-6">“What does that mean?” Grandma asked.</p>
+                <p class="mb-6">“He stopped replying to my messages without telling me why.”</p>
+                <p class="mb-6">“After how long?”</p>
+                <p class="mb-6">“Two months.”</p>
+                <p class="mb-6">Grandma shook her head.</p>
+                <p class="mb-6">“Whatever happened to having an honest conversation?”</p>
+                <p class="mb-6">“Good question,” Lily replied.</p>
+                <p class="mb-6">Grandma slowly stood up to collect the plates.</p>
+                <p class="mb-6">“Oh, my <b class="highlight quiz-target" data-ans="joints" data-kor="관절">joints</b> are really aching today.”</p>
+                <p class="mb-6">“Leave those, Mum. We'll wash up,” Susan said.</p>
+                <p class="mb-6">Lily took Grandma's plate.</p>
+                <p class="mb-6">“You know, Grandma, I wouldn't mind meeting someone the way you met Grandpa.”</p>
+                <p class="mb-6">“Really? Because my neighbour has a lovely grandson.”</p>
+                <p class="mb-6">Lily laughed.</p>
+                <p class="mb-6">“I walked straight into that one, didn't I?”</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">할머니는 직접 만든 디저트를 가지고 딸 수잔의 집에 오셨다. 저녁 식사가 끝나 갈 무렵, 할머니는 부엌 선반에 놓인 작은 도자기 동물 모형들을 발견했다.</p>
+                <p class="mb-6">“릴리야, 저것들 네 거니?”</p>
+                <p class="mb-6">“네. 새로운 곳에 갈 때마다 하나씩 사요.”</p>
+                <p class="mb-6">“요즘 젊은 사람들은 <b class="highlight">자잘한 장식품</b>에 돈을 너무 많이 써. <b class="highlight">노후를 대비해 저축해야지</b>.”</p>
+                <p class="mb-6">“엄마, 릴리도 즐기면서 살 수 있잖아요.” 수잔이 말했다. “제가 짧아진 <b class="highlight">샤프심</b>을 샤프에 넣어 마저 쓰지 않고 버리면 속상해하셨잖아요.”</p>
+                <p class="mb-6">“그때는 형편이 넉넉하지 않았으니까.”</p>
+                <p class="mb-6">“알아요. 하지만 릴리는 자기 돈을 직접 벌잖아요.”</p>
+                <p class="mb-6">할머니가 마지못해 고개를 끄덕였다.</p>
+                <p class="mb-6">“돈 이야기가 나와서 말인데, 금요일 데이트는 어땠어?” 수잔이 릴리에게 물었다.</p>
+                <p class="mb-6">“좀 불편했어요. 그 사람이 정말 비싼 식당을 골라 놓고는 <b class="highlight">비용을 나눠 내기</b>를 기대했거든요.”</p>
+                <p class="mb-6">“네 몫을 내기 싫었던 거니?” 수잔이 물었다.</p>
+                <p class="mb-6">“저는 평소에 <b class="highlight">더치페이</b>를 선호해요. <b class="highlight">평등</b>을 중요하게 생각하니까요. 하지만 제가 그 식당에 갈 만한 형편인지 먼저 물어봤으면 좋았을 것 같아요.”</p>
+                <p class="mb-6">할머니가 이해가 안 된다는 표정을 지었다.</p>
+                <p class="mb-6">“자기가 비싼 곳에 초대했으면 자기가 내야지. 그게 기본적인 예의 아니니?”</p>
+                <p class="mb-6">“누가 돈을 내느냐보다는 서로 제대로 상의하지 않은 게 문제인 것 같아요.” 수잔이 말했다.</p>
+                <p class="mb-6">할머니가 미소를 지었다.</p>
+                <p class="mb-6">“네 할아버지와 나는 첫 데이트 때 <b class="highlight">절</b>에 갔단다. 둘 다 돈이 별로 없었거든.”</p>
+                <p class="mb-6">“어떻게 만나셨어요?” 릴리가 물었다.</p>
+                <p class="mb-6">“우리 집안끼리 아는 사이였어. 우리 이모가 <b class="highlight">중매 서는</b> 걸 좋아해서 우리 둘이 만나도록 주선해 주셨지.”</p>
+                <p class="mb-6">“<b class="highlight">중매결혼</b>이었어요?”</p>
+                <p class="mb-6">“꼭 그렇지는 않아. 1년 동안 사귄 뒤에 결혼하기로 결정했거든.”</p>
+                <p class="mb-6">“그 당시에는 가족들의 기대 때문에 여성들이 <b class="highlight">억압받는</b>다고 느끼지 않았어요?”</p>
+                <p class="mb-6">“그런 사람들도 있었지. 우리 언니는 결혼해야 한다는 압박을 엄청나게 받았어. 나는 부모님이 내 결정을 존중해 주셔서 운이 좋았지.”</p>
+                <p class="mb-6">수잔이 릴리를 바라보았다.</p>
+                <p class="mb-6">“우리 회사에 괜찮은 청년이 한 명 있는데. 지금 만나는 사람도 없대.”</p>
+                <p class="mb-6">“엄마, 제 연애에 <b class="highlight">간섭하지</b> 좀 마세요.”</p>
+                <p class="mb-6">“소개를 제안하는 것과 간섭하는 건 다르지.”</p>
+                <p class="mb-6">“알아요. 하지만 연애는 좀 쉬고 싶어요. 금요일에 만난 사람 전에 사귀던 남자도 <b class="highlight">갑자기 잠수를 탔거든요</b>.”</p>
+                <p class="mb-6">“그게 무슨 뜻이니?” 할머니가 물었다.</p>
+                <p class="mb-6">“이유도 말해 주지 않고 갑자기 제 메시지에 답장을 안 했다는 뜻이에요.”</p>
+                <p class="mb-6">“얼마나 만났는데?”</p>
+                <p class="mb-6">“두 달이요.”</p>
+                <p class="mb-6">할머니가 고개를 저었다.</p>
+                <p class="mb-6">“솔직하게 대화하는 게 언제부터 그렇게 어려운 일이 됐니?”</p>
+                <p class="mb-6">“그러게요.” 릴리가 대답했다.</p>
+                <p class="mb-6">할머니가 접시를 치우려고 천천히 자리에서 일어났다.</p>
+                <p class="mb-6">“아이고, 오늘은 <b class="highlight">관절</b>이 정말 욱신거리네.”</p>
+                <p class="mb-6">“그냥 두세요, 엄마. 저희가 설거지할게요.” 수잔이 말했다.</p>
+                <p class="mb-6">릴리가 할머니의 접시를 받아 들었다.</p>
+                <p class="mb-6">“있잖아요, 할머니. 저도 할머니가 할아버지를 만나신 방식으로 누군가를 만나 보는 건 나쁘지 않을 것 같아요.”</p>
+                <p class="mb-6">“정말? 마침 우리 이웃에 아주 괜찮은 손자가 있는데.”</p>
+                <p class="mb-6">릴리가 웃었다.</p>
+                <p class="mb-6">“제가 스스로 그런 말을 꺼낼 기회를 드렸네요, 그렇죠?”</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1291020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

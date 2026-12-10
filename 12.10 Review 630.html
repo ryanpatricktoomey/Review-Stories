@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Egg Beyond the Mountains</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🏔️</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Egg Beyond the Mountains</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">a foodie</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">음식에 관심이 많고 맛있는 음식을 즐기는 사람</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">moisture</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">수분 / 습기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">fried eggs</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">달걀프라이</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">oyster sauce</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">굴소스</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">pressure cooker</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">압력솥</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">cast iron skillet</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">무쇠 프라이팬</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">gets cold quickly</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">금방 식다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">falls apart</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">부서지다 / 형태가 무너지다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">a squeeze of lemon</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">레몬즙을 살짝 짜 넣은 양</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">overpower</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">다른 맛이나 향을 압도하다 / 묻히게 하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">umami</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">감칠맛</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">savory</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">달지 않고 짭짤하거나 감칠맛이 나는</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">a foodie</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">전문적인 미식가라기보다는 맛있는 음식과 새로운 음식 경험을 즐기는 사람을 뜻하는 일상적인 표현이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">falls apart</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">음식이 원래의 형태를 유지하지 못하고 부서지거나 흩어질 때 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">a squeeze of lemon</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">정확한 계량 없이 레몬을 가볍게 짜서 넣는 정도의 양을 뜻해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">overpower</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">특정 재료의 맛이나 향이 너무 강해서 다른 재료의 맛을 느끼기 어렵게 만드는 것을 의미해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">umami</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">단맛, 짠맛, 신맛, 쓴맛과 함께 다섯 가지 기본 맛 중 하나인 감칠맛이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">savory</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">음식의 맛을 설명할 때 단맛과 대비되는 표현으로, 반드시 짜다는 뜻은 아니에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Adrian had never considered himself merely <b class="highlight quiz-target" data-ans="a foodie" data-kor="음식에 관심이 많고 맛있는 음식을 즐기는 사람">a foodie</b>. For twenty-three years, he had devoted his life to finding the perfect fried egg.</p>
+                <p class="mb-6">In the eastern kingdoms, he had studied under royal chefs who served <b class="highlight quiz-target" data-ans="fried eggs" data-kor="달걀프라이">fried eggs</b> with <b class="highlight quiz-target" data-ans="oyster sauce" data-kor="굴소스">oyster sauce</b> to add depth and <b class="highlight quiz-target" data-ans="umami" data-kor="감칠맛">umami</b>. In the northern territories, he had worked with a scientist who experimented with cooking eggs in a <b class="highlight quiz-target" data-ans="pressure cooker" data-kor="압력솥">pressure cooker</b> to see how well they retained <b class="highlight quiz-target" data-ans="moisture" data-kor="수분 / 습기">moisture</b>.</p>
+                <p class="mb-6">Neither experience had brought him closer to his goal.</p>
+                <p class="mb-6">Then Adrian discovered an ancient manuscript describing a monastery beyond the Mountains of Ash. The monks there had spent generations perfecting the art of frying an egg.</p>
+                <p class="mb-6">The journey took seven months. He lost his horses in a snowstorm and nearly drowned while crossing a frozen river. When he finally reached the monastery, he was too weak to stand.</p>
+                <p class="mb-6">The monks cared for him until he recovered.</p>
+                <p class="mb-6">One morning, their oldest master invited him into the kitchen.</p>
+                <p class="mb-6">“A fried egg <b class="highlight quiz-target" data-ans="gets cold quickly" data-kor="금방 식다">gets cold quickly</b>,” the master explained, placing a plate near the fire. “We must prepare everything before we begin.”</p>
+                <p class="mb-6">He heated a <b class="highlight quiz-target" data-ans="cast iron skillet" data-kor="무쇠 프라이팬">cast iron skillet</b> and added a little butter.</p>
+                <p class="mb-6">“The key is to keep the yolk runny while cooking the white completely. If you try to lift the egg too early, it <b class="highlight quiz-target" data-ans="falls apart" data-kor="부서지다 / 형태가 무너지다">falls apart</b>.”</p>
+                <p class="mb-6">He sprinkled a pinch of salt over the egg and added <b class="highlight quiz-target" data-ans="a squeeze of lemon" data-kor="레몬즙을 살짝 짜 넣은 양">a squeeze of lemon</b> just before serving.</p>
+                <p class="mb-6">“Don't go overboard with the lemon. You don't want it to <b class="highlight quiz-target" data-ans="overpower" data-kor="다른 맛이나 향을 압도하다 / 묻히게 하다">overpower</b> the delicate flavor of the egg.”</p>
+                <p class="mb-6">Adrian sat down.</p>
+                <p class="mb-6">The edges were golden and crispy. The white was tender, and the yolk was rich and creamy. The flavor was wonderfully <b class="highlight quiz-target" data-ans="savory" data-kor="달지 않고 짭짤하거나 감칠맛이 나는">savory</b>, with just enough acidity to balance the richness.</p>
+                <p class="mb-6">He closed his eyes.</p>
+                <p class="mb-6">For the first time in twenty-three years, he could find nothing wrong.</p>
+                <p class="mb-6">“Your journey is over,” the master said.</p>
+                <p class="mb-6">Adrian remained silent for a long moment.</p>
+                <p class="mb-6">“Where do you get your eggs?”</p>
+                <p class="mb-6">“From the chickens in our valley.”</p>
+                <p class="mb-6">“Are there chickens beyond these mountains?”</p>
+                <p class="mb-6">The master hesitated.</p>
+                <p class="mb-6">“There is an island far to the north. Its chickens feed on plants that grow nowhere else in the world. But no ship has returned from those waters in a hundred years.”</p>
+                <p class="mb-6">Adrian looked down at his empty plate.</p>
+                <p class="mb-6">By sunset, he had gathered enough supplies to reach the northern coast.</p>
+                <p class="mb-6">He left the monastery before dawn.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">에이드리언은 자신을 단순히 <b class="highlight">맛있는 음식을 즐기는 사람</b>이라고 생각한 적이 없었다. 그는 23년 동안 완벽한 달걀프라이를 찾는 데 인생을 바쳐 왔다.</p>
+                <p class="mb-6">동쪽 왕국에서는 <b class="highlight">달걀프라이</b>에 깊은 풍미와 <b class="highlight">감칠맛</b>을 더하기 위해 <b class="highlight">굴소스</b>를 곁들이는 왕실 요리사들에게 배웠다. 북부 지역에서는 <b class="highlight">압력솥</b>으로 달걀을 조리했을 때 <b class="highlight">수분</b>이 얼마나 잘 유지되는지 실험하는 과학자와 함께 연구했다.</p>
+                <p class="mb-6">어느 경험도 그를 목표에 가까워지게 하지는 못했다.</p>
+                <p class="mb-6">그러던 중 에이드리언은 잿빛 산맥 너머에 있는 수도원을 기록한 고대 문헌을 발견했다. 그곳의 수도승들은 여러 세대에 걸쳐 달걀을 완벽하게 굽는 기술을 연구해 왔다.</p>
+                <p class="mb-6">여정에는 일곱 달이 걸렸다. 그는 눈보라 속에서 말들을 잃었고, 얼어붙은 강을 건너다가 물에 빠져 죽을 뻔했다. 마침내 수도원에 도착했을 때는 일어설 힘조차 없었다.</p>
+                <p class="mb-6">수도승들은 그가 회복할 때까지 돌봐 주었다.</p>
+                <p class="mb-6">어느 날 아침, 가장 연로한 스승이 그를 주방으로 초대했다.</p>
+                <p class="mb-6">“달걀프라이는 <b class="highlight">금방 식습니다</b>.”</p>
+                <p class="mb-6">스승은 불 가까이에 접시를 놓으며 설명했다.</p>
+                <p class="mb-6">“시작하기 전에 모든 준비를 마쳐야 하지요.”</p>
+                <p class="mb-6">그는 <b class="highlight">무쇠 프라이팬</b>을 달군 뒤 버터를 조금 넣었다.</p>
+                <p class="mb-6">“핵심은 흰자를 완전히 익히면서 노른자는 흐르는 반숙 상태로 유지하는 것입니다. 너무 일찍 들어 올리면 달걀이 <b class="highlight">부서집니다</b>.”</p>
+                <p class="mb-6">그는 달걀 위에 소금을 한 꼬집 뿌리고, 내놓기 직전에 <b class="highlight">레몬즙을 살짝 짜 넣었다</b>.</p>
+                <p class="mb-6">“레몬을 너무 많이 넣어서는 안 됩니다. 달걀의 섬세한 풍미를 <b class="highlight">묻히게 하면</b> 안 되니까요.”</p>
+                <p class="mb-6">에이드리언은 자리에 앉았다.</p>
+                <p class="mb-6">가장자리는 황금빛으로 바삭했다. 흰자는 부드러웠고 노른자는 진하고 크리미했다. <b class="highlight">감칠맛</b>이 훌륭했으며, 적당한 산미가 <b class="highlight">고소하고 진한 맛</b>과 조화를 이루었다.</p>
+                <p class="mb-6">그는 눈을 감았다.</p>
+                <p class="mb-6">23년 만에 처음으로 아무런 결점도 찾을 수 없었다.</p>
+                <p class="mb-6">“이제 당신의 여정은 끝났군요.”</p>
+                <p class="mb-6">스승이 말했다.</p>
+                <p class="mb-6">에이드리언은 한동안 아무 말도 하지 않았다.</p>
+                <p class="mb-6">“달걀은 어디서 구하십니까?”</p>
+                <p class="mb-6">“우리 계곡에서 기르는 닭들이 낳은 것입니다.”</p>
+                <p class="mb-6">“이 산맥 너머에도 닭이 있습니까?”</p>
+                <p class="mb-6">스승은 잠시 망설였다.</p>
+                <p class="mb-6">“머나먼 북쪽에 섬이 하나 있습니다. 그곳의 닭들은 세상 어디에서도 자라지 않는 식물을 먹고 살지요. 하지만 지난 백 년 동안 그 바다에서 돌아온 배는 한 척도 없었습니다.”</p>
+                <p class="mb-6">에이드리언은 빈 접시를 내려다보았다.</p>
+                <p class="mb-6">해가 질 무렵, 그는 북쪽 해안까지 가는 데 필요한 물자를 충분히 마련했다.</p>
+                <p class="mb-6">그는 동이 트기 전에 수도원을 떠났다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1210630.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

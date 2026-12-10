@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Sauce of the Fallen Kingdom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">⚔️</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Sauce of the Fallen Kingdom</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">I wish I had some good tips</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">좋은 팁을 좀 알고 있으면 좋겠어.</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">I wasn't happy about it</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">그게 마음에 들지 않았어. / 그 일에 불만이 있었어.</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">I didn't approve of it</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">그것에 찬성하지 않았어. / 못마땅하게 생각했어.</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">it'll grow on you</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">점점 좋아지게 될 거야.</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">dull</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">둔한 / 밋밋한 / 무디게 하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">less sensitive</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">덜 민감한</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">for a while</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">한동안 / 잠시 동안</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">it's easy to make</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">만들기 쉬워.</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">briefly</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">잠깐 / 짧게</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">where does she get that from?</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">그녀는 그걸 어디서 구해? / 어디서 얻는 거야?</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">glutamate</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">글루탐산염 (감칠맛을 내는 성분)</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">sweet and sour</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">새콤달콤한</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">tangy</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">톡 쏘는 듯한 상큼한 신맛이 나는</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">I wasn't happy about it / I didn't approve of it</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">전자는 개인적인 불만이나 감정을 나타내고, 후자는 어떤 행동이나 결정이 옳지 않거나 바람직하지 않다고 생각한다는 의미가 더 강해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">it'll grow on you</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">처음에는 별로 마음에 들지 않더라도 시간이 지나면서 점점 좋아하게 될 것이라는 의미예요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">dull / less sensitive</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">dull은 형용사뿐 아니라 '무디게 하다'라는 동사로도 사용할 수 있어요. 예를 들어, dull your sense of taste는 미각을 둔하게 만들다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">where does she get that from?</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">물건이나 재료의 출처뿐만 아니라 지식, 생각, 습관 등이 어디에서 비롯되었는지 물을 때도 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">tangy</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">단순히 시다는 의미의 sour와 달리, 기분 좋게 톡 쏘는 듯한 신맛을 묘사할 때 자주 사용해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">For thirty-one years, Victor had searched for the perfect ketchup.</p>
+                <p class="mb-6">His father, a respected chef, had always opposed his ambition.</p>
+                <p class="mb-6">“<b class="highlight quiz-target" data-ans="I didn't approve of it" data-kor="그것에 찬성하지 않았어. / 못마땅하게 생각했어.">I didn't approve of it</b> when you left culinary school to pursue this obsession,” his father had told him shortly before his death. “But I hope you find what you're looking for.”</p>
+                <p class="mb-6">Victor's search had taken him through countless kingdoms. In one country, people mixed ketchup with fermented fish sauce.</p>
+                <p class="mb-6">“Give it a chance. <b class="highlight quiz-target" data-ans="It'll grow on you" data-kor="점점 좋아지게 될 거야.">It'll grow on you</b>,” a local chef assured him.</p>
+                <p class="mb-6">Victor stayed <b class="highlight quiz-target" data-ans="for a while" data-kor="한동안 / 잠시 동안">for a while</b>, but the flavor never appealed to him.</p>
+                <p class="mb-6">After years of tasting strongly flavored sauces, he noticed that his sense of taste was becoming <b class="highlight quiz-target" data-ans="less sensitive" data-kor="덜 민감한">less sensitive</b>.</p>
+                <p class="mb-6">“<b class="highlight quiz-target" data-ans="I wasn't happy about it" data-kor="그게 마음에 들지 않았어. / 그 일에 불만이 있었어.">I wasn't happy about it</b>,” he later recalled. “I was afraid my eating habits might permanently <b class="highlight quiz-target" data-ans="dull" data-kor="둔한 / 밋밋한 / 무디게 하다">dull</b> my sense of taste.”</p>
+                <p class="mb-6">He spent six months eating lightly seasoned food.</p>
+                <p class="mb-6">Then news reached him of a woman living among the ruins of a fallen kingdom. Her ketchup was said to be superior to anything produced in the known world.</p>
+                <p class="mb-6">Reaching her village meant crossing territory controlled by two armies at war.</p>
+                <p class="mb-6">Victor hired four guides. Three abandoned the expedition before they reached the old capital.</p>
+                <p class="mb-6">“I've never been this far,” his remaining guide admitted. “<b class="highlight quiz-target" data-ans="I wish I had some good tips" data-kor="좋은 팁을 좀 알고 있으면 좋겠어.">I wish I had some good tips</b> for getting through safely.”</p>
+                <p class="mb-6">They eventually reached the village, exhausted and hungry.</p>
+                <p class="mb-6">The woman welcomed Victor into her kitchen.</p>
+                <p class="mb-6">“Actually, <b class="highlight quiz-target" data-ans="it's easy to make" data-kor="만들기 쉬워.">it's easy to make</b>,” she explained. “The secret is in the tomatoes. They're naturally rich in <b class="highlight quiz-target" data-ans="glutamate" data-kor="글루탐산염 (감칠맛을 내는 성분)">glutamate</b>.”</p>
+                <p class="mb-6">She softened the tomatoes over low heat, stirred in a pinch of salt, and added vinegar a little at a time. After blending everything, she let the sauce cool <b class="highlight quiz-target" data-ans="briefly" data-kor="잠깐 / 짧게">briefly</b>.</p>
+                <p class="mb-6">Victor dipped a piece of roasted potato in it.</p>
+                <p class="mb-6">It was wonderfully <b class="highlight quiz-target" data-ans="sweet and sour" data-kor="새콤달콤한">sweet and sour</b>, with a rich tomato flavor and a pleasantly <b class="highlight quiz-target" data-ans="tangy" data-kor="톡 쏘는 듯한 상큼한 신맛이 나는">tangy</b> finish.</p>
+                <p class="mb-6">His hands began to tremble.</p>
+                <p class="mb-6">After thirty-one years, he had finally found what he had sacrificed everything for.</p>
+                <p class="mb-6">The woman handed him a jar of her ketchup.</p>
+                <p class="mb-6">As he was leaving, Victor noticed her daughter carrying a bottle of unfamiliar golden vinegar.</p>
+                <p class="mb-6">“<b class="highlight quiz-target" data-ans="Where does she get that from?" data-kor="그녀는 그걸 어디서 구해? / 어디서 얻는 거야?">Where does she get that from?</b>”</p>
+                <p class="mb-6">“A merchant from an island beyond the western sea.”</p>
+                <p class="mb-6">“Have you ever used it in your ketchup?”</p>
+                <p class="mb-6">“No. It's far too expensive.”</p>
+                <p class="mb-6">Victor looked at the jar in his hands.</p>
+                <p class="mb-6">That evening, he purchased a map of the western sea and began looking for a ship.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">빅터는 31년 동안 완벽한 케첩을 찾아 헤맸다.</p>
+                <p class="mb-6">존경받는 요리사였던 그의 아버지는 늘 아들의 목표에 반대했다.</p>
+                <p class="mb-6">“네가 이 집착을 좇기 위해 요리 학교를 그만두었을 때 나는 그 <b class="highlight">결정이 못마땅했단다</b>. 하지만 네가 찾는 것을 꼭 발견하기를 바란다.”</p>
+                <p class="mb-6">아버지는 세상을 떠나기 얼마 전에 그에게 그렇게 말했다.</p>
+                <p class="mb-6">빅터는 완벽한 케첩을 찾아 수많은 왕국을 여행했다. 어느 나라에서는 사람들이 케첩에 발효된 생선 소스를 섞어 먹었다.</p>
+                <p class="mb-6">“한번 먹어 보세요. <b class="highlight">점점 좋아하게 될 겁니다</b>.”</p>
+                <p class="mb-6">현지 요리사가 자신 있게 말했다.</p>
+                <p class="mb-6">빅터는 그곳에 <b class="highlight">한동안</b> 머물렀지만 그 맛은 끝내 마음에 들지 않았다.</p>
+                <p class="mb-6">수년 동안 맛이 강한 소스를 맛본 끝에 그는 자신의 미각이 점점 <b class="highlight">둔해지고</b> 있음을 알아차렸다.</p>
+                <p class="mb-6">“<b class="highlight">그게 정말 마음에 들지 않았습니다</b>.”</p>
+                <p class="mb-6">그는 훗날 당시를 회상했다.</p>
+                <p class="mb-6">“제 식습관 때문에 미각이 영구적으로 <b class="highlight">둔해질까</b> 봐 두려웠지요.”</p>
+                <p class="mb-6">그는 6개월 동안 간을 약하게 한 음식만 먹으며 지냈다.</p>
+                <p class="mb-6">그러던 중 몰락한 왕국의 폐허에서 살아가는 한 여인에 관한 소식이 전해졌다. 그녀의 케첩은 알려진 세상 어디에서 만들어지는 것보다도 뛰어나다고 전해졌다.</p>
+                <p class="mb-6">그녀의 마을에 도착하려면 전쟁 중인 두 군대가 장악한 지역을 통과해야 했다.</p>
+                <p class="mb-6">빅터는 안내인 네 명을 고용했다. 옛 수도에 도착하기도 전에 세 명이 원정을 포기했다.</p>
+                <p class="mb-6">“저도 이렇게 멀리 와 본 적은 없습니다.”</p>
+                <p class="mb-6">마지막으로 남은 안내인이 털어놓았다.</p>
+                <p class="mb-6">“안전하게 지나갈 <b class="highlight">좋은 요령이라도 좀 알고 있으면 좋겠는데요</b>.”</p>
+                <p class="mb-6">그들은 지치고 굶주린 상태로 마침내 마을에 도착했다.</p>
+                <p class="mb-6">여인은 빅터를 자신의 주방으로 맞이했다.</p>
+                <p class="mb-6">“사실 <b class="highlight">만들기는 쉬워요</b>. 비결은 토마토에 있지요. <b class="highlight">글루탐산염</b>이 자연적으로 풍부하거든요.”</p>
+                <p class="mb-6">그녀는 약한 불에서 토마토가 부드러워질 때까지 익히고, 소금을 한 꼬집 넣어 저은 뒤 식초를 조금씩 추가했다. 모든 재료를 갈아 섞은 후 소스를 <b class="highlight">잠깐</b> 식혔다.</p>
+                <p class="mb-6">빅터는 구운 감자 한 조각을 소스에 찍었다.</p>
+                <p class="mb-6">놀라울 정도로 <b class="highlight">새콤달콤했다</b>. 토마토의 진한 풍미에 기분 좋게 <b class="highlight">톡 쏘는 신맛</b>이 여운으로 남았다.</p>
+                <p class="mb-6">그의 손이 떨리기 시작했다.</p>
+                <p class="mb-6">31년 만에 마침내 그 모든 것을 희생하면서 찾아 헤맸던 것을 발견한 것이다.</p>
+                <p class="mb-6">여인은 그에게 직접 만든 케첩 한 병을 건넸다.</p>
+                <p class="mb-6">떠나려던 빅터는 그녀의 딸이 낯선 황금빛 식초가 담긴 병을 들고 있는 모습을 발견했다.</p>
+                <p class="mb-6">“<b class="highlight">저건 어디서 구하는 겁니까?</b>”</p>
+                <p class="mb-6">“서쪽 바다 너머에 있는 섬에서 온 상인에게서요.”</p>
+                <p class="mb-6">“저걸 케첩에 넣어 보신 적이 있습니까?”</p>
+                <p class="mb-6">“아니요. 너무 비싸거든요.”</p>
+                <p class="mb-6">빅터는 자신의 손에 들린 케첩 병을 내려다보았다.</p>
+                <p class="mb-6">그날 저녁, 그는 서쪽 바다의 지도를 구입하고 배를 알아보기 시작했다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12101020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Last Cup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">☕</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Last Cup</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">the KISS rule</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">단순함을 유지하라는 원칙</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">nutrients</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">영양소</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">I'm hooked on it</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">나 그거에 푹 빠졌어.</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">no matter what kind it is</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">어떤 종류이든 상관없이</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-300">get a buzz</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">살짝 취하다 / 가벼운 각성 효과를 느끼다 / 흥분이나 즐거움을 느끼다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">the KISS rule</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">Keep It Simple, Stupid의 약자로, 불필요하게 복잡하게 만들지 말고 최대한 단순하게 유지하라는 원칙이에요. the KISS principle이라고도 해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">I'm hooked on it</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">무언가에 푹 빠져서 계속 찾게 되는 상태를 나타내요. 음식, 드라마, 취미 등에도 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-teal-400 font-bold text-lg">get a buzz</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">술을 마시고 살짝 취하거나 카페인으로 가벼운 각성 효과를 느낄 때 사용해요. 어떤 활동에서 흥분이나 즐거움을 느낀다는 의미로도 쓰여요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">William was twenty-six when he tasted a cup of coffee that changed the course of his life.</p>
+                <p class="mb-6">“<b class="highlight quiz-target" data-ans="I'm hooked on it" data-kor="나 그거에 푹 빠졌어.">I'm hooked on it</b>,” he told his wife that evening.</p>
+                <p class="mb-6">What began as a simple pleasure soon became a lifelong mission. He wanted to discover the finest cup of coffee in existence.</p>
+                <p class="mb-6">He traveled through tropical forests, studying the soil in which coffee plants grew and the <b class="highlight quiz-target" data-ans="nutrients" data-kor="영양소">nutrients</b> they absorbed. He crossed oceans to learn traditional roasting techniques from communities that had remained isolated for centuries.</p>
+                <p class="mb-6">He did not drink coffee simply to <b class="highlight quiz-target" data-ans="get a buzz" data-kor="살짝 취하다 / 가벼운 각성 효과를 느끼다 / 흥분이나 즐거움을 느끼다">get a buzz</b>. He was searching for a perfect balance of bitterness, sweetness, and acidity.</p>
+                <p class="mb-6">After thirty years of searching, William learned of a remote community living on the slopes of an active volcano. According to legend, the coffee grown there had once been reserved exclusively for emperors.</p>
+                <p class="mb-6">William sold his remaining property to finance the expedition.</p>
+                <p class="mb-6">As he approached the settlement, a volcanic eruption destroyed the mountain road. He spent eleven days finding an alternative route through the surrounding wilderness.</p>
+                <p class="mb-6">When he finally arrived, an elderly coffee grower welcomed him into his home.</p>
+                <p class="mb-6">“People tend to make coffee unnecessarily complicated,” the man explained. “I follow <b class="highlight quiz-target" data-ans="the KISS rule" data-kor="단순함을 유지하라는 원칙">the KISS rule</b>. Good beans, good water, and careful preparation. That's all you need.”</p>
+                <p class="mb-6">He ground the beans by hand.</p>
+                <p class="mb-6">“Coffee, <b class="highlight quiz-target" data-ans="no matter what kind it is" data-kor="어떤 종류이든 상관없이">no matter what kind it is</b>, deserves to be tasted on its own before you add milk or sugar.”</p>
+                <p class="mb-6">He poured hot water over the ground coffee a little at a time.</p>
+                <p class="mb-6">William raised the cup to his lips.</p>
+                <p class="mb-6">There was no unpleasant bitterness. The natural sweetness was extraordinary, and the acidity was perfectly balanced. He could appreciate every subtle flavor without adding a single grain of sugar.</p>
+                <p class="mb-6">He finished the cup in silence.</p>
+                <p class="mb-6">“Have you found what you were looking for?” the man asked.</p>
+                <p class="mb-6">William nodded.</p>
+                <p class="mb-6">The grower offered to send him a supply of beans every year for the rest of his life.</p>
+                <p class="mb-6">As they shook hands, William asked whether the beans would always taste exactly the same.</p>
+                <p class="mb-6">“Not exactly. The soil changes, the rainfall varies, and every harvest is slightly different.”</p>
+                <p class="mb-6">William released the man's hand.</p>
+                <p class="mb-6">“Could next year's harvest be better?”</p>
+                <p class="mb-6">“It's possible. But nobody can guarantee that.”</p>
+                <p class="mb-6">William considered this carefully.</p>
+                <p class="mb-6">That evening, he purchased a small piece of land beside the plantation and began making arrangements to remain on the mountain indefinitely.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">윌리엄이 자신의 인생을 바꿔 놓을 커피 한 잔을 맛본 것은 스물여섯 살 때였다.</p>
+                <p class="mb-6">“<b class="highlight">나 커피에 완전히 빠졌어</b>.”</p>
+                <p class="mb-6">그날 저녁, 그는 아내에게 말했다.</p>
+                <p class="mb-6">단순한 즐거움으로 시작된 일은 곧 평생의 사명이 되었다. 그는 세상에서 가장 훌륭한 커피 한 잔을 발견하고 싶었다.</p>
+                <p class="mb-6">그는 열대 우림을 누비며 커피나무가 자라는 토양과 커피나무가 흡수하는 <b class="highlight">영양소</b>를 연구했다. 수 세기 동안 외부 세계와 단절되어 살아온 공동체의 전통적인 커피 로스팅 기술을 배우기 위해 바다를 건넜다.</p>
+                <p class="mb-6">그는 단순히 <b class="highlight">카페인의 각성 효과를 느끼기</b> 위해 커피를 마시는 것이 아니었다. 그는 쓴맛과 단맛, 신맛의 완벽한 조화를 찾고 있었다.</p>
+                <p class="mb-6">30년간의 탐색 끝에 윌리엄은 활화산의 산비탈에 자리 잡은 외딴 공동체에 대해 알게 되었다. 전설에 따르면 그곳에서 재배한 커피는 한때 오직 황제들만 마실 수 있었다고 한다.</p>
+                <p class="mb-6">윌리엄은 원정 비용을 마련하기 위해 남아 있던 재산을 모두 팔았다.</p>
+                <p class="mb-6">마을에 가까워지던 중 화산이 폭발해 산길이 파괴되었다. 그는 주변의 황야를 헤매며 우회로를 찾는 데 열하루를 보냈다.</p>
+                <p class="mb-6">마침내 도착하자 한 노년의 커피 재배 농부가 그를 자신의 집으로 맞이했다.</p>
+                <p class="mb-6">“사람들은 커피를 불필요하게 복잡하게 만드는 경향이 있지요.”</p>
+                <p class="mb-6">농부가 설명했다.</p>
+                <p class="mb-6">“저는 <b class="highlight">단순함을 유지하라는 KISS 원칙</b>을 따릅니다. 좋은 원두, 좋은 물, 그리고 세심한 준비. 그것이면 충분합니다.”</p>
+                <p class="mb-6">그는 손으로 원두를 갈았다.</p>
+                <p class="mb-6">“커피는 <b class="highlight">어떤 종류이든</b> 우유나 설탕을 넣기 전에 그 자체의 맛을 음미해 볼 가치가 있습니다.”</p>
+                <p class="mb-6">그는 분쇄한 원두 위에 뜨거운 물을 조금씩 부었다.</p>
+                <p class="mb-6">윌리엄은 잔을 입술에 가져갔다.</p>
+                <p class="mb-6">불쾌한 쓴맛은 전혀 없었다. 자연스러운 단맛은 놀라웠고, 산미는 완벽한 균형을 이루고 있었다. 설탕을 단 한 알도 넣지 않고 모든 미묘한 풍미를 느낄 수 있었다.</p>
+                <p class="mb-6">그는 말없이 커피를 끝까지 마셨다.</p>
+                <p class="mb-6">“찾으시던 것을 발견하셨습니까?”</p>
+                <p class="mb-6">농부가 물었다.</p>
+                <p class="mb-6">윌리엄은 고개를 끄덕였다.</p>
+                <p class="mb-6">농부는 윌리엄이 살아 있는 동안 매년 원두를 보내 주겠다고 제안했다.</p>
+                <p class="mb-6">악수를 나누던 중 윌리엄은 원두의 맛이 언제나 똑같을 것인지 물었다.</p>
+                <p class="mb-6">“완전히 같지는 않지요. 토양도 변하고 강수량도 달라지니 수확할 때마다 조금씩 차이가 있습니다.”</p>
+                <p class="mb-6">윌리엄은 농부의 손을 놓았다.</p>
+                <p class="mb-6">“내년에 수확하는 원두가 더 맛있을 수도 있습니까?”</p>
+                <p class="mb-6">“가능하지요. 하지만 아무도 장담할 수는 없습니다.”</p>
+                <p class="mb-6">윌리엄은 이 말을 신중하게 생각했다.</p>
+                <p class="mb-6">그날 저녁, 그는 커피 농장 옆의 작은 땅을 구입하고 기약 없이 그 산에 머물기 위한 준비를 시작했다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1210845.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

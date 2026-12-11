@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | So You Think You Want to Be a Plumber?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🔧</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">So You Think You Want to Be a Plumber?</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">hem my pants</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">바지 기장을 줄이다, 바짓단을 수선하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">nursing home</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">요양원</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">sewer</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">하수도, 하수관</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">hem my pants</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">바지 밑단을 접어 박음질하여 기장을 조절하는 것을 의미해요. 수선집에 맡겨 바지 기장을 줄인다고 할 때는 get my pants hemmed라고 표현할 수 있어요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6 italic text-slate-400">Career advice with Frank</p>
+                <p class="mb-6 font-bold text-teal-400">Dear Frank,</p>
+                <p class="mb-6">I'm considering leaving my office job to become a plumber. I'm fairly practical. I repair things around the house, assemble my own furniture, and can even <b class="highlight quiz-target" data-ans="hem my pants" data-kor="바지 기장을 줄이다">hem my pants</b>.</p>
+                <p class="mb-6">I'd love to earn good money doing something useful instead of spending my life answering emails.</p>
+                <p class="mb-6">Is plumbing as good a career as people say?</p>
+                <p class="mb-6">— Done with Desks</p>
+                <p class="mb-6 font-bold text-teal-400">Frank replies:</p>
+                <p class="mb-6">Well, let's start with the fact that nobody ever calls a plumber because they're having a particularly good day.</p>
+                <p class="mb-6">Something is leaking, something is blocked, or something smells so bad that the entire family has been forced to eat dinner upstairs.</p>
+                <p class="mb-6">And they want you there immediately.</p>
+                <p class="mb-6">Imagine getting a call at ten on a Sunday evening. A family's bathroom is flooding, and they're expecting guests the following morning. They're panicking, their dog won't stop barking, and nobody knows where the main water valve is.</p>
+                <p class="mb-6">Are you the sort of person who can remain calm in that situation?</p>
+                <p class="mb-6">If not, you might miss your emails.</p>
+                <p class="mb-6">How do you feel about unpleasant smells? Because at some point, you may discover that the problem isn't a blocked toilet but a damaged <b class="highlight quiz-target" data-ans="sewer" data-kor="하수관">sewer</b> line.</p>
+                <p class="mb-6">You won't be able to fix everything with a quick trip to the hardware store.</p>
+                <p class="mb-6">And being able to assemble a bookshelf doesn't mean you'll enjoy spending two hours underneath a kitchen sink with your neck bent at an uncomfortable angle.</p>
+                <p class="mb-6">You'll also have to deal with customers who watched a five-minute video online and are now convinced your prices are unreasonable.</p>
+                <p class="mb-6">One will stand behind you explaining how to do your job. Another will ask whether you can fix something completely unrelated while you're there.</p>
+                <p class="mb-6">Then there are urgent jobs at places like hospitals and <b class="highlight quiz-target" data-ans="nursing homes" data-kor="요양원">nursing homes</b>, where a plumbing problem can affect dozens of people. Getting things working properly isn't just a matter of convenience.</p>
+                <p class="mb-6">Still, there's something extremely satisfying about arriving somewhere with a serious problem and leaving with everything working properly.</p>
+                <p class="mb-6">You'll develop valuable skills, solve real problems, and potentially build a successful business of your own.</p>
+                <p class="mb-6">If you enjoy practical work, don't mind getting dirty, and have the patience to learn a skilled trade properly, go for it!</p>
+                <p class="mb-6">Just remember that the money isn't simply payment for turning a wrench.</p>
+                <p class="mb-6">It's payment for knowing which wrench to turn, why you're turning it, and what to do when turning it makes the problem worse.</p>
+                <p class="mb-6">— Frank</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6 font-bold text-slate-200 not-italic">배관공이 되고 싶다고요?</p>
+                <p class="mb-6">프랭크의 현실적인 직업 상담</p>
+                <p class="mb-6 font-bold text-slate-200 not-italic">프랭크에게,</p>
+                <p class="mb-6">사무직을 그만두고 배관공이 될까 생각 중이에요. 저는 손으로 하는 실용적인 일을 꽤 잘하는 편이에요. 집에서 물건을 고치고, 가구도 직접 조립하고, <b class="highlight">바지 기장까지 직접 줄일 수 있거든요</b>.</p>
+                <p class="mb-6">평생 이메일에 답하는 대신 쓸모 있는 일을 하면서 돈을 많이 벌고 싶어요.</p>
+                <p class="mb-6">배관공은 사람들이 말하는 것처럼 좋은 직업인가요?</p>
+                <p class="mb-6">— 사무실 생활에 지친 독자</p>
+                <p class="mb-6 font-bold text-slate-200 not-italic">프랭크의 답변:</p>
+                <p class="mb-6">우선 기분 좋고 평화로운 하루를 보내고 있어서 배관공에게 전화하는 사람은 아무도 없다는 사실부터 이야기해 봅시다.</p>
+                <p class="mb-6">어딘가에서 물이 새거나, 뭔가가 막혔거나, 냄새가 너무 심해서 온 가족이 위층에서 저녁을 먹어야 하는 상황이죠.</p>
+                <p class="mb-6">그리고 그들은 당신이 당장 와 주기를 바랍니다.</p>
+                <p class="mb-6">일요일 밤 10시에 전화를 받는 상황을 상상해 보세요. 어느 집의 화장실에 물이 넘치고 있는데 다음 날 아침에는 손님들이 올 예정이에요. 가족들은 당황하고 있고, 개는 계속 짖고, 수도의 메인 밸브가 어디에 있는지 아는 사람은 아무도 없습니다.</p>
+                <p class="mb-6">그런 상황에서도 침착함을 유지할 수 있는 성격인가요?</p>
+                <p class="mb-6">아니라면 이메일이 그리워질지도 모르겠네요.</p>
+                <p class="mb-6">불쾌한 냄새는 어떤가요? 언젠가는 문제가 막힌 변기가 아니라 손상된 <b class="highlight">하수관</b>이라는 사실을 발견할 수도 있거든요.</p>
+                <p class="mb-6">철물점에 잠깐 다녀오는 것만으로 모든 문제를 해결할 수는 없습니다.</p>
+                <p class="mb-6">그리고 책장을 조립할 수 있다고 해서 목을 불편하게 구부린 채 싱크대 아래에서 두 시간 동안 일하는 것을 좋아하리라는 보장도 없어요.</p>
+                <p class="mb-6">인터넷에서 5분짜리 영상을 보고는 당신이 제시한 가격이 터무니없다고 확신하는 고객도 상대해야 합니다.</p>
+                <p class="mb-6">어떤 고객은 뒤에 서서 당신에게 일하는 방법을 설명할 거예요. 또 어떤 고객은 온 김에 전혀 관계없는 물건도 고쳐 줄 수 있냐고 물을 겁니다.</p>
+                <p class="mb-6">병원이나 <b class="highlight">요양원</b>처럼 배관 문제가 수십 명에게 영향을 미칠 수 있는 곳에서 긴급하게 작업해야 할 때도 있어요. 제대로 작동하도록 고치는 것은 단순히 불편함을 해결하는 문제가 아닙니다.</p>
+                <p class="mb-6">그래도 심각한 문제가 발생한 곳에 도착해서 모든 것을 제대로 고쳐 놓고 떠나는 데에는 엄청난 만족감이 있습니다.</p>
+                <p class="mb-6">가치 있는 기술을 익히고, 실제 문제를 해결하고, 어쩌면 자신만의 성공적인 사업체를 운영할 수도 있겠죠.</p>
+                <p class="mb-6">손으로 하는 실용적인 일을 좋아하고, 더러워지는 것을 개의치 않으며, 전문 기술을 제대로 배울 인내심이 있다면 도전해 보세요!</p>
+                <p class="mb-6">다만 받는 돈이 단순히 렌치를 돌리는 대가는 아니라는 점을 기억하세요.</p>
+                <p class="mb-6">어떤 렌치를 돌려야 하는지, 왜 그것을 돌리는지, 그리고 렌치를 돌렸더니 문제가 더 심각해졌을 때 어떻게 해야 하는지를 아는 데 대한 대가입니다.</p>
+                <p class="mb-6">— 프랭크</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1211715.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

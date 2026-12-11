@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | So You Think You Want to Be a Social Worker?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🤝</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">So You Think You Want to Be a Social Worker?</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">selfie stick</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">셀카봉</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">complacent</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">현실에 안주하는, 방심하는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">suburban</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">교외의, 도시 외곽의</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">less active</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">덜 활동적인, 활동량이 줄어든</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">social worker</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">사회복지사</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">paid by the hour</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">시간당 급여를 받는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">let me off</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">나를 봐주다, 내려 주다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">confrontation</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">대립, 직접적인 갈등</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">comforting people</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">사람들을 위로하는 것</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">he grew up</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">그는 성장했다, 철이 들었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">he matured</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">그는 성숙해졌다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">act your age</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">나잇값 좀 해라</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">frustrated</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">답답한, 좌절감을 느끼는</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">complacent</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">현재 상황에 지나치게 만족해 발전하려는 노력을 하지 않거나 위험에 대해 방심하는 상태를 의미해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">let me off</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">잘못을 저질렀지만 처벌하지 않고 봐준다는 뜻이에요. 버스나 자동차에서 내려 달라는 의미로도 쓰여요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">confrontation</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">단순한 의견 차이보다는 상대방과 직접적으로 맞서거나 갈등을 겪는 상황을 의미해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">he grew up / he matured</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">grow up은 신체적인 성장이나 철이 드는 것을 의미하고, mature는 정신적·감정적인 성숙을 강조해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">act your age</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">나이에 걸맞게 행동하라는 뜻으로, 어른이 유치하게 행동할 때 흔히 쓰는 비판적인 표현이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6 italic text-slate-400">Career advice with Frank</p>
+                <p class="mb-6 font-bold text-teal-400">Dear Frank,</p>
+                <p class="mb-6">My older brother was incredibly selfish when we were younger, but <b class="highlight quiz-target" data-ans="he matured" data-kor="그는 성숙해졌다">he matured</b> a lot after becoming a <b class="highlight quiz-target" data-ans="social worker" data-kor="사회복지사">social worker</b>. It's been wonderful to see how much he's changed.</p>
+                <p class="mb-6">I work from home and have become considerably <b class="highlight quiz-target" data-ans="less active" data-kor="덜 활동적인">less active</b>. I'm tired of spending my entire day in front of a computer.</p>
+                <p class="mb-6">I'm thinking about following in my brother's footsteps. I've always been good at <b class="highlight quiz-target" data-ans="comforting people" data-kor="사람들을 위로하는 것">comforting people</b>, and I'd love to do something meaningful with my life.</p>
+                <p class="mb-6">— Looking for a Purpose</p>
+                <p class="mb-6 font-bold text-teal-400">Frank replies:</p>
+                <p class="mb-6">Being a good listener is a wonderful quality. Unfortunately, it won't solve someone's housing problems, pay their electricity bill, or persuade an aggressive family member to calm down.</p>
+                <p class="mb-6">Are you comfortable with <b class="highlight quiz-target" data-ans="confrontation" data-kor="대립, 직접적인 갈등">confrontation</b>? Because you'll be dealing with people who are frightened, exhausted, and extremely <b class="highlight quiz-target" data-ans="frustrated" data-kor="답답한, 좌절감을 느끼는">frustrated</b>. Some of them will blame you for problems you didn't create and can't immediately solve.</p>
+                <p class="mb-6">And don't assume that working in a pleasant <b class="highlight quiz-target" data-ans="suburban" data-kor="교외의">suburban</b> neighborhood means you'll have an easier time. Serious family problems aren't limited to poor neighborhoods.</p>
+                <p class="mb-6">You'll spend weeks building a relationship with someone, only to discover they've been lying to you about something important. You'll have to make difficult decisions, and you can't afford to become <b class="highlight quiz-target" data-ans="complacent" data-kor="방심하는">complacent</b> simply because a situation appears to be improving.</p>
+                <p class="mb-6">People may even film you during difficult conversations. Imagine someone pulling out a phone attached to a <b class="highlight quiz-target" data-ans="selfie stick" data-kor="셀카봉">selfie stick</b> while accusing you of destroying their family. You can't simply tell them to <b class="highlight quiz-target" data-ans="act their age" data-kor="나잇값 좀 하라고">act their age</b> and walk away.</p>
+                <p class="mb-6">If you lose your temper easily, reconsider.</p>
+                <p class="mb-6">There's also an enormous amount of paperwork. You might make a mistake on a report and think, “Hopefully, my supervisor will <b class="highlight quiz-target" data-ans="let me off" data-kor="나를 봐주다">let me off</b> because I've had a difficult week.”</p>
+                <p class="mb-6">But those records affect real people. Accuracy matters.</p>
+                <p class="mb-6">And whether you're salaried or <b class="highlight quiz-target" data-ans="paid by the hour" data-kor="시간당 급여를 받는">paid by the hour</b>, you may find yourself thinking about your clients long after you've finished working.</p>
+                <p class="mb-6">Now, about your brother. Perhaps <b class="highlight quiz-target" data-ans="he grew up" data-kor="그는 철이 들었다">he grew up</b> because his work taught him to understand experiences very different from his own.</p>
+                <p class="mb-6">That can be an incredibly rewarding part of the profession.</p>
+                <p class="mb-6">If you can remain patient when people are difficult, accept that progress may be painfully slow, and maintain healthy emotional boundaries, then absolutely consider it.</p>
+                <p class="mb-6">Speak to your brother about the realities of his work. Find out what qualifications you'll need.</p>
+                <p class="mb-6">The world needs people who genuinely want to help.</p>
+                <p class="mb-6">Just make sure you're prepared to help people who aren't particularly easy to help.</p>
+                <p class="mb-6">— Frank</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6 font-bold text-slate-200 not-italic">사회복지사가 되고 싶다고요?</p>
+                <p class="mb-6">프랭크의 현실적인 직업 상담</p>
+                <p class="mb-6 font-bold text-slate-200 not-italic">프랭크에게,</p>
+                <p class="mb-6">어렸을 때 제 형은 정말 이기적이었는데, <b class="highlight">사회복지사</b>가 된 후 <b class="highlight">많이 성숙했어요</b>. 형이 얼마나 달라졌는지 보는 것이 정말 기뻤습니다.</p>
+                <p class="mb-6">저는 재택근무를 하는데 <b class="highlight">활동량이 상당히 줄었어요</b>. 하루 종일 컴퓨터 앞에 앉아 있는 것도 지겹고요.</p>
+                <p class="mb-6">형의 뒤를 따라 사회복지사가 될까 생각 중이에요. 저는 원래 <b class="highlight">사람들을 위로하는 것을</b> 잘하고, 인생에서 의미 있는 일을 하고 싶거든요.</p>
+                <p class="mb-6">— 삶의 의미를 찾고 있는 독자</p>
+                <p class="mb-6 font-bold text-slate-200 not-italic">프랭크의 답변:</p>
+                <p class="mb-6">다른 사람의 이야기를 잘 들어주는 것은 훌륭한 자질입니다. 안타깝게도 그것만으로는 누군가의 주거 문제를 해결하거나, 전기요금을 내주거나, 공격적인 가족 구성원을 진정시킬 수는 없죠.</p>
+                <p class="mb-6"><b class="highlight">다른 사람과 직접적으로 갈등을 겪는 상황</b>을 잘 감당할 수 있나요? 두렵고 지치고 몹시 <b class="highlight">답답해하는</b> 사람들을 상대하게 될 테니까요. 그중에는 당신이 일으키지도 않았고 당장 해결할 수도 없는 문제를 당신 탓으로 돌리는 사람들도 있을 겁니다.</p>
+                <p class="mb-6">그리고 쾌적한 <b class="highlight">교외 지역</b>에서 일한다고 해서 일이 더 쉬울 거라고 생각하지 마세요. 심각한 가정 문제는 가난한 동네에서만 발생하는 것이 아닙니다.</p>
+                <p class="mb-6">몇 주 동안 누군가와 신뢰 관계를 쌓았는데, 알고 보니 중요한 문제에 대해 그 사람이 거짓말을 하고 있었을 수도 있어요. 어려운 결정을 내려야 할 것이고, 상황이 나아지는 것처럼 보인다는 이유만으로 <b class="highlight">방심해서도</b> 안 됩니다.</p>
+                <p class="mb-6">사람들이 불편한 대화 도중에 당신을 촬영할 수도 있어요. 누군가 <b class="highlight">셀카봉</b>에 달린 휴대전화를 꺼내 당신이 자기 가족을 망치고 있다고 비난하는 상황을 상상해 보세요. <b class="highlight">나잇값 좀 하라고</b> 말하고 자리를 떠날 수는 없겠죠.</p>
+                <p class="mb-6">쉽게 화를 내는 성격이라면 다시 생각해 보세요.</p>
+                <p class="mb-6">엄청난 양의 서류 작업도 있습니다. 보고서에서 실수하고 이렇게 생각할 수도 있겠죠. ‘이번 주에 너무 힘들었으니까 상사가 좀 <b class="highlight">봐주면</b> 좋겠다.’</p>
+                <p class="mb-6">하지만 그 기록들은 실제 사람들의 삶에 영향을 미칩니다. 정확성이 중요해요.</p>
+                <p class="mb-6">그리고 고정급을 받든 <b class="highlight">시간당 급여를 받든</b>, 퇴근하고 한참이 지난 후에도 담당하는 사람들에 대해 생각하고 있을 수 있습니다.</p>
+                <p class="mb-6">자, 형 이야기로 돌아가 볼까요? 형은 자신의 경험과는 아주 다른 삶을 이해하는 법을 일을 통해 배웠기 때문에 <b class="highlight">철이 들었을지도</b> 모르겠네요.</p>
+                <p class="mb-6">그것은 이 직업에서 얻을 수 있는 정말 큰 보람 중 하나입니다.</p>
+                <p class="mb-6">상대하기 어려운 사람들에게도 인내심을 유지하고, 변화가 답답할 정도로 느릴 수 있다는 사실을 받아들이며, 건강한 정서적 경계를 유지할 수 있다면 적극적으로 고려해 보세요.</p>
+                <p class="mb-6">형에게 실제 업무에 관해 물어보고 어떤 자격이 필요한지도 알아보세요.</p>
+                <p class="mb-6">세상에는 진심으로 다른 사람을 돕고 싶어 하는 사람들이 필요합니다.</p>
+                <p class="mb-6">다만 돕기가 그다지 쉽지 않은 사람들까지 도울 준비가 되어 있는지 확인하세요.</p>
+                <p class="mb-6">— 프랭크</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1211630.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

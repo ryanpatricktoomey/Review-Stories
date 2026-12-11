@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | So You Think You Want to Be a Café Owner?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">☕</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">So You Think You Want to Be a Café Owner?</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">it wasn't mandatory</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">의무 사항은 아니었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">go on a retreat</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">워크숍이나 수련회 등을 가다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">pour over coffee</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">핸드드립 커피</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">good with my hands</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">손재주가 좋다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">handy</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">손재주가 좋은, 유용한</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">all thumbs</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">손재주가 없는, 손으로 하는 일이 서툰</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">took turns</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">번갈아 가며 했다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">bodyguard</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">경호원</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">war paint</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">전투용 분장, 전투용 페이스 페인팅</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">whiny</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">징징거리는, 불평이 많은</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">conflicted</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">마음이 갈등하는, 상반된 감정을 느끼는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">know their true feelings</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">그들의 진심이나 속마음을 알다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">living day to day</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">하루하루 살아가는 것</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">living paycheck to paycheck</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">저축할 여유 없이 월급으로 생활을 이어 가는 것</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">taking it one day at a time</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">먼 미래를 걱정하기보다 하루하루 감당하며 살아가는 것</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">go on a retreat</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">일상에서 벗어나 휴식, 명상, 자기 계발 또는 팀워크 향상 등을 목적으로 일정 기간 어딘가에 다녀오는 것을 의미해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">pour over coffee</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">뜨거운 물을 커피 가루 위에 직접 부어 추출하는 커피예요. 일반적으로 pour-over coffee라고 표기해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">good with my hands / handy / all thumbs</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">앞의 두 표현은 손재주가 좋다는 뜻이고, all thumbs는 손으로 하는 일이 매우 서툴다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">war paint</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">원래 전투에 앞서 얼굴이나 몸에 칠하는 분장을 뜻해요. 강렬한 화장을 장난스럽게 표현할 때도 쓰여요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">conflicted</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">서로 상반되는 감정이나 생각 때문에 마음속에서 갈등하는 상태예요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">living day to day</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">장기적인 계획이나 미래에 대한 확신 없이 하루하루 살아가는 것을 의미할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">living paycheck to paycheck</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">저축할 여유가 거의 없이 다음 월급이 들어와야 생활을 이어 갈 수 있는 경제적 상태를 의미해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 space-y-2 border border-white/5">
+                <h3 class="font-bold text-amber-400 text-lg">taking it one day at a time</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">힘들거나 불확실한 상황에서 미래의 모든 문제를 한꺼번에 걱정하지 않고 당장 오늘에 집중하는 태도예요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6 italic text-slate-400">Career advice with Frank</p>
+                <p class="mb-6 font-bold text-teal-400">Dear Frank,</p>
+                <p class="mb-6">I've worked as a <b class="highlight quiz-target" data-ans="bodyguard" data-kor="경호원">bodyguard</b> for nearly ten years. It's a stressful job, and I'm looking for something more peaceful.</p>
+                <p class="mb-6">Last summer, some friends invited me to <b class="highlight quiz-target" data-ans="go on a retreat" data-kor="수련회에 가다">go on a retreat</b> with them. There was a coffee-making class, and although <b class="highlight quiz-target" data-ans="it wasn't mandatory" data-kor="의무 참여는 아니었지만">it wasn't mandatory</b>, I decided to join.</p>
+                <p class="mb-6">We <b class="highlight quiz-target" data-ans="took turns" data-kor="번갈아 가며">took turns</b> making <b class="highlight quiz-target" data-ans="pour-over coffee" data-kor="핸드드립 커피">pour-over coffee</b>, and the instructor said I had a real talent for it.</p>
+                <p class="mb-6">I've been thinking about opening a little café ever since. I'm excited but somewhat <b class="highlight quiz-target" data-ans="conflicted" data-kor="마음이 갈등하는">conflicted</b> about leaving a stable job.</p>
+                <p class="mb-6">What do you think?</p>
+                <p class="mb-6">— Ready for a Quieter Life</p>
+                <p class="mb-6 font-bold text-teal-400">Frank replies:</p>
+                <p class="mb-6">A quieter life? Have you ever stood behind the counter of a busy café on a Saturday morning?</p>
+                <p class="mb-6">Let's say you've got twelve customers waiting. Your employee is late, you've run out of oat milk, and the espresso machine is making a noise you've never heard before.</p>
+                <p class="mb-6">How are your repair skills?</p>
+                <p class="mb-6">When people ask me whether they should open a small business, I always ask myself, “Would I be able to fix anything in there? Am I <b class="highlight quiz-target" data-ans="good with my hands" data-kor="손재주가 좋은">good with my hands</b>?”</p>
+                <p class="mb-6">Being <b class="highlight quiz-target" data-ans="handy" data-kor="손재주가 좋은">handy</b> can save you a surprising amount of money. If you're <b class="highlight quiz-target" data-ans="all thumbs" data-kor="손으로 하는 일이 서툴다면">all thumbs</b>, you'll be paying someone every time a cupboard door comes loose.</p>
+                <p class="mb-6">And how do you feel about dealing with <b class="highlight quiz-target" data-ans="whiny" data-kor="징징거리며 불평하는">whiny</b> customers? Someone will complain that their coffee isn't hot enough. Someone else will complain that it's too hot.</p>
+                <p class="mb-6">You can't simply remove difficult people from the building whenever they irritate you.</p>
+                <p class="mb-6">Your experience in security may actually come in useful, though, particularly if you open near a sports stadium. Imagine twenty excited football fans arriving at once, some wearing their team's colors and <b class="highlight quiz-target" data-ans="war paint" data-kor="전투용 분장">war paint</b>.</p>
+                <p class="mb-6">Then there are your employees. They'll tell you everything is fine because you're the person who pays them. If you genuinely want to <b class="highlight quiz-target" data-ans="know their true feelings" data-kor="그들의 진짜 속마음을 알다">know their true feelings</b> about working for you, you'll need to make it safe for them to speak honestly.</p>
+                <p class="mb-6">Most importantly, can you afford several months of disappointing sales?</p>
+                <p class="mb-6">There's an enormous difference between enjoying coffee and depending on coffee sales to pay your mortgage.</p>
+                <p class="mb-6">You could go from having a reliable salary to <b class="highlight quiz-target" data-ans="living paycheck to paycheck" data-kor="저축할 여유 없이 월급으로 생활을 이어 가는 것">living paycheck to paycheck</b>, if you're able to pay yourself regularly at all.</p>
+                <p class="mb-6">You'll find that <b class="highlight quiz-target" data-ans="living day to day" data-kor="하루하루 살아가는 것">living day to day</b> becomes exhausting when bills keep arriving but customers don't.</p>
+                <p class="mb-6">Being optimistic and <b class="highlight quiz-target" data-ans="taking it one day at a time" data-kor="하루씩 감당하며 살아가는 것">taking it one day at a time</b> might help you emotionally, but you still need a proper financial plan.</p>
+                <p class="mb-6">Now, if you enjoy solving problems, looking after customers, learning new skills, and taking responsibility for every part of a business, go ahead.</p>
+                <p class="mb-6">I'd recommend working in a café before opening one.</p>
+                <p class="mb-6">You might absolutely love it.</p>
+                <p class="mb-6">But please don't describe it as retirement.</p>
+                <p class="mb-6">— Frank</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6 font-bold text-slate-200 not-italic">카페 사장이 되고 싶다고요?</p>
+                <p class="mb-6">프랭크의 현실적인 직업 상담</p>
+                <p class="mb-6 font-bold text-slate-200 not-italic">프랭크에게,</p>
+                <p class="mb-6">저는 거의 10년 동안 <b class="highlight">경호원</b>으로 일해 왔어요. 스트레스가 많은 직업이라 좀 더 평온한 일을 찾고 있습니다.</p>
+                <p class="mb-6">지난여름 친구들이 함께 <b class="highlight">수련회에 가자고</b> 했어요. 커피 만들기 수업이 있었는데 <b class="highlight">의무 참여는 아니었지만</b> 참가하기로 했죠.</p>
+                <p class="mb-6">우리는 <b class="highlight">번갈아 가며</b> <b class="highlight">핸드드립 커피</b>를 만들었고, 강사님은 제가 커피 만드는 데 정말 소질이 있다고 했어요.</p>
+                <p class="mb-6">그 이후로 작은 카페를 열까 생각하고 있어요. 기대가 되지만 안정적인 직장을 떠나는 것에 대해서는 <b class="highlight">마음이 조금 복잡합니다</b>.</p>
+                <p class="mb-6">어떻게 생각하세요?</p>
+                <p class="mb-6">— 좀 더 조용한 삶을 원하는 독자</p>
+                <p class="mb-6 font-bold text-slate-200 not-italic">프랭크의 답변:</p>
+                <p class="mb-6">좀 더 조용한 삶이라고요? 토요일 아침에 손님이 몰리는 카페의 카운터 뒤에 서 본 적이 있나요?</p>
+                <p class="mb-6">손님 열두 명이 기다리고 있다고 해 봅시다. 직원은 지각하고, 귀리 우유는 다 떨어졌으며, 에스프레소 머신에서는 한 번도 들어 본 적 없는 소리가 나고 있어요.</p>
+                <p class="mb-6">수리하는 능력은 어떤가요?</p>
+                <p class="mb-6">사람들이 저에게 소규모 사업체를 열어도 될지 물어볼 때면 저는 항상 스스로에게 이렇게 질문해 봅니다. ‘저 안에 있는 물건 중 뭐라도 고칠 수 있을까? 나는 <b class="highlight">손재주가 좋은</b> 편인가?’</p>
+                <p class="mb-6"><b class="highlight">손재주가 좋으면</b> 놀라울 정도로 많은 돈을 절약할 수 있습니다. <b class="highlight">손으로 하는 일이 서툴다면</b> 수납장 문이 헐거워질 때마다 누군가에게 돈을 주고 고쳐 달라고 해야겠죠.</p>
+                <p class="mb-6">그리고 <b class="highlight">징징거리며 불평하는</b> 손님들을 상대하는 건 어떤가요? 어떤 손님은 커피가 충분히 뜨겁지 않다고 불평하고, 다른 손님은 너무 뜨겁다고 불평할 겁니다.</p>
+                <p class="mb-6">까다로운 사람들이 당신을 짜증 나게 한다고 해서 무조건 가게 밖으로 내보낼 수는 없어요.</p>
+                <p class="mb-6">다만 경호 업무 경험이 실제로 도움이 될 수도 있겠네요. 특히 스포츠 경기장 근처에 카페를 연다면요. 팀을 상징하는 색의 옷을 입고 얼굴에 <b class="highlight">전투용 분장</b>까지 한 흥분한 축구 팬 스무 명이 한꺼번에 들어오는 모습을 상상해 보세요.</p>
+                <p class="mb-6">직원들도 있습니다. 당신은 그들에게 월급을 주는 사람이기 때문에 직원들은 모든 것이 괜찮다고 말할 거예요. 당신 밑에서 일하는 것에 대한 <b class="highlight">그들의 진짜 속마음을 알고 싶다면</b> 솔직하게 이야기할 수 있는 환경을 만들어야 합니다.</p>
+                <p class="mb-6">가장 중요한 것은 몇 달 동안 매출이 기대에 미치지 못하더라도 감당할 수 있느냐는 거예요.</p>
+                <p class="mb-6">커피를 즐기는 것과 커피 판매 수익으로 주택담보대출을 갚는 것 사이에는 엄청난 차이가 있습니다.</p>
+                <p class="mb-6">안정적인 월급을 받던 생활에서 <b class="highlight">저축할 여유 없이 수입을 그때그때 생활비로 쓰는</b> 처지가 될 수도 있어요. 그나마 자신에게 정기적으로 급여를 줄 수 있다면 다행이죠.</p>
+                <p class="mb-6">각종 청구서는 계속 날아오는데 손님은 오지 않는 상황에서 <b class="highlight">하루하루 살아가는 것</b>은 몹시 지치는 일이 될 겁니다.</p>
+                <p class="mb-6">낙관적인 태도로 <b class="highlight">하루씩 감당하며 살아가는 것</b>이 정서적으로 도움이 될 수는 있지만, 제대로 된 재정 계획은 여전히 필요합니다.</p>
+                <p class="mb-6">자, 문제를 해결하고, 고객을 돌보고, 새로운 기술을 배우고, 사업의 모든 부분에 책임을 지는 것을 좋아한다면 도전해 보세요.</p>
+                <p class="mb-6">카페를 열기 전에 카페에서 직접 일해 보는 것을 추천합니다.</p>
+                <p class="mb-6">정말 좋아하게 될 수도 있으니까요.</p>
+                <p class="mb-6">다만 제발 은퇴 생활이라고 부르지는 마세요.</p>
+                <p class="mb-6">— 프랭크</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12111020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

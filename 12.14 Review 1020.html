@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Apparently, I'm Not Allowed to Have a Life!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+        body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+        input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+        input:focus::placeholder { opacity: 0 !important; }
+        .mystery-cell { transition: color 0.3s; }
+        .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+        .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+        .highlight { color: var(--teal); font-weight: 700; }
+        .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+        audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🤬</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Apparently, I'm Not Allowed to Have a Life!</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">spices</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">향신료</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">packaging condition</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">포장 상태</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">vinyl</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">비닐 소재 / PVC 소재</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">the right to bear arms</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">무기를 소지할 권리</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">same-day appointments</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">당일 예약</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">wiggle room</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">융통성을 발휘할 여지 / 조정할 여지</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">don't want you to know</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">당신이 알기를 원하지 않다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">that's a thing</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그런 게 실제로 있다 / 실제로 존재하는 일이다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">parental leave</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">육아휴직</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">she was touched</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그녀는 감동받았어요.</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">vinyl</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">한국어의 '비닐'과 영어의 vinyl은 쓰임이 달라요. 일반적인 비닐봉지는 plastic bag, 비닐 포장재는 plastic wrapping이라고 하는 것이 자연스러워요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">the right to bear arms</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">무기를 소지하고 휴대할 권리를 뜻하며, 특히 미국의 총기 소지권에 관한 논의에서 자주 등장하는 표현이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">same-day appointments</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">예약을 신청한 당일에 진료나 상담 등을 받을 수 있는 예약을 뜻해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">wiggle room</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">규칙, 일정, 가격 등을 상황에 따라 조금 조정할 수 있는 여지를 말해요. Is there any wiggle room?은 '조정할 여지가 좀 있나요?'라는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">that's a thing</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">어떤 현상이나 제도, 문화 등이 실제로 존재한다는 것을 나타내는 구어체 표현이에요. Wait, that's a thing?이라고 하면 '잠깐, 그런 게 진짜 있어?'라는 놀라움을 표현할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">be touched</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">누군가의 말이나 행동에 감동받았다는 뜻이에요. 특히 상대방의 따뜻한 마음이나 배려에 감동했을 때 자연스럽게 쓸 수 있어요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Why do so many employers act as though their employees stop being human beings the moment they sign an employment contract?</p>
+                <p class="mb-6">We have children. We get sick. Our parents get older. Things happen! Why is it such a huge problem when we need a little flexibility at work?</p>
+                <p class="mb-6">A few months ago, I woke up with terrible tooth pain. I called several dental clinics and finally found one that offered <b class="highlight quiz-target" data-ans="same-day appointments" data-kor="당일 예약">same-day appointments</b>. The only available appointment was at three in the afternoon.</p>
+                <p class="mb-6">I asked my manager if I could leave two hours early and make up the time later in the week.</p>
+                <p class="mb-6">Apparently, there was absolutely no <b class="highlight quiz-target" data-ans="wiggle room" data-kor="조정할 여지">wiggle room</b> in our schedule.</p>
+                <p class="mb-6">I ended up sitting at my desk for the entire afternoon, barely able to concentrate because of the pain. How exactly did that benefit the company?</p>
+                <p class="mb-6">But what really made me angry was what happened to my coworker, Sarah.</p>
+                <p class="mb-6">When Sarah returned from <b class="highlight quiz-target" data-ans="parental leave" data-kor="육아휴직">parental leave</b>, her daughter's daycare occasionally called her to pick up her child early. Our manager made her feel guilty every single time.</p>
+                <p class="mb-6">One afternoon, I offered to finish a report for her so she could pick up her sick daughter. <b class="highlight quiz-target" data-ans="She was so touched" data-kor="사라는 너무 감동받아서">She was so touched</b> that she almost started crying.</p>
+                <p class="mb-6">Why should such a basic act of kindness make someone cry? Has being treated like a human being become that unusual?</p>
+                <p class="mb-6">Some employers seem to <b class="highlight quiz-target" data-ans="not want you to know" data-kor="알지 못하게 하고 싶은">not want you to know</b> that flexible working arrangements can actually work. They act as though giving employees any freedom will immediately destroy the business.</p>
+                <p class="mb-6">Flexible working hours? Working from home occasionally? Leaving early and making up the time later?</p>
+                <p class="mb-6">Yes, <b class="highlight quiz-target" data-ans="that's a thing" data-kor="그런 게 실제로 있다고요">that's a thing</b>! Some companies manage to operate perfectly well that way.</p>
+                <p class="mb-6">If I made the rules, employers would have to consider reasonable requests for flexible working arrangements. They wouldn't be allowed to reject every request simply because they've always done things a certain way.</p>
+                <p class="mb-6">Of course, there would have to be some exceptions. A surgeon can't simply walk out halfway through an operation. But most office workers don't perform emergency surgery at their desks!</p>
+                <p class="mb-6">I believe the benefits would outweigh the drawbacks. Employees would be less stressed, more motivated, and less likely to quit.</p>
+                <p class="mb-6">And perhaps managers would finally realize that showing a little consideration doesn't mean losing control of their employees.</p>
+                <p class="mb-6">I'm selling you my time and my skills. I'm not selling you my entire life!</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">왜 그렇게 많은 고용주들은 직원들이 근로 계약서에 서명하는 순간부터 더 이상 인간이 아닌 것처럼 대하는 거죠?</p>
+                <p class="mb-6">우리에게도 아이들이 있어요. 아플 때도 있고요. 부모님도 나이가 드시죠. 살다 보면 이런저런 일이 생긴다고요! 직장에서 조금만 융통성을 발휘해 달라는 게 왜 그렇게 큰 문제인 거죠?</p>
+                <p class="mb-6">몇 달 전, 아침에 일어났는데 치통이 너무 심했어요. 여러 치과에 전화한 끝에 <b class="highlight">당일 예약</b>이 가능한 곳을 겨우 찾았죠. 그런데 예약 가능한 시간이 오후 3시밖에 없었어요.</p>
+                <p class="mb-6">상사에게 두 시간 일찍 퇴근하고 그 주에 다른 날 부족한 근무 시간을 채워도 되겠냐고 물어봤어요.</p>
+                <p class="mb-6">그런데 우리 근무 일정에는 <b class="highlight">조정할 여지</b>가 전혀 없다는 모양이더군요.</p>
+                <p class="mb-6">결국 오후 내내 책상 앞에 앉아 있었는데, 통증 때문에 집중도 거의 할 수 없었어요. 그게 대체 회사에 무슨 도움이 된 거죠?</p>
+                <p class="mb-6">하지만 저를 정말 화나게 한 것은 직장 동료 사라에게 일어난 일이었어요.</p>
+                <p class="mb-6">사라가 <b class="highlight">육아휴직</b>에서 복귀한 후, 딸이 다니는 어린이집에서 가끔 아이를 일찍 데려가 달라는 연락이 왔어요. 그때마다 상사는 사라가 죄책감을 느끼게 했죠.</p>
+                <p class="mb-6">어느 날 오후, 사라가 아픈 딸을 데리러 갈 수 있도록 제가 대신 보고서를 마무리해 주겠다고 했어요. <b class="highlight">사라는 너무 감동받아서</b> 거의 울 뻔했어요.</p>
+                <p class="mb-6">왜 이렇게 기본적인 배려에 누군가가 눈물까지 흘려야 하는 거죠? 인간다운 대우를 받는 게 그렇게 드문 일이 되었나요?</p>
+                <p class="mb-6">일부 고용주들은 유연한 근무 방식이 실제로 효과가 있을 수 있다는 사실을 직원들이 <b class="highlight">알지 못하게 하고 싶은</b> 것 같아요. 직원들에게 조금이라도 자유를 주면 회사가 당장 망할 것처럼 행동하죠.</p>
+                <p class="mb-6">유연근무제요? 가끔 재택근무를 하는 거요? 일찍 퇴근하고 나중에 부족한 근무 시간을 채우는 거요?</p>
+                <p class="mb-6">네, <b class="highlight">그런 게 실제로 있다고요</b>! 그런 방식으로도 아무 문제 없이 운영되는 기업들이 있어요.</p>
+                <p class="mb-6">제가 규칙을 만든다면 고용주들이 합리적인 유연근무 요청을 검토하도록 할 거예요. 단순히 지금까지 늘 특정한 방식으로 해 왔다는 이유만으로 모든 요청을 거절하지 못하게 할 겁니다.</p>
+                <p class="mb-6">물론 예외도 있어야겠죠. 외과 의사가 수술 도중에 그냥 나가 버릴 수는 없잖아요. 하지만 대부분의 사무직 직원들은 자기 책상에서 응급 수술을 하는 게 아니라고요!</p>
+                <p class="mb-6">저는 장점이 단점보다 더 클 것이라고 생각해요. 직원들은 스트레스를 덜 받고, 의욕은 더 높아지고, 퇴사할 가능성도 줄어들 거예요.</p>
+                <p class="mb-6">그리고 어쩌면 관리자들도 직원들에게 조금 배려해 준다고 해서 직원들에 대한 통제력을 잃는 것은 아니라는 사실을 마침내 깨닫게 되겠죠.</p>
+                <p class="mb-6">저는 회사에 제 시간과 능력을 파는 거예요. 제 인생 전체를 파는 게 아니라고요!</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12141020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

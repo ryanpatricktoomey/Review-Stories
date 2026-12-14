@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Why Am I Cleaning Up Their Mess?!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+        body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+        input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+        input:focus::placeholder { opacity: 0 !important; }
+        .mystery-cell { transition: color 0.3s; }
+        .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+        .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+        .highlight { color: var(--teal); font-weight: 700; }
+        .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+        audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">📦</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Why Am I Cleaning Up Their Mess?!</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">a viable business</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">사업성이 있는 사업 / 지속 가능한 사업</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">separate boxes</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">각각의 상자 / 별도의 상자</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">practical skill</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">실용적인 기술</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">trade</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">숙련 기술직 / 전문 기술직</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">it inconveniences many people</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">많은 사람에게 불편을 끼쳐요.</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">crackdown</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">강력한 단속</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">legal grey area</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">법적으로 명확하지 않은 영역</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">moral</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">도덕적인 / 윤리적인</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">viable</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">단순히 가능하다는 뜻을 넘어 현실적으로 성공하거나 지속될 가능성이 있다는 뜻이에요. A viable solution은 실현 가능한 해결책이라는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">trade</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">무역이라는 뜻도 있지만, 목공, 배관, 전기 작업처럼 전문적인 기술이 필요한 직종을 뜻하기도 해요. Learn a trade는 전문 기술을 배우다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">crackdown</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">불법 행위나 문제 행동을 막기 위해 당국이 단속을 강화하는 것을 말해요. A crackdown on illegal parking처럼 써요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">legal grey area</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">법적으로 허용되는지 금지되는지가 명확하지 않은 영역을 말해요. 미국식 철자는 legal gray area예요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">moral</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">옳고 그름에 대한 도덕적 판단과 관련된 표현이에요. 합법적(legal)이라고 해서 반드시 도덕적(moral)인 것은 아니죠.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">I'm absolutely sick of companies creating ridiculous amounts of waste and then telling ordinary people to be more environmentally friendly.</p>
+                <p class="mb-6">Last week, I ordered a toothbrush, some toothpaste, and a bottle of shampoo from the same online store. All three items arrived on the same day in three <b class="highlight quiz-target" data-ans="separate boxes" data-kor="별도의 상자">separate boxes</b>. Each box was filled with plastic packaging to stop the products from moving around.</p>
+                <p class="mb-6">Three small products. Three cardboard boxes. A huge pile of plastic. Was any of that really necessary?!</p>
+                <p class="mb-6">And don't even get me started on supermarket packaging. Why do four apples need a plastic tray, a layer of plastic wrap, and individual protective covers? They're apples, not expensive pieces of jewelry!</p>
+                <p class="mb-6">I've become surprisingly good at removing labels, separating different materials, and breaking down cardboard boxes. Apparently, sorting rubbish has become a <b class="highlight quiz-target" data-ans="practical skill" data-kor="실용적인 기술">practical skill</b> that every modern consumer needs.</p>
+                <p class="mb-6">But seriously, why should this be my responsibility?</p>
+                <p class="mb-6">Companies save money by using whatever packaging is most convenient for them, even if <b class="highlight quiz-target" data-ans="it inconveniences millions of people" data-kor="수백만 명의 사람들에게 불편을 끼치">it inconveniences millions of people</b> who have to deal with the waste.</p>
+                <p class="mb-6">If I were in charge, I would make companies use the minimum amount of packaging necessary to protect their products. Online retailers would also have to offer customers the option of combining orders into a single delivery whenever possible.</p>
+                <p class="mb-6">I'd welcome a serious <b class="highlight quiz-target" data-ans="crackdown" data-kor="강력한 단속">crackdown</b> on misleading environmental claims, too. Some companies put pictures of trees and little green leaves on their packaging to make themselves look environmentally responsible. Whether some of these claims are misleading enough to break the law can be a <b class="highlight quiz-target" data-ans="legal grey area" data-kor="법적으로 명확하지 않은 영역">legal grey area</b>.</p>
+                <p class="mb-6">But there's a <b class="highlight quiz-target" data-ans="moral" data-kor="도덕적인">moral</b> question here, regardless of what's legal.</p>
+                <p class="mb-6">How can a company claim to care about the environment while producing mountains of unnecessary rubbish?</p>
+                <p class="mb-6">Of course, businesses would complain that changing their packaging would increase costs.</p>
+                <p class="mb-6">I get your point, but if reducing unnecessary waste makes it impossible to run <b class="highlight quiz-target" data-ans="a viable business" data-kor="지속 가능한 사업">a viable business</b>, perhaps there's something wrong with your business model.</p>
+                <p class="mb-6">I'm not suggesting that we get rid of all packaging. Fragile products need protection, and food needs to be kept fresh. There should obviously be some exceptions.</p>
+                <p class="mb-6">But we need to stop pretending that recycling alone will solve everything. It would be far better to prevent unnecessary waste from being produced in the first place.</p>
+                <p class="mb-6">I'm happy to do my part for the environment. I recycle, reuse shopping bags, and try not to buy things I don't need.</p>
+                <p class="mb-6">Now it's time for companies to do their part.</p>
+                <p class="mb-6">Stop telling me to save the planet while sending me a toothbrush in a box big enough for a microwave!</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">말도 안 되게 많은 쓰레기를 만들어 내면서 일반 소비자들에게 더 친환경적으로 생활하라고 하는 기업들에 정말 신물이 납니다.</p>
+                <p class="mb-6">지난주에 같은 온라인 쇼핑몰에서 칫솔, 치약, 샴푸 한 병을 주문했어요. 세 가지 상품이 모두 같은 날 도착했는데, 각각 <b class="highlight">별도의 상자</b>에 담겨 있었어요. 각 상자에는 제품이 움직이지 않도록 플라스틱 포장재가 가득 들어 있었고요.</p>
+                <p class="mb-6">작은 제품 세 개. 종이 상자 세 개. 엄청난 양의 플라스틱 쓰레기. 그게 정말 다 필요했나요?!</p>
+                <p class="mb-6">마트의 포장 방식은 말도 마세요. 사과 네 개를 포장하는 데 왜 플라스틱 받침대에 비닐 랩, 개별 보호 포장재까지 필요한 거죠? 사과잖아요. 값비싼 보석이 아니라요!</p>
+                <p class="mb-6">이제 저는 라벨을 떼고, 재질별로 분리하고, 종이 상자를 접는 데 놀라울 정도로 능숙해졌어요. 아무래도 분리배출이 현대 소비자라면 누구나 갖춰야 할 <b class="highlight">실용적인 기술</b>이 된 모양이에요.</p>
+                <p class="mb-6">그런데 정말로, 왜 이게 제 책임인 거죠?</p>
+                <p class="mb-6">기업들은 자신들에게 가장 편리한 포장 방식을 사용해서 비용을 절약합니다. 그 쓰레기를 처리해야 하는 <b class="highlight">수백만 명의 사람들에게 불편을 끼치</b>더라도 말이죠.</p>
+                <p class="mb-6">제가 책임자라면 기업들이 제품을 보호하는 데 필요한 최소한의 포장재만 사용하도록 할 거예요. 온라인 쇼핑몰도 가능한 경우 고객들이 여러 주문을 한 번에 배송받을 수 있도록 선택권을 제공해야 할 겁니다.</p>
+                <p class="mb-6">소비자를 오해하게 만드는 친환경 광고에 대한 <b class="highlight">강력한 단속</b>도 환영할 거예요. 일부 기업은 친환경적인 기업처럼 보이기 위해 포장에 나무 그림이나 작은 초록색 나뭇잎을 넣어요. 이러한 광고가 법에 위반될 정도로 소비자를 오해하게 만드는 것인지는 <b class="highlight">법적으로 명확하지 않을 수 있어요</b>.</p>
+                <p class="mb-6">하지만 합법 여부와는 별개로 <b class="highlight">도덕적인</b> 문제도 있잖아요.</p>
+                <p class="mb-6">어떻게 불필요한 쓰레기를 산더미처럼 만들어 내면서 환경을 생각하는 기업이라고 주장할 수 있는 거죠?</p>
+                <p class="mb-6">물론 기업들은 포장 방식을 바꾸면 비용이 증가한다고 불평하겠죠.</p>
+                <p class="mb-6">무슨 말인지는 알겠는데, 불필요한 쓰레기를 줄이는 것만으로도 사업을 지속할 수 없다면 어쩌면 그 사업 모델 자체에 문제가 있는 게 아닐까요?</p>
+                <p class="mb-6">모든 포장을 없애자는 건 아니에요. 깨지기 쉬운 제품은 보호해야 하고, 식품은 신선하게 유지해야 하잖아요. 당연히 예외도 있어야겠죠.</p>
+                <p class="mb-6">하지만 재활용만으로 모든 문제가 해결될 것처럼 생각하는 건 이제 그만해야 해요. 애초에 불필요한 쓰레기가 발생하지 않도록 하는 것이 훨씬 더 좋은 방법일 테니까요.</p>
+                <p class="mb-6">저도 환경을 위해 제 몫을 기꺼이 할 거예요. 분리배출도 하고, 장바구니도 재사용하고, 필요하지 않은 물건은 사지 않으려고 노력합니다.</p>
+                <p class="mb-6">이제 기업들도 자기 몫을 할 차례예요.</p>
+                <p class="mb-6">전자레인지 하나는 들어갈 만한 상자에 칫솔 하나를 담아 보내면서 저한테 지구를 지키라고 하지 좀 마세요!</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1214845.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

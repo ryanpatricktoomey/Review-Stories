@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Miss Unsinkable</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🚢</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Miss Unsinkable</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">defect</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">망명하다 / 탈북하다 / 결함</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">hook me up</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">나에게 소개해 주다 / 연결해 주다 / 구해 주다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">very polished</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">매우 세련된 / 완성도 높은</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">well-spoken</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">말을 조리 있고 세련되게 하는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">degrees of separation</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">사람과 사람 사이를 연결하는 인맥의 단계 수</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Defect</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">명사로는 결함을 뜻하지만, 동사로는 자신의 국가나 조직을 떠나 다른 국가나 조직으로 넘어가는 것을 뜻해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Hook someone up</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">인맥이나 능력을 활용해서 누군가에게 필요한 물건, 기회 또는 사람을 연결해 주는 캐주얼한 표현이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Polished vs. Well-spoken</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">Polished는 말투, 태도, 외모 등 전반적으로 세련되고 잘 다듬어진 느낌이고, well-spoken은 특히 말을 조리 있고 능숙하게 하는 사람을 묘사해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Six degrees of separation</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">세상에 있는 사람들이 대체로 여섯 단계 정도의 인맥을 거치면 서로 연결될 수 있다는 개념이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Would you ever work aboard a passenger ship after surviving a major accident at sea?</p>
+                <p class="mb-6">What if you'd survived two?</p>
+                <p class="mb-6">In the early 1900s, a young woman named Violet Jessop decided to follow in her mother's footsteps and work aboard passenger ships.</p>
+                <p class="mb-6">She spoke several languages, including English, Spanish and French. For a job that required dealing with international passengers, being <b class="highlight quiz-target" data-ans="well-spoken" data-kor="말을 조리 있게 하고">well-spoken</b> and able to communicate in several languages would certainly be an advantage.</p>
+                <p class="mb-6">In 1911, she was working aboard a luxurious passenger ship called the Olympic when it collided with a British warship.</p>
+                <p class="mb-6">The collision caused serious damage, but fortunately, neither ship sank.</p>
+                <p class="mb-6">Violet survived the incident and continued working at sea.</p>
+                <p class="mb-6">Her friends eventually encouraged her to accept a position aboard a brand-new passenger ship. It just so happened to be the Olympic's sister ship.</p>
+                <p class="mb-6">The new ship was considered a remarkable achievement in engineering. Few passengers would have expected any serious <b class="highlight quiz-target" data-ans="defects" data-kor="결함">defects</b> in its safety arrangements.</p>
+                <p class="mb-6">Little did Violet know that she was about to experience one of the most famous maritime disasters in history.</p>
+                <p class="mb-6">The ship was the Titanic.</p>
+                <p class="mb-6">When the Titanic struck an iceberg in April 1912, Violet escaped in a lifeboat. According to her memoir, a baby was placed in her care during the evacuation.</p>
+                <p class="mb-6">After surviving such a terrifying experience, you might expect her to find a job on land.</p>
+                <p class="mb-6">However, during World War I, Violet became a nurse and ended up working aboard a hospital ship.</p>
+                <p class="mb-6">And here's the crazy part.</p>
+                <p class="mb-6">It was the Britannic, the third sister ship of the Olympic and the Titanic!</p>
+                <p class="mb-6">In November 1916, the Britannic struck a naval mine and began to sink.</p>
+                <p class="mb-6">Violet entered the water and suffered a head injury, but somehow managed to survive.</p>
+                <p class="mb-6">What are the odds?!</p>
+                <p class="mb-6">There were only three ships in this particular class, and Violet happened to be aboard all three when they experienced major accidents.</p>
+                <p class="mb-6">But that's not even the most surprising part of her story.</p>
+                <p class="mb-6">Despite everything she had experienced, Violet returned to work at sea after the war. She continued her career aboard ships for decades before finally retiring in 1950.</p>
+                <p class="mb-6">She lived to the age of 83.</p>
+                <p class="mb-6">Today, she is often remembered by the nickname "Miss Unsinkable."</p>
+                <p class="mb-6">Was she one of the luckiest people in history, or one of the unluckiest?</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">바다에서 큰 사고를 겪고 살아남은 뒤에도 여객선에서 일할 수 있을까요?</p>
+                <p class="mb-6">그런 사고에서 두 번이나 살아남았다면 어떨까요?</p>
+                <p class="mb-6">1900년대 초, 바이올렛 제섭이라는 젊은 여성은 어머니의 뒤를 이어 여객선에서 일하기로 결심했습니다.</p>
+                <p class="mb-6">그녀는 영어, 스페인어, 프랑스어를 포함한 여러 언어를 구사했습니다. 다양한 국적의 승객들을 상대해야 하는 직업에서 <b class="highlight">말을 조리 있게 하고</b> 여러 언어로 의사소통할 수 있다는 것은 분명 장점이었을 것입니다.</p>
+                <p class="mb-6">1911년, 그녀는 올림픽호라는 호화 여객선에서 일하고 있었는데, 그 배가 영국 군함과 충돌했습니다.</p>
+                <p class="mb-6">충돌로 인해 심각한 파손이 발생했지만 다행히 어느 쪽도 침몰하지 않았습니다.</p>
+                <p class="mb-6">바이올렛은 이 사고에서 살아남았고 계속 배에서 일했습니다.</p>
+                <p class="mb-6">이후 친구들은 그녀에게 새로 건조된 여객선에서 일해 보라고 권했습니다. 정말 우연하게도 그 배는 올림픽호의 자매선이었습니다.</p>
+                <p class="mb-6">새로운 배는 공학적으로 놀라운 성과로 여겨졌습니다. 안전 대책에 심각한 <b class="highlight">결함</b>이 있을 것이라고 예상한 승객은 거의 없었을 것입니다.</p>
+                <p class="mb-6">바이올렛은 자신이 역사상 가장 유명한 해상 참사 중 하나를 직접 겪게 될 줄은 꿈에도 몰랐습니다.</p>
+                <p class="mb-6">그 배는 바로 타이타닉호였습니다.</p>
+                <p class="mb-6">1912년 4월, 타이타닉호가 빙산과 충돌했을 때 바이올렛은 구명보트를 타고 탈출했습니다. 그녀의 회고록에 따르면 대피 과정에서 아기 한 명을 돌보게 되었다고 합니다.</p>
+                <p class="mb-6">이렇게 끔찍한 경험을 하고 살아남았다면 육지에서 일자리를 구할 것이라고 생각할 수도 있겠죠.</p>
+                <p class="mb-6">하지만 제1차 세계 대전 중 바이올렛은 간호사가 되었고, 어쩌다 보니 병원선에서 일하게 되었습니다.</p>
+                <p class="mb-6">그런데 진짜 신기한 건 말이죠.</p>
+                <p class="mb-6">그 배는 올림픽호와 타이타닉호의 세 번째 자매선인 브리태닉호였습니다!</p>
+                <p class="mb-6">1916년 11월, 브리태닉호는 기뢰와 접촉해 침몰하기 시작했습니다.</p>
+                <p class="mb-6">바이올렛은 물에 빠져 머리를 다쳤지만 어떻게든 살아남았습니다.</p>
+                <p class="mb-6">어떻게 이런 우연이 다 있을까요?!</p>
+                <p class="mb-6">이 선박 등급에 속하는 배는 총 세 척뿐이었는데, 바이올렛은 세 척 모두에서 대형 사고가 발생했을 당시 마침 그 배에 타고 있었던 것입니다.</p>
+                <p class="mb-6">하지만 그녀의 이야기에서 가장 놀라운 부분은 따로 있습니다.</p>
+                <p class="mb-6">이 모든 일을 겪고도 바이올렛은 전쟁이 끝난 후 다시 배에서 일하기 시작했습니다. 그녀는 수십 년 동안 선박에서 일하다가 마침내 1950년에 은퇴했습니다.</p>
+                <p class="mb-6">그녀는 83세까지 살았습니다.</p>
+                <p class="mb-6">오늘날 그녀는 '침몰하지 않는 여인'이라는 별명으로 기억되곤 합니다.</p>
+                <p class="mb-6">그녀는 역사상 가장 운이 좋은 사람 중 한 명이었을까요, 아니면 가장 운이 나쁜 사람 중 한 명이었을까요?</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1215845.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

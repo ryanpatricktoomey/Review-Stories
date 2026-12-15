@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Of All the People in America!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🐎</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Of All the People in America!</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">dialect</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">방언 / 사투리</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">it had been a long time</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">오랜 시간이 흘렀었다 / 오랜만이었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">shaman</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">무당 / 주술사</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Dialect vs. Accent</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">Accent는 주로 발음이나 억양의 차이를 뜻하지만, dialect는 발음뿐만 아니라 어휘와 문법의 차이까지 포함하는 개념이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">It had been a long time</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">과거의 특정 시점을 기준으로 오랜 시간이 흘렀다는 뜻이에요.<br><br>It had been a long time since we had last seen each other.<br>→ 우리가 마지막으로 만난 지 오랜 시간이 흘렀어요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">In 1805, two American explorers named Meriwether Lewis and William Clark were leading an expedition across North America toward the Pacific Ocean.</p>
+                <p class="mb-6">There were no highways, hotels or convenience stores along the way. The explorers had to find food, cross rivers and survive in unfamiliar territory.</p>
+                <p class="mb-6">Fortunately, they had someone who could help them: a young Indigenous woman named Sacagawea.</p>
+                <p class="mb-6">She had been taken from her home as a young girl and had ended up living hundreds of miles away from her people.</p>
+                <p class="mb-6">She spoke both Shoshone and Hidatsa. Her knowledge of different languages was particularly valuable in a region where travelers might encounter an unfamiliar language or <b class="highlight quiz-target" data-ans="dialect" data-kor="방언">dialect</b>.</p>
+                <p class="mb-6">Despite having recently given birth, she joined the expedition with her baby.</p>
+                <p class="mb-6">By August, the explorers were facing a serious problem. They needed horses to cross the Rocky Mountains. Without them, continuing their journey would be extremely difficult.</p>
+                <p class="mb-6">Luckily, Lewis came across a group of Shoshone people and eventually met their chief, a man named Cameahwait.</p>
+                <p class="mb-6">However, negotiating with him wasn't easy because of the language barrier.</p>
+                <p class="mb-6">That's where Sacagawea came in.</p>
+                <p class="mb-6">When she arrived to help interpret, something extraordinary happened.</p>
+                <p class="mb-6">As she recognized the chief, the meeting suddenly turned into an emotional family reunion.</p>
+                <p class="mb-6">It turned out that Cameahwait was her brother!</p>
+                <p class="mb-6"><b class="highlight quiz-target" data-ans="It had been a long time" data-kor="오랜 시간이 흘렀는데">It had been a long time</b> since Sacagawea had been separated from her people, and now, completely unexpectedly, she was reunited with her family.</p>
+                <p class="mb-6">Imagine the odds!</p>
+                <p class="mb-6">An expedition had traveled an enormous distance across unfamiliar territory, looking for someone who could provide horses.</p>
+                <p class="mb-6">And of all the people they could have encountered, they happened to meet the brother of the woman traveling with them!</p>
+                <p class="mb-6">The unexpected reunion helped build trust between the two groups, and the expedition was able to obtain the horses it needed.</p>
+                <p class="mb-6">Lewis and Clark eventually reached the Pacific Ocean, completing one of the most famous expeditions in American history.</p>
+                <p class="mb-6">For Sacagawea, however, the journey had also given her something much more personal: an unexpected chance to see her family.</p>
+                <p class="mb-6">Sometimes, history takes a turn that nobody could have predicted.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">1805년, 메리웨더 루이스와 윌리엄 클라크라는 두 미국인 탐험가가 북아메리카를 횡단해 태평양으로 향하는 탐험대를 이끌고 있었습니다.</p>
+                <p class="mb-6">가는 길에는 고속도로도, 호텔도, 편의점도 없었습니다. 탐험대는 직접 식량을 구하고 강을 건너며 낯선 지역에서 살아남아야 했습니다.</p>
+                <p class="mb-6">다행히 그들에게는 도움을 줄 수 있는 사람이 있었습니다. 사카가위아라는 젊은 아메리카 원주민 여성이었습니다.</p>
+                <p class="mb-6">그녀는 어린 시절 고향에서 끌려가 자신의 부족과 수백 킬로미터 떨어진 곳에서 살게 되었습니다.</p>
+                <p class="mb-6">그녀는 쇼쇼니어와 히다차어를 모두 구사했습니다. 여행 중 낯선 언어나 <b class="highlight">방언</b>을 접할 수 있는 지역에서 여러 언어를 구사하는 그녀의 능력은 특히 귀중했습니다.</p>
+                <p class="mb-6">그녀는 출산한 지 얼마 되지 않았음에도 아기를 데리고 탐험에 합류했습니다.</p>
+                <p class="mb-6">8월이 되자 탐험대는 심각한 문제에 직면했습니다. 로키산맥을 넘기 위해 말이 필요했던 것입니다. 말이 없으면 여정을 계속하기가 매우 어려웠습니다.</p>
+                <p class="mb-6">다행히 루이스는 쇼쇼니족 사람들을 우연히 만났고, 결국 카메아웨이트라는 부족장과 만나게 되었습니다.</p>
+                <p class="mb-6">하지만 언어 장벽 때문에 그와 협상하기는 쉽지 않았습니다.</p>
+                <p class="mb-6">바로 이때 사카가위아의 도움이 필요했습니다.</p>
+                <p class="mb-6">그녀가 통역을 돕기 위해 도착했을 때, 놀라운 일이 일어났습니다.</p>
+                <p class="mb-6">그녀가 부족장을 알아보면서 회담은 갑자기 감격스러운 가족 상봉의 자리가 되었습니다.</p>
+                <p class="mb-6">알고 보니 카메아웨이트는 그녀의 오빠였던 것입니다!</p>
+                <p class="mb-6">사카가위아가 자신의 부족과 헤어진 지 <b class="highlight">오랜 시간이 흘렀는데</b>, 전혀 예상하지 못한 순간에 가족과 재회하게 된 것입니다.</p>
+                <p class="mb-6">이런 일이 일어날 확률이 얼마나 될지 상상해 보세요!</p>
+                <p class="mb-6">탐험대는 말을 구하기 위해 낯선 지역을 엄청나게 먼 거리까지 이동했습니다.</p>
+                <p class="mb-6">그런데 만날 수 있었던 그 수많은 사람 중에 하필 자신들과 함께 여행하던 여성의 오빠를 만난 것입니다!</p>
+                <p class="mb-6">이 뜻밖의 재회는 두 집단 사이에 신뢰를 쌓는 데 도움이 되었고, 탐험대는 필요한 말을 구할 수 있었습니다.</p>
+                <p class="mb-6">루이스와 클라크는 결국 태평양에 도착하며 미국 역사상 가장 유명한 탐험 중 하나를 완수했습니다.</p>
+                <p class="mb-6">하지만 사카가위아에게 이 여정은 훨씬 더 개인적인 의미가 있는 선물도 안겨 주었습니다. 바로 가족을 다시 만날 수 있는 뜻밖의 기회였습니다.</p>
+                <p class="mb-6">때로는 역사도 그 누구도 예상하지 못했던 방향으로 흘러가곤 합니다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12151200.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

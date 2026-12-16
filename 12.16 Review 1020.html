@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Wait, What?! — A Busy Week in Space</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+        body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+        input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+        input:focus::placeholder { opacity: 0 !important; }
+        .mystery-cell { transition: color 0.3s; }
+        .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+        .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+        .highlight { color: var(--teal); font-weight: 700; }
+        .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+        audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🎙️</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Wait, What?! — A Busy Week in Space</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">exaggerate</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">과장하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">pad your resume</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">이력서를 부풀리다 / 스펙을 부풀리다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">stargazing</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">별 관찰 / 별 구경</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">astronomy</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">천문학</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">made a wish on a star</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">별을 보며 소원을 빌었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">shooting star</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">별똥별 / 유성</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">that was the only time</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그때가 유일했다 / 딱 그때 한 번뿐이었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400">different life circumstances</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">각기 다른 삶의 환경 / 서로 다른 개인적 상황</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Pad your resume</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">경력을 과장하거나 별로 중요하지 않은 경험을 추가해서 이력서를 더 인상적으로 보이게 만드는 것을 뜻해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Stargazing vs. Astronomy</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">stargazing은 취미나 즐거움으로 밤하늘의 별을 관찰하는 활동이고, astronomy는 별, 행성, 우주 등을 연구하는 학문인 천문학이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Make a wish on a star</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">별을 보며 소원을 빈다는 뜻이에요. 별똥별을 보며 소원을 빌 때도 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Life circumstances</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">경제적 상황, 가족 관계, 건강, 직업 등 개인의 삶에 영향을 미치는 여러 가지 환경과 조건을 포괄하는 표현이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Jamie: Welcome to Wait, What?! Alex and I have each prepared something interesting from the recent news. Alex, you look tired.</p>
+                <p class="mb-6">Alex: I stayed up late on Sunday night watching the sky. Have you heard of the Geminid meteor shower?</p>
+                <p class="mb-6">Jamie: That rings a bell. Isn't it something that happens every December?</p>
+                <p class="mb-6">Alex: Exactly! It peaked earlier this week. Under good viewing conditions, it's one of the most impressive meteor showers of the year.</p>
+                <p class="mb-6">Jamie: What's the basic idea behind a meteor shower?</p>
+                <p class="mb-6">Alex: Earth passes through a trail of debris left by an object in space. Small pieces of material enter our atmosphere and produce bright streaks of light.</p>
+                <p class="mb-6">Jamie: So a <b class="highlight quiz-target" data-ans="shooting star" data-kor="별똥별">shooting star</b> isn't actually a star?</p>
+                <p class="mb-6">Alex: Not at all!</p>
+                <p class="mb-6">Jamie: You know, when I was eight, I <b class="highlight quiz-target" data-ans="made a wish on a star" data-kor="별을 보며 소원을 빌었어요">made a wish on a star</b> while camping with my family. I wished for a puppy.</p>
+                <p class="mb-6">Alex: Did you get one?</p>
+                <p class="mb-6">Jamie: No! And <b class="highlight quiz-target" data-ans="that was the only time" data-kor="딱 그때 한 번뿐이었어요">that was the only time</b> I ever tried it.</p>
+                <p class="mb-6">Alex: Maybe you should give it another chance.</p>
+                <p class="mb-6">Jamie: Do you go <b class="highlight quiz-target" data-ans="stargazing" data-kor="별 구경">stargazing</b> often?</p>
+                <p class="mb-6">Alex: Whenever I visit my parents in the countryside. You can see thousands of stars on a really clear, dark night.</p>
+                <p class="mb-6">Jamie: You're not <b class="highlight quiz-target" data-ans="exaggerating" data-kor="과장하는 거">exaggerating</b>?</p>
+                <p class="mb-6">Alex: Not really. People with <b class="highlight quiz-target" data-ans="different life circumstances" data-kor="각기 다른 환경">different life circumstances</b> can have completely different experiences of the night sky. Someone growing up in a brightly lit city might never see the Milky Way.</p>
+                <p class="mb-6">Jamie: That's sad. Anyway, my news is also about space. Have you heard of BepiColombo?</p>
+                <p class="mb-6">Alex: I've honestly never heard of it.</p>
+                <p class="mb-6">Jamie: It's a joint European and Japanese space mission. After traveling for eight years, it entered orbit around Mercury on November 21.</p>
+                <p class="mb-6">Alex: Eight years? Isn't Mercury relatively close to Earth compared with many other planets?</p>
+                <p class="mb-6">Jamie: Yes, but reaching Mercury and slowing down enough to enter its orbit is surprisingly difficult because of the Sun's gravity.</p>
+                <p class="mb-6">Alex: So getting there isn't the only challenge. You have to avoid going too fast when you arrive.</p>
+                <p class="mb-6">Jamie: Exactly. The mission also reached another important milestone last week when its two scientific spacecraft separated.</p>
+                <p class="mb-6">Alex: What are they studying?</p>
+                <p class="mb-6">Jamie: Different aspects of Mercury, including its surface and magnetic environment.</p>
+                <p class="mb-6">Alex: You're making me want to study <b class="highlight quiz-target" data-ans="astronomy" data-kor="천문학">astronomy</b> properly.</p>
+                <p class="mb-6">Jamie: Didn't you join an astronomy club at university?</p>
+                <p class="mb-6">Alex: Unfortunately, I only joined to <b class="highlight quiz-target" data-ans="pad my resume" data-kor="스펙을 좀 쌓으려고">pad my resume</b>. I barely attended any meetings.</p>
+                <p class="mb-6">Jamie: Well, at least you seem genuinely interested now.</p>
+                <p class="mb-6">Alex: Absolutely. It's amazing how much more interesting something becomes when you're learning about it because you actually want to.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">제이미: Wait, What?!에 오신 것을 환영합니다! 알렉스와 저는 최근 뉴스에서 흥미로운 내용을 하나씩 준비했어요. 알렉스, 피곤해 보여요.</p>
+                <p class="mb-6">알렉스: 일요일 밤늦게까지 밤하늘을 보고 있었거든요. 쌍둥이자리 유성우라고 들어 봤어요?</p>
+                <p class="mb-6">제이미: 어디서 들어 본 것 같아요. 매년 12월에 나타나는 현상 아닌가요?</p>
+                <p class="mb-6">알렉스: 맞아요! 이번 주 초에 절정을 맞았어요. 관측 조건이 좋으면 일 년 중 가장 인상적인 유성우 중 하나예요.</p>
+                <p class="mb-6">제이미: 유성우가 생기는 기본적인 원리가 뭐예요?</p>
+                <p class="mb-6">알렉스: 지구가 우주의 어떤 천체가 남긴 잔해가 있는 곳을 통과하는 거예요. 작은 물질 조각들이 지구 대기권으로 들어오면서 밝은 빛줄기를 만들어 내죠.</p>
+                <p class="mb-6">제이미: 그러니까 <b class="highlight">별똥별</b>은 사실 별이 아니라는 거예요?</p>
+                <p class="mb-6">알렉스: 전혀 아니죠!</p>
+                <p class="mb-6">제이미: 있잖아요. 저는 여덟 살 때 가족들과 캠핑을 가서 <b class="highlight">별을 보며 소원을 빌었어요</b>. 강아지를 갖게 해 달라고 빌었죠.</p>
+                <p class="mb-6">알렉스: 강아지를 키우게 됐어요?</p>
+                <p class="mb-6">제이미: 아니요! 그리고 소원을 빌어 본 건 <b class="highlight">딱 그때 한 번뿐이었어요</b>.</p>
+                <p class="mb-6">알렉스: 한 번 더 해 보는 게 좋겠네요.</p>
+                <p class="mb-6">제이미: <b class="highlight">별 구경</b>은 자주 해요?</p>
+                <p class="mb-6">알렉스: 시골에 계신 부모님을 방문할 때마다 해요. 정말 맑고 어두운 밤에는 수천 개의 별을 볼 수 있거든요.</p>
+                <p class="mb-6">제이미: <b class="highlight">과장하는 거</b> 아니에요?</p>
+                <p class="mb-6">알렉스: 별로요. <b class="highlight">각기 다른 환경</b>에서 살아가는 사람들은 밤하늘에 대해 완전히 다른 경험을 할 수 있어요. 밝은 도시에서 자란 사람은 평생 은하수를 보지 못할 수도 있죠.</p>
+                <p class="mb-6">제이미: 안타깝네요. 아무튼 제가 준비한 뉴스도 우주에 관한 거예요. 베피콜롬보라고 들어 봤어요?</p>
+                <p class="mb-6">알렉스: 정말 한 번도 들어 본 적 없어요.</p>
+                <p class="mb-6">제이미: 유럽과 일본의 공동 우주 탐사 임무예요. 8년 동안 이동한 끝에 지난 11월 21일 수성의 궤도에 진입했어요.</p>
+                <p class="mb-6">알렉스: 8년이라고요? 다른 많은 행성과 비교하면 수성은 지구에서 비교적 가깝지 않나요?</p>
+                <p class="mb-6">제이미: 맞아요. 하지만 태양의 중력 때문에 수성에 도달해서 궤도에 진입할 수 있을 정도로 속도를 줄이는 게 놀라울 만큼 어려워요.</p>
+                <p class="mb-6">알렉스: 그러니까 도착하는 것만이 문제가 아니네요. 도착할 때 속도가 너무 빠르지 않도록 해야 한다는 거죠.</p>
+                <p class="mb-6">제이미: 바로 그거예요. 지난주에는 두 과학 탐사선이 서로 분리되면서 또 하나의 중요한 단계에 도달했고요.</p>
+                <p class="mb-6">알렉스: 뭘 연구하는데요?</p>
+                <p class="mb-6">제이미: 수성의 표면과 자기장 환경을 비롯한 다양한 측면을 연구해요.</p>
+                <p class="mb-6">알렉스: <b class="highlight">천문학</b>을 제대로 공부하고 싶어지네요.</p>
+                <p class="mb-6">제이미: 대학 때 천문학 동아리에 가입하지 않았어요?</p>
+                <p class="mb-6">알렉스: 안타깝게도 <b class="highlight">스펙을 좀 쌓으려고</b> 가입했을 뿐이에요. 모임에도 거의 참석하지 않았죠.</p>
+                <p class="mb-6">제이미: 그래도 이제는 진심으로 관심이 생긴 것 같네요.</p>
+                <p class="mb-6">알렉스: 그럼요. 자신이 정말 배우고 싶어서 배우는 것만으로도 얼마나 더 흥미로워지는지 놀라울 정도예요.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12161020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

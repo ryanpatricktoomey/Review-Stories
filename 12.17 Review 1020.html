@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Race Against a Deadly Disease</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+        body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+        input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+        input:focus::placeholder { opacity: 0 !important; }
+        .mystery-cell { transition: color 0.3s; }
+        .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+        .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+        .highlight { color: var(--teal); font-weight: 700; }
+        .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+        audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🐕</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Race Against a Deadly Disease</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">polished image</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">세련되고 잘 관리된 이미지</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">blisters</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">물집</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">pediatrician</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">소아청소년과 의사</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">contaminants</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">오염 물질</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">stretched out</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">늘어난 / 길게 뻗은</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">zombie apocalypse</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">좀비 대재앙</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">run out</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">다 떨어지다 / 바닥나다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">stocked up</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">충분히 사 두었다 / 비축해 두었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">fossils</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">화석</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">polished image</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">외모뿐만 아니라 말투, 행동, 태도 등을 통해 만들어진 세련되고 전문적인 이미지를 뜻해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">contaminants</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">물, 음식, 공기 등을 오염시키는 물질을 뜻해요. 세균이나 화학 물질 등이 포함될 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">stretched out</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">옷이나 고무줄 등이 늘어난 상태, 넓은 공간에 길게 펼쳐진 모습, 사람이 팔다리를 쭉 뻗고 있는 모습 등을 표현할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">run out vs. run out of</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">'Our water ran out.'은 물이 다 떨어졌다는 뜻이고, 'We ran out of water.'는 우리가 물을 다 써 버렸다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">stock up on</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">나중에 필요할 상황에 대비해 무언가를 충분히 사 두거나 비축한다는 뜻이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">In January 1925, a doctor in Nome, Alaska, faced a terrifying situation. Children were developing diphtheria, a potentially deadly disease that can make breathing extremely difficult.</p>
+                <p class="mb-6">Today, a <b class="highlight quiz-target" data-ans="pediatrician" data-kor="소아청소년과 의사">pediatrician</b> would have access to modern medical facilities and treatments. In Nome, however, the nearest available supplies of fresh diphtheria antitoxin were hundreds of kilometers away.</p>
+                <p class="mb-6">The town had some antitoxin, but it was past its expiration date. Even if Nome had <b class="highlight quiz-target" data-ans="stocked up" data-kor="비축해 두었다">stocked up</b> on fresh medicine beforehand, its supplies would eventually have <b class="highlight quiz-target" data-ans="run out" data-kor="바닥나다">run out</b> during a sufficiently large outbreak.</p>
+                <p class="mb-6">Unfortunately, the surrounding sea was frozen, and flying in medicine was considered too risky under the winter conditions.</p>
+                <p class="mb-6">It sounds like the beginning of a movie about a <b class="highlight quiz-target" data-ans="zombie apocalypse" data-kor="좀비 대재앙">zombie apocalypse</b>: an isolated community, a deadly disease and no easy way to obtain medical supplies.</p>
+                <p class="mb-6">Fortunately, Alaska had a transportation network that didn't depend on modern engines.</p>
+                <p class="mb-6">Dog sled routes <b class="highlight quiz-target" data-ans="stretched out" data-kor="길게 뻗어 있었다">stretched out</b> across the frozen wilderness. Officials organized a relay involving approximately twenty sled drivers and around 150 dogs to transport the medicine from Nenana to Nome.</p>
+                <p class="mb-6">The journey covered roughly 1,085 kilometers in extreme winter conditions. The medicine had to be protected from freezing temperatures, while the drivers faced exhaustion and frostbite. Severe frostbite can cause <b class="highlight quiz-target" data-ans="blisters" data-kor="물집">blisters</b> and permanent tissue damage.</p>
+                <p class="mb-6">One driver, Leonhard Seppala, and his lead dog, Togo, covered an exceptionally demanding portion of the journey. Another dog, Balto, became famous for leading the final team into Nome.</p>
+                <p class="mb-6">The medicine arrived on February 2, less than six days after the relay began.</p>
+                <p class="mb-6">The emergency demonstrated the value of maintaining alternative transportation systems. Dog sleds might have seemed outdated compared with aircraft, but they provided a vital backup plan when modern technology wasn't a reliable option.</p>
+                <p class="mb-6">The event became known as the Great Race of Mercy.</p>
+                <p class="mb-6">Today, statues, books and films celebrate the dogs and their drivers. Their achievement reminds us that preparing for emergencies doesn't always mean investing in the newest technology. Sometimes, the most valuable backup is something people have relied on for generations.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">1925년 1월, 미국 알래스카주 놈의 한 의사는 무서운 상황에 직면했습니다. 아이들이 호흡을 극도로 어렵게 만들 수 있는 치명적인 질병인 디프테리아에 걸리고 있었습니다.</p>
+                <p class="mb-6">오늘날 <b class="highlight">소아청소년과 의사</b>라면 현대적인 의료 시설과 치료 수단을 이용할 수 있을 것입니다. 하지만 놈에서 가장 가까운 사용 가능한 새 디프테리아 항독소는 수백 킬로미터 떨어진 곳에 있었습니다.</p>
+                <p class="mb-6">마을에는 항독소가 조금 있었지만 유효기간이 지난 상태였습니다. 설령 놈에서 새 의약품을 미리 충분히 <b class="highlight">비축해 두었다고</b> 해도, 감염이 충분히 크게 확산되면 결국 비축량은 <b class="highlight">바닥났을</b> 것입니다.</p>
+                <p class="mb-6">안타깝게도 주변 바다는 얼어 있었고, 당시의 겨울 기상 조건에서는 비행기로 의약품을 운송하는 것이 너무 위험하다고 판단되었습니다.</p>
+                <p class="mb-6">마치 <b class="highlight">좀비 대재앙</b>을 다룬 영화의 시작처럼 들립니다. 고립된 마을, 치명적인 질병, 그리고 의약품을 쉽게 구할 방법이 없는 상황 말이죠.</p>
+                <p class="mb-6">다행히 알래스카에는 현대적인 엔진에 의존하지 않는 운송망이 있었습니다.</p>
+                <p class="mb-6">개썰매 이동 경로가 얼어붙은 황야를 가로질러 <b class="highlight">길게 뻗어 있었습니다</b>. 관계자들은 네나나에서 놈까지 의약품을 운송하기 위해 약 20명의 썰매 운전자와 150마리 정도의 개가 참여하는 릴레이를 조직했습니다.</p>
+                <p class="mb-6">이 여정은 극한의 겨울 환경 속에서 약 1,085킬로미터에 달했습니다. 의약품은 얼지 않도록 보호해야 했고, 운전자들은 극심한 피로와 동상의 위험에 직면했습니다. 심한 동상은 <b class="highlight">물집</b>과 영구적인 조직 손상을 일으킬 수 있습니다.</p>
+                <p class="mb-6">레온하르트 세팔라라는 운전자와 그의 선두견 토고는 특히 힘든 구간을 이동했습니다. 발토라는 또 다른 개는 마지막 팀을 이끌고 놈에 도착하면서 유명해졌습니다.</p>
+                <p class="mb-6">의약품은 릴레이가 시작된 지 6일도 지나지 않은 2월 2일에 도착했습니다.</p>
+                <p class="mb-6">이 비상사태는 대체 운송 수단을 유지하는 것의 가치를 보여 주었습니다. 개썰매는 비행기에 비해 시대에 뒤떨어져 보였을 수도 있지만, 현대 기술을 믿고 사용하기 어려운 상황에서 매우 중요한 대안이 되었습니다.</p>
+                <p class="mb-6">이 사건은 '위대한 자비의 경주'라고 알려지게 되었습니다.</p>
+                <p class="mb-6">오늘날 동상과 책, 영화는 당시의 개들과 썰매 운전자들의 업적을 기리고 있습니다. 그들의 업적은 비상 상황에 대비한다는 것이 언제나 최신 기술에 투자하는 것을 의미하지는 않는다는 사실을 일깨워 줍니다. 때로는 여러 세대에 걸쳐 사람들이 의존해 온 것이 가장 가치 있는 대비책이 될 수도 있습니다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12171020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

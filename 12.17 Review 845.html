@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Man Who Saved the World</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+        body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+        input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+        input:focus::placeholder { opacity: 0 !important; }
+        .mystery-cell { transition: color 0.3s; }
+        .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+        .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+        .highlight { color: var(--teal); font-weight: 700; }
+        .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+        audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🌍</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Man Who Saved the World</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">bump into</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">우연히 마주치다 / 부딪히다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">paranoia</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">편집증 / 지나친 의심이나 불안</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">OCD</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">강박 장애</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">prepper</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">재난이나 비상사태에 대비하는 사람</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">deixis</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">직시 / 발화 상황에 따라 대상을 가리키는 언어적 현상</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">maxims</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">격언 / 행동이나 대화의 원칙</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">that's just semantics</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">그건 말의 차이일 뿐이야 / 말장난에 불과해</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">paranoia</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">다른 사람이 자신에게 해를 끼치려 한다는 등의 지나친 의심을 뜻해요. 일상에서는 지나친 의심이나 불안을 표현할 때도 쓰여요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">OCD</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">Obsessive-Compulsive Disorder의 약자로, 실제 정신건강 질환인 강박 장애를 뜻해요. 단순히 꼼꼼하거나 깔끔한 성격과는 달라요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">prepper</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">재난이나 사회적 혼란 등에 대비해 식량과 생존용품을 비축하고 필요한 기술을 익히는 사람을 말해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">deixis</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">'I', 'you', 'here', 'tomorrow'처럼 누가, 언제, 어디에서 말하느냐에 따라 가리키는 대상이 달라지는 언어적 현상이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">maxims</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">일상에서는 격언이나 행동 원칙을 뜻하지만, 언어학에서는 원활한 의사소통을 위한 대화의 원칙을 뜻하기도 해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">that's just semantics</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">표현상의 차이가 실질적으로 중요하지 않다고 생각할 때 쓰는 말이에요. 상대방의 구분을 대수롭지 않게 여기는 느낌이 들 수도 있어요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">If you <b class="highlight quiz-target" data-ans="bumped into" data-kor="우연히 마주쳤다">bumped into</b> Stanislav Petrov on the street in the 1980s, you probably wouldn't have guessed that this ordinary-looking man would become internationally famous for a single decision.</p>
+                <p class="mb-6">On September 26, 1983, a Soviet satellite warning system reported that the United States had launched nuclear missiles.</p>
+                <p class="mb-6">Petrov was the officer responsible for evaluating the warning.</p>
+                <p class="mb-6">During the Cold War, fears of nuclear destruction were widespread. Some people became <b class="highlight quiz-target" data-ans="preppers" data-kor="재난 대비족">preppers</b>, building shelters and stockpiling food. Governments spent enormous amounts of money preparing for the worst. The atmosphere of mutual suspicion sometimes bordered on <b class="highlight quiz-target" data-ans="paranoia" data-kor="편집증">paranoia</b>.</p>
+                <p class="mb-6">Under such circumstances, what did it mean to err on the side of caution?</p>
+                <p class="mb-6">Petrov noticed something strange. The system reported only five incoming missiles. He doubted that a genuine American nuclear attack would involve so few.</p>
+                <p class="mb-6">Furthermore, the warning had not been confirmed by other detection systems.</p>
+                <p class="mb-6">There was an extremely important distinction between detecting a possible missile launch and confirming an actual attack. In an ordinary conversation, someone might dismiss such a distinction by saying, <b class="highlight quiz-target" data-ans="That's just semantics" data-kor="그건 말의 차이일 뿐이야">"That's just semantics."</b> In this situation, however, the difference mattered enormously.</p>
+                <p class="mb-6">Petrov reported the warning as a false alarm rather than treating it as a confirmed attack.</p>
+                <p class="mb-6">He was right. The satellites had mistaken sunlight reflected off clouds for evidence of missile launches.</p>
+                <p class="mb-6">We often associate repeated checking with excessive worry or even casually describe it as <b class="highlight quiz-target" data-ans="OCD" data-kor="강박 장애">OCD</b>, although that is a genuine medical condition. In Petrov's situation, questioning information and looking for confirmation were entirely rational precautions.</p>
+                <p class="mb-6">One of our most familiar safety <b class="highlight quiz-target" data-ans="maxims" data-kor="격언">maxims</b> is "Better safe than sorry." But Petrov's experience shows that the safest choice isn't always the most aggressive response.</p>
+                <p class="mb-6">Sometimes, taking immediate action creates a greater danger than waiting for confirmation.</p>
+                <p class="mb-6">We cannot know whether a different decision would definitely have led to nuclear war. Nevertheless, Petrov's willingness to question a supposedly reliable system may have helped prevent one of the greatest disasters imaginable.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">1980년대에 길에서 스타니슬라프 페트로프를 <b class="highlight">우연히 마주쳤다면</b>, 이렇게 평범해 보이는 남자가 단 한 번의 결정으로 국제적인 명성을 얻게 될 것이라고는 생각하지 못했을 것입니다.</p>
+                <p class="mb-6">1983년 9월 26일, 소련의 위성 경보 시스템이 미국이 핵미사일을 발사했다고 보고했습니다.</p>
+                <p class="mb-6">페트로프는 해당 경고를 평가할 책임이 있는 장교였습니다.</p>
+                <p class="mb-6">냉전 시대에는 핵전쟁으로 인한 파멸에 대한 두려움이 널리 퍼져 있었습니다. 일부 사람들은 <b class="highlight">재난 대비족</b>이 되어 대피소를 만들고 식량을 비축했습니다. 정부들은 최악의 상황에 대비하기 위해 엄청난 돈을 썼습니다. 서로를 의심하는 분위기는 때로 <b class="highlight">편집증</b>에 가까울 정도였습니다.</p>
+                <p class="mb-6">그런 상황에서 더 신중하고 안전한 쪽을 선택한다는 것은 무엇을 의미했을까요?</p>
+                <p class="mb-6">페트로프는 이상한 점을 발견했습니다. 시스템이 보고한 미사일은 다섯 발뿐이었습니다. 그는 미국이 실제로 핵 공격을 감행한다면 그렇게 적은 수의 미사일만 발사할지 의문을 품었습니다.</p>
+                <p class="mb-6">게다가 다른 탐지 시스템을 통해서는 해당 경고가 확인되지 않았습니다.</p>
+                <p class="mb-6">미사일 발사 가능성을 감지하는 것과 실제 공격을 확인하는 것 사이에는 매우 중요한 차이가 있었습니다. 일상적인 대화에서는 누군가 이런 차이를 두고 <b class="highlight">'그건 말의 차이일 뿐이야'</b>라고 대수롭지 않게 여길 수도 있습니다. 하지만 이 상황에서는 그 차이가 엄청나게 중요했습니다.</p>
+                <p class="mb-6">페트로프는 해당 경고를 확인된 공격으로 받아들이는 대신 오경보라고 보고했습니다.</p>
+                <p class="mb-6">그의 판단은 옳았습니다. 위성이 구름에 반사된 햇빛을 미사일 발사의 증거로 잘못 인식했던 것입니다.</p>
+                <p class="mb-6">우리는 반복적으로 확인하는 행동을 지나친 걱정과 연관 짓거나 심지어 가볍게 <b class="highlight">강박 장애</b>라고 표현하기도 합니다. 물론 <b class="highlight">강박 장애</b>는 실제 의학적 질환입니다. 페트로프의 상황에서는 정보에 의문을 품고 확인할 근거를 찾는 것이 지극히 합리적인 대비책이었습니다.</p>
+                <p class="mb-6">안전에 관한 가장 익숙한 <b class="highlight">격언</b> 중 하나는 '돌다리도 두들겨 보고 건너라'입니다. 하지만 페트로프의 경험은 가장 안전한 선택이 언제나 가장 강경한 대응은 아니라는 것을 보여 줍니다.</p>
+                <p class="mb-6">때로는 즉각적으로 행동하는 것이 확인을 기다리는 것보다 더 큰 위험을 초래합니다.</p>
+                <p class="mb-6">그가 다른 결정을 내렸다면 반드시 핵전쟁이 일어났을지는 알 수 없습니다. 그럼에도 신뢰할 만하다고 여겨지는 시스템에 의문을 제기한 그의 태도는 상상할 수 있는 가장 끔찍한 재앙 중 하나를 막는 데 도움이 되었을지도 모릅니다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1217845.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

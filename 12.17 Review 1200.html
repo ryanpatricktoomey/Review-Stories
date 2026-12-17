@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Country That Refused to Take Its Chances</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+        body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+        input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+        input:focus::placeholder { opacity: 0 !important; }
+        .mystery-cell { transition: color 0.3s; }
+        .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+        .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+        .highlight { color: var(--teal); font-weight: 700; }
+        .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+        audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🌊</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Country That Refused to Take Its Chances</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">hard water</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">경수 / 미네랄 함량이 높은 물</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">residue</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">잔여물 / 남은 찌꺼기</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">bottled water</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">병에 담긴 생수</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">hair curler</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">컬을 만드는 고데기 / 헤어롤</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">hard water</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">칼슘이나 마그네슘 등의 미네랄이 많이 녹아 있는 물을 뜻해요. 반대로 미네랄 함량이 낮은 물은 soft water라고 해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">residue</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">액체가 증발하거나 물건을 사용한 후 표면에 남는 물질을 뜻해요. Sticky residue는 끈적끈적한 잔여물, mineral residue는 미네랄 침전물을 뜻해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">When traveling in the Netherlands, you might notice white mineral <b class="highlight quiz-target" data-ans="residue" data-kor="잔여물">residue</b> on bathroom faucets due to <b class="highlight quiz-target" data-ans="hard water" data-kor="경수">hard water</b>. You might even prefer the taste of <b class="highlight quiz-target" data-ans="bottled water" data-kor="생수">bottled water</b>. However, the Dutch have a much bigger concern when it comes to water: keeping the sea out of their homes.</p>
+                <p class="mb-6">Approximately a quarter of the Netherlands lies below sea level.</p>
+                <p class="mb-6">In 1953, a powerful storm caused the North Sea to flood large areas of the country. More than 1,800 people died, and thousands of homes were destroyed.</p>
+                <p class="mb-6">The Dutch learned the hard way that their existing flood defenses were insufficient.</p>
+                <p class="mb-6">Rather than simply repairing the damaged barriers, the government decided to prepare for future disasters on an extraordinary scale. The result was the Delta Works, a massive network of dams, barriers and other flood defenses.</p>
+                <p class="mb-6">One of its most impressive structures is the Maeslant Barrier, completed in 1997 near Rotterdam.</p>
+                <p class="mb-6">Its two enormous steel gates normally remain open, allowing ships to pass freely. However, if dangerously high water levels are predicted, the gates can automatically close, protecting the surrounding region from storm surges.</p>
+                <p class="mb-6">But what if the system fails when it's needed most?</p>
+                <p class="mb-6">Just to be on the safe side, the barrier undergoes a scheduled test closure every year. Engineers can check its performance beforehand rather than discovering problems during an actual emergency.</p>
+                <p class="mb-6">Maintaining such enormous structures is expensive, especially when they may go years without being needed during a severe storm.</p>
+                <p class="mb-6">Some might consider that excessive. However, the Dutch cannot afford to leave their safety to chance.</p>
+                <p class="mb-6">In December 2023, the Maeslant Barrier closed automatically in response to a storm surge for the first time since it became operational.</p>
+                <p class="mb-6">A precaution that had been designed, maintained and tested for more than twenty-five years was finally called into action under its original automatic emergency criteria.</p>
+                <p class="mb-6">The Netherlands demonstrates something remarkable about successful engineering: sometimes its greatest achievement is an event that never happens.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">네덜란드를 여행하다 보면 <b class="highlight">경수</b> 때문에 욕실 수도꼭지에 하얀 미네랄 <b class="highlight">잔여물</b>이 남아 있는 것을 볼 수도 있습니다. <b class="highlight">생수</b>의 맛을 더 선호하게 될 수도 있고요. 하지만 네덜란드 사람들에게 물과 관련된 훨씬 더 큰 걱정거리가 있습니다. 바로 바닷물이 집 안으로 들어오지 못하게 하는 것입니다.</p>
+                <p class="mb-6">네덜란드 국토의 약 4분의 1은 해수면보다 낮은 곳에 있습니다.</p>
+                <p class="mb-6">1953년, 강력한 폭풍으로 북해의 바닷물이 네덜란드의 광범위한 지역을 덮쳤습니다. 1,800명 이상이 목숨을 잃었고 수천 채의 집이 파괴되었습니다.</p>
+                <p class="mb-6">네덜란드 사람들은 기존의 홍수 방어 시설이 충분하지 않다는 사실을 뼈아픈 경험을 통해 깨달았습니다.</p>
+                <p class="mb-6">정부는 파손된 방어 시설을 단순히 복구하는 대신 엄청난 규모로 미래의 재난에 대비하기로 결정했습니다. 그 결과 탄생한 것이 댐과 방벽, 기타 홍수 방어 시설로 이루어진 거대한 시스템인 델타 프로젝트였습니다.</p>
+                <p class="mb-6">그중 가장 인상적인 구조물 중 하나는 1997년 로테르담 인근에 완공된 마에슬란트 방벽입니다.</p>
+                <p class="mb-6">두 개의 거대한 강철 수문은 평소에는 열려 있어 선박들이 자유롭게 통과할 수 있습니다. 하지만 위험할 정도로 높은 수위가 예상되면 수문이 자동으로 닫혀 주변 지역을 폭풍 해일로부터 보호할 수 있습니다.</p>
+                <p class="mb-6">그런데 정작 가장 필요한 순간에 시스템이 고장 나면 어떡할까요?</p>
+                <p class="mb-6">혹시 모를 상황에 대비해 매년 예정된 시험 폐쇄를 실시합니다. 엔지니어들은 실제 비상 상황에서 문제를 발견하는 대신 미리 성능을 점검할 수 있습니다.</p>
+                <p class="mb-6">이렇게 거대한 구조물을 유지하는 데는 많은 비용이 듭니다. 특히 심각한 폭풍이 발생해 실제로 사용해야 할 때까지 몇 년씩 걸릴 수도 있다는 점을 생각하면 더욱 그렇습니다.</p>
+                <p class="mb-6">어떤 사람들은 이를 지나치다고 생각할 수도 있습니다. 하지만 네덜란드 사람들은 자신들의 안전을 운에 맡길 수 없습니다.</p>
+                <p class="mb-6">2023년 12월, 마에슬란트 방벽은 가동을 시작한 이후 처음으로 폭풍 해일에 대응해 자동으로 닫혔습니다.</p>
+                <p class="mb-6">25년 넘게 유지하고 시험해 온 대비책이 마침내 당초 설정된 자동 비상 작동 기준에 따라 실제 상황에서 가동된 것입니다.</p>
+                <p class="mb-6">네덜란드는 성공적인 공학 기술에 관한 놀라운 사실을 보여 줍니다. 때로는 아무 일도 일어나지 않는 것이 가장 위대한 성과라는 것입니다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12171200.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

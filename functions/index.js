@@ -7,7 +7,7 @@ const {getFirestore, FieldValue} = require('firebase-admin/firestore');
 initializeApp();
 const db = getFirestore();
 const REGION = 'asia-northeast3';
-const ORIGIN = 'https://ryanpatricktoomey.github.io';
+
 const TEACHER_UID = 'VWok43w84cbFLVdn7zB9NeTTVbG2';
 const currentSeoulDate = () => new Intl.DateTimeFormat('en-CA', {
   timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'
@@ -40,10 +40,15 @@ async function repsNotify(id,category,title,body,path,uid=null,month=null){
  try{await lock.create({category,createdAt:FieldValue.serverTimestamp()})}catch(e){if(e.code===6||e.code==='already-exists')return {duplicate:true};throw e}
  let query=db.collection('repsPushDevices').where('preferences.'+category,'==',true);
  if(uid)query=db.collection('repsPushDevices').where('uid','==',uid);
- const snap=await query.get(),devices=[];
+ // Union of existing opt-ins, with one delivery per registered token.
+ const daily=category==='daily';
+ const snapshots=await Promise.all(daily?['reviews','challenge'].map(k=>
+  db.collection('repsPushDevices').where('preferences.'+k,'==',true).get()):[query.get()]);
+ const unique=new Map(snapshots.flatMap(s=>s.docs).map(d=>[d.id,d]));
+ const devices=[];
  const members=month?await db.collection('lessonMonths').doc(month).collection('members').get():null;
  const active=members?new Set(members.docs.filter(d=>d.get('active')===true).map(d=>d.id)):null;
- for(const d of snap.docs)if(d.get('preferences.'+category)===true&&(!active||active.has(d.get('uid'))))devices.push(d);
+ for(const d of unique.values())if((daily||d.get('preferences.'+category)===true)&&(!active||active.has(d.get('uid'))))devices.push(d);
  let sent=0,failed=0;
  for(let i=0;i<devices.length;i+=500){
  const chunk=devices.slice(i,i+500);
@@ -80,29 +85,36 @@ exports.repsAnnouncement=onCall({maxInstances:3,region:REGION},async req=>{
  return repsNotify(category+'-'+id,category,title,body,category==='reviews'?'index.html#review-stories':'index.html');
 });
 
-exports.repsDailyChallenge=onSchedule({maxInstances:3,region:REGION,schedule:'*/5 12 * * *',timeZone:'Asia/Seoul'},async ()=>{
- const day=currentSeoulDate(),s=await db.collection('dailyChallenges').doc(day).get();
- const now=Date.now(),open=s.get('openAt')?.toMillis(),close=s.get('closeAt')?.toMillis();
- if(!s.exists||!open||!close||now<open||now>=close||now-open>3600000)return;
- return repsNotify('challenge-'+day,'challenge','Today’s Daily Challenge Is LIVE!','지금 도전해 보세요!','index.html?dailyChallenge=1');
-});
+// Keep the two existing scheduled endpoints deployable without deleting cloud resources.
+// Neither job sends pushes. Only the authenticated dashboard can send the daily alert.
+exports.repsDailyChallenge=onSchedule({maxInstances:3,region:REGION,schedule:'0 0 1 1 *',timeZone:'Asia/Seoul'},async ()=>{});
+exports.repsReviewReady=onSchedule({maxInstances:3,region:REGION,schedule:'0 0 1 1 *',timeZone:'Asia/Seoul'},async ()=>{});
 
-exports.repsReviewReady=onSchedule({maxInstances:3,region:REGION,schedule:'*/5 12-22 * * *',timeZone:'Asia/Seoul'},async ()=>{
- const day=currentSeoulDate(),[y,m,d]=day.split('-'),date=Number(m)+'.'+Number(d);
- const id='reviews-'+day;
- if(!(await db.collection('dailyChallenges').doc(day).get()).exists)return;
- if((await db.collection('repsPushEvents').doc(subId(id)).get()).exists)return;
- const base=ORIGIN+'/Review-Stories/';
- const ready=await Promise.all(['630','715','845','1020','1200'].map(async time=>{
- const res=await fetch(base+encodeURIComponent(date+' Review '+time+'.html'),{cache:'no-store',signal:AbortSignal.timeout(15000)});
- if(!res.ok)return false;
- const html=await res.text(),match=html.match(/\.src\s*=\s*["']([^"']+\.(?:m4a|mp3))["']/i);
- if(!match)return false;
- const audio=new URL(match[1],base);if(!audio.href.startsWith(base))return false;
- const a=await fetch(audio,{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(15000)});
- return a.ok&&!String(a.headers.get('content-type')).includes('text/html')&&Number(a.headers.get('content-length'))>0;
- }));
- if(ready.every(Boolean))return repsNotify(id,'reviews','Today’s Review Stories Are Ready!','오늘의 복습 스토리가 올라왔어요!','index.html#review-stories');
+const dailyTitle="Today's Reps are ready!";
+const dailyBody='오늘의 복습 자료와 데일리 챌린지가 준비됐어요! 💪';
+async function dailyStatus(day){
+ const [event,challenge]=await Promise.all([
+  db.collection('repsPushEvents').doc(subId('reviews-'+day)).get(),
+  db.collection('dailyChallenges').doc(day).get()
+ ]);
+ const now=Date.now();
+ const active=challenge.exists && challenge.get('openAt')?.toMillis()<=now && now<challenge.get('closeAt')?.toMillis();
+ return {day,active,sent:event.exists,finished:!!event.get('finishedAt'),
+  accepted:event.get('sent')||0,failed:event.get('failed')||0,title:dailyTitle,body:dailyBody};
+}
+exports.repsDailyStatus=onCall({region:REGION,maxInstances:3},async req=>{
+ ensureTeacher(req);
+ return dailyStatus(currentSeoulDate());
+});
+exports.repsSendDaily=onCall({region:REGION,maxInstances:3},async req=>{
+ ensureTeacher(req);
+ const day=currentSeoulDate();
+ if(req.data?.day!==day)throw new HttpsError('failed-precondition','The date changed. Refresh the dashboard.');
+ const state=await dailyStatus(day);
+ if(state.sent)return state;
+ if(!state.active)throw new HttpsError('failed-precondition','Check that today’s challenge is synced and open.');
+ await repsNotify('reviews-'+day,'daily',dailyTitle,dailyBody,'index.html');
+ return dailyStatus(day);
 });
 
 exports.repsTestPush=onCall({region:REGION,maxInstances:1},async req=>{

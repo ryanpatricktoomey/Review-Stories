@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Greatest Race of My Childhood</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🛷</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Greatest Race of My Childhood</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">rice paddy</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">논</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">icicle</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">고드름</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">isn't as cold as before</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">예전만큼 춥지 않다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">packing snow</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">잘 뭉쳐지는 눈</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">well off</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">경제적으로 여유 있는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">accompanied him</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">그와 동행했다 / 그와 함께 갔다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:px-6 font-bold text-teal-400">clingy</td>
+                    <td class="p-4 md:px-6 text-slate-300 mystery-cell" onclick="revealCell(this)">지나치게 달라붙는 / 잠시도 떨어지려 하지 않는</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Well off</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">꼭 부자는 아니더라도 경제적으로 여유롭고 부족함 없이 생활하는 사람을 묘사할 때 쓰는 표현이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Accompany someone</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">누군가와 함께 가거나 동행한다는 뜻이에요. 일상적인 대화에서는 <em>go with someone</em>도 자주 사용해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Clingy</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">다른 사람에게 지나치게 의존하거나 잠시도 떨어지려 하지 않는 사람을 묘사할 때 사용해요. 아이뿐만 아니라 연인이나 친구에게도 쓸 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Packing snow</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">수분이 적당히 있어서 잘 뭉쳐지는 눈을 뜻해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">When I was a kid, one of the farmers in our village would turn his <b class="highlight quiz-target" data-ans="rice paddy" data-kor="논">rice paddy</b> into a small ice rink during the winter. Most of us had homemade wooden sleds that our fathers or grandfathers had built.</p>
+                <p class="mb-6">Every winter, we would hold a sled race. We raced in pairs, with one child sitting on the sled and the other pushing it across the ice. Winning was probably the greatest achievement a ten-year-old could imagine.</p>
+                <p class="mb-6">Our biggest rival was a boy named Minjae. His family was quite <b class="highlight quiz-target" data-ans="well off" data-kor="경제적으로 여유 있는">well off</b>, and he had a beautiful store-bought sled. His older cousin had <b class="highlight quiz-target" data-ans="accompanied him" data-kor="그와 동행했다">accompanied him</b> to the rink and agreed to be his racing partner.</p>
+                <p class="mb-6">Unfortunately, my little brother insisted on being my partner. He was incredibly <b class="highlight quiz-target" data-ans="clingy" data-kor="지나치게 달라붙는">clingy</b> and refused to let me out of his sight.</p>
+                <p class="mb-6">"You're too little! You won't be able to push me!" I complained.</p>
+                <p class="mb-6">Eventually, my grandmother convinced me to let him participate.</p>
+                <p class="mb-6">We spent the morning preparing the racecourse. There was plenty of <b class="highlight quiz-target" data-ans="packing snow" data-kor="잘 뭉쳐지는 눈">packing snow</b>, so we built small snowmen to mark the starting and finishing lines. Someone even found an enormous <b class="highlight quiz-target" data-ans="icicle" data-kor="고드름">icicle</b> to use as the winner's trophy.</p>
+                <p class="mb-6">When the race began, Minjae and his cousin immediately took the lead. My brother was pushing as hard as he could, but we were falling further and further behind.</p>
+                <p class="mb-6">Then, halfway through the race, Minjae's cousin slipped and let go of the sled. Minjae slid off course and crashed into a pile of snow.</p>
+                <p class="mb-6">We suddenly had a chance.</p>
+                <p class="mb-6">"Keep pushing! We're almost there!" I shouted.</p>
+                <p class="mb-6">Somehow, we crossed the finish line just ahead of the other teams.</p>
+                <p class="mb-6">We proudly carried our <b class="highlight quiz-target" data-ans="icicle" data-kor="고드름">icicle</b> trophy home and placed it in a bowl in the kitchen.</p>
+                <p class="mb-6">By the time Dad got home, our magnificent trophy was nothing more than a bowl of water.</p>
+                <p class="mb-6">These days, my grandmother often says that winter <b class="highlight quiz-target" data-ans="isn't as cold as before" data-kor="예전만큼 춥지 않다">isn't as cold as before</b>. The <b class="highlight quiz-target" data-ans="rice paddy" data-kor="논">rice paddy</b> rarely freezes enough for sledding, and most of the children in the village have never experienced anything like our races.</p>
+                <p class="mb-6">My brother and I still talk about that afternoon.</p>
+                <p class="mb-6">He claims that I never would have won without him.</p>
+                <p class="mb-6">As much as I hate to admit it, he's right.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">제가 어렸을 때, 우리 마을의 한 농부 아저씨는 겨울이 되면 자신의 <b class="highlight">논</b>을 작은 얼음 썰매장으로 만들곤 했어요. 우리 대부분은 아빠나 할아버지가 직접 만들어 주신 나무 썰매를 가지고 있었죠.</p>
+                <p class="mb-6">겨울마다 우리는 썰매 경주를 열었어요. 두 명씩 짝을 지어 한 명은 썰매에 앉고 다른 한 명은 얼음판 위에서 썰매를 밀어 주는 방식이었어요. 그 경주에서 우승하는 것은 열 살짜리 아이가 상상할 수 있는 최고의 업적이었을 거예요.</p>
+                <p class="mb-6">우리의 가장 큰 라이벌은 민재라는 아이였어요. 민재네 집은 꽤 <b class="highlight">잘살았고</b>, 민재에게는 가게에서 산 멋진 썰매가 있었어요. 민재의 형인 사촌도 썰매장에 <b class="highlight">함께 와서</b> 경주 파트너가 되어 주기로 했어요.</p>
+                <p class="mb-6">안타깝게도 제 남동생은 제 파트너가 되겠다고 고집을 부렸어요. 동생은 저에게 어찌나 <b class="highlight">달라붙는지</b> 잠시도 떨어지려 하지 않았어요.</p>
+                <p class="mb-6">"넌 너무 어려! 나를 밀지도 못할 거야!" 제가 불평했어요.</p>
+                <p class="mb-6">결국 할머니의 설득으로 동생도 함께 참가하게 됐어요.</p>
+                <p class="mb-6">우리는 오전 내내 경주 코스를 준비했어요. <b class="highlight">잘 뭉쳐지는 눈</b>이 많아서 출발선과 결승선을 표시하기 위해 작은 눈사람들을 만들었어요. 누군가는 우승 트로피로 사용할 거대한 <b class="highlight">고드름</b>까지 찾아왔죠.</p>
+                <p class="mb-6">경주가 시작되자 민재와 사촌은 곧바로 선두로 나섰어요. 동생은 있는 힘껏 밀고 있었지만, 우리는 점점 더 뒤처지고 있었어요.</p>
+                <p class="mb-6">그런데 경주 중간쯤 민재의 사촌이 미끄러지면서 썰매를 놓쳐 버렸어요. 민재는 코스에서 벗어나 눈더미에 처박혔죠.</p>
+                <p class="mb-6">갑자기 우리에게 기회가 생겼어요.</p>
+                <p class="mb-6">"계속 밀어! 거의 다 왔어!" 제가 소리쳤어요.</p>
+                <p class="mb-6">어떻게 된 일인지 우리는 다른 팀들보다 간발의 차이로 먼저 결승선을 통과했어요.</p>
+                <p class="mb-6">우리는 자랑스럽게 <b class="highlight">고드름</b> 트로피를 집으로 가져와 주방에 있는 그릇에 담아 두었어요.</p>
+                <p class="mb-6">아빠가 집에 돌아오셨을 때, 우리의 멋진 트로피는 그저 물 한 그릇이 되어 있었죠.</p>
+                <p class="mb-6">요즘 할머니는 겨울이 <b class="highlight">예전만큼 춥지 않다</b>고 자주 말씀하세요. <b class="highlight">논</b>은 썰매를 탈 수 있을 만큼 꽁꽁 어는 일이 거의 없고, 마을 아이들 대부분은 우리가 했던 경주 같은 것을 경험해 본 적이 없어요.</p>
+                <p class="mb-6">동생과 저는 아직도 그날 오후 이야기를 해요.</p>
+                <p class="mb-6">동생은 자기가 없었다면 제가 절대 우승하지 못했을 거라고 주장해요.</p>
+                <p class="mb-6">인정하기 싫지만, 동생 말이 맞아요.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans.replace(/'/g, "\'")}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1221630.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

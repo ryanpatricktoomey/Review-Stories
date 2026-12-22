@@ -14,10 +14,10 @@
 <div id="preview" class="card hidden preview"></div></section>
 <section class="card"><h2>Push Announcement</h2><label for="push-title">Title</label><input id="push-title" maxlength="100" value="A Message from Ryan쌤"><label for="push-body">Message</label><textarea id="push-body" maxlength="240"></textarea><button id="push-send" type="button">Send announcement</button><button id="push-test" type="button" class="secondary">Send test to my devices</button><p id="push-result" role="status"></p></section><section class="card" id="review-push-admin">
   <h2>📢 Daily Reps Notification</h2>
-  <p class="muted">After checking today's reviews, send one alert for both the reviews and the Daily Challenge. It opens the Reps homepage.</p><p id="daily-preview"></p>
+  <p class="muted">One combined alert opens the Reps homepage. The manual button is a backup.</p><p id="daily-preview"></p>
   <p id="review-push-day" class="muted"></p>
   <p id="review-push-status" role="status" class="muted">Checking notification setup…</p>
-  <button type="button" id="review-push-send" disabled>🔔 Notify Students</button>
+  <button type="button" id="review-push-send" disabled>🔔 Send manually</button>
   <p class="muted" style="font-size:.85rem">One announcement per Korea calendar day. Only devices that opted in will receive it.</p>
 </section>
 <section class="card"><h2>Manage activities</h2><div id="activity-list">Loading…</div></section></div></main>
@@ -41,7 +41,7 @@ function displayDaily(state){
  $('daily-preview').textContent=state.title+' '+state.body;
  $('review-push-status').textContent=state.sent?
   (state.finished?'Already sent. Accepted: '+state.accepted+', failed: '+state.failed:'Send already started. Refresh for results.'):
-  state.active?'Ready to notify students.':'Waiting for today’s challenge. Check the Firebase date sync and refresh after noon.';
+  state.active?(state.automatic?'Automatic checks every 5 minutes from noon through 10:55 PM KST. All five reviews and audio files must be live. No action needed.':'Manual mode. Automatic checks require the Firebase update.'):'Waiting for today’s challenge. Check the Firebase date sync and refresh after noon.';
  $('review-push-send').disabled=state.sent||!state.active;
 }
 async function loadReviewPushStatus(){
@@ -54,7 +54,7 @@ $('review-push-send').onclick=async()=>{
  const state=dailyState,button=$('review-push-send');
  if(auth.currentUser?.uid!==ADMIN_UID||button.disabled||!state?.active||state.sent)return;
  if(state.day!==today())return loadReviewPushStatus();
- if(!confirm('Have you uploaded and checked all of today’s reviews? Send this once to subscribers?\\n\\n'+state.title+'\\n'+state.body))return;
+ if(!confirm('Send now without waiting for automatic checks? Confirm all five reviews and audio files are live.\\n\\n'+state.title+'\\n'+state.body))return;
  button.disabled=true;
  $('review-push-status').textContent='Sending…';
  try{displayDaily((await pushFns.httpsCallable('repsSendDaily')({day:state.day})).data)}

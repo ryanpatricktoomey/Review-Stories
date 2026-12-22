@@ -86,9 +86,37 @@ exports.repsAnnouncement=onCall({maxInstances:3,region:REGION},async req=>{
 });
 
 // Keep the two existing scheduled endpoints deployable without deleting cloud resources.
-// Neither job sends pushes. Only the authenticated dashboard can send the daily alert.
+// Challenge opening stays silent. The upload check and teacher fallback share one daily lock.
 exports.repsDailyChallenge=onSchedule({maxInstances:3,region:REGION,schedule:'0 0 1 1 *',timeZone:'Asia/Seoul'},async ()=>{});
-exports.repsReviewReady=onSchedule({maxInstances:3,region:REGION,schedule:'0 0 1 1 *',timeZone:'Asia/Seoul'},async ()=>{});
+const reviewBase='https://ryanpatricktoomey.github.io/Review-Stories/';
+const reviewTimes=['630','715','845','1020','1200'];
+
+async function publishedReview(date,time){
+ const url=new URL(date+' Review '+time+'.html',reviewBase);
+ const options=()=>({cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+ const page=await fetch(url,options());
+ if(!page.ok)return false;
+ const html=await page.text();
+ const match=html.match(/\.src\s*=\s*["']([^"']+\.(?:m4a|mp3)(?:\?[^"']*)?)["']/i);
+ if(!match)return false;
+ const audio=new URL(match[1],url);
+ if(!audio.href.startsWith(reviewBase))return false;
+ const file=await fetch(audio,{...options(),method:'HEAD'});
+ return file.ok && !/text\/html/i.test(file.headers.get('content-type')||'') &&
+  Number(file.headers.get('content-length'))>0 ? audio.pathname : false;
+}
+
+exports.repsReviewReady=onSchedule({maxInstances:1,region:REGION,schedule:'*/5 12-22 * * *',timeZone:'Asia/Seoul'},async ()=>{
+ const day=currentSeoulDate(),state=await dailyStatus(day);
+ if(state.sent||!state.active)return;
+ const [,month,date]=day.split('-');
+ const files=await Promise.all(reviewTimes.map(time=>publishedReview(Number(month)+'.'+Number(date),time)));
+ if(!files.every(Boolean)||new Set(files).size!==reviewTimes.length)return;
+ if(currentSeoulDate()!==day)return;
+ const latest=await dailyStatus(day);
+ if(!latest.active||latest.sent)return;
+ return repsNotify('reviews-'+day,'daily',dailyTitle,dailyBody,'index.html');
+});
 
 const dailyTitle="Today's Reps are ready!";
 const dailyBody='오늘의 복습 자료와 데일리 챌린지가 준비됐어요! 💪';
@@ -99,7 +127,7 @@ async function dailyStatus(day){
  ]);
  const now=Date.now();
  const active=challenge.exists && challenge.get('openAt')?.toMillis()<=now && now<challenge.get('closeAt')?.toMillis();
- return {day,active,sent:event.exists,finished:!!event.get('finishedAt'),
+ return {day,active,automatic:true,sent:event.exists,finished:!!event.get('finishedAt'),
   accepted:event.get('sent')||0,failed:event.get('failed')||0,title:dailyTitle,body:dailyBody};
 }
 exports.repsDailyStatus=onCall({region:REGION,maxInstances:3},async req=>{

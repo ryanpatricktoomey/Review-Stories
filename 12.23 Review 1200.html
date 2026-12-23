@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Final Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">☕</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Final Test</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 font-bold text-teal-400">getting easier</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">점점 쉬워지고 있는 / 점점 수월해지고 있는</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/10">
+                <h3 class="text-teal-400 font-bold text-lg">Getting easier</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">단순히 쉽다는 뜻이 아니라, 시간이 지나면서 점점 더 쉬워지거나 수월해진다는 의미예요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Master: Welcome to my School of Doing Nothing. Why have you decided to become my student?</p>
+                <p class="mb-6">Apprentice: My wife says I'm incapable of relaxing, Master. Even on my days off, I feel like I should be doing something.</p>
+                <p class="mb-6">Master: How unfortunate. Well, you've come to the right place. Please, have a seat.</p>
+                <p class="mb-6">Apprentice: Thank you. Oh, would you like me to fold that blanket before I sit down?</p>
+                <p class="mb-6">Master: Why?</p>
+                <p class="mb-6">Apprentice: It's just lying there in a pile.</p>
+                <p class="mb-6">Master: Is the blanket unhappy?</p>
+                <p class="mb-6">Apprentice: I... don't think so.</p>
+                <p class="mb-6">Master: Then leave it alone.</p>
+                <p class="mb-6">Apprentice: Of course, Master.</p>
+                <p class="mb-6">Master: Now, make yourself comfortable.</p>
+                <p class="mb-6">Apprentice: Um, there are some empty coffee cups on the table. Shall I take them to the kitchen?</p>
+                <p class="mb-6">Master: GOOD GRIEF! You've been here for thirty seconds, and you've already tried to do two household chores!</p>
+                <p class="mb-6">Apprentice: I'm sorry. It's a terrible habit.</p>
+                <p class="mb-6">Master: That's why I've prepared this room especially for your training.</p>
+                <p class="mb-6">Apprentice: You deliberately left everything messy?</p>
+                <p class="mb-6">Master: Yes. Entirely deliberately.</p>
+                <p class="mb-6">Apprentice: Incredible. I didn't realize how much thought went into these lessons.</p>
+                <p class="mb-6">Master: Now, sit back and relax. Don't look for things to do.</p>
+                <p class="mb-6">Apprentice: I'll try.</p>
+                <p class="mb-6">Master: Would you like some tea?</p>
+                <p class="mb-6">Apprentice: Yes, please. Shall I make it?</p>
+                <p class="mb-6">Master: What did I just tell you?!</p>
+                <p class="mb-6">Apprentice: Right. Sorry, Master.</p>
+                <p class="mb-6">Master: Stay where you are. I'll make the tea.</p>
+                <p class="mb-6">Apprentice: Thank you.</p>
+                <p class="mb-6">Master: Here you are. How are you feeling?</p>
+                <p class="mb-6">Apprentice: A little uncomfortable. There's a cushion on the floor, and I keep wanting to pick it up.</p>
+                <p class="mb-6">Master: Resist the temptation.</p>
+                <p class="mb-6">Apprentice: This is harder than I expected.</p>
+                <p class="mb-6">Master: The cushion isn't going anywhere. You can deal with it later.</p>
+                <p class="mb-6">Apprentice: I suppose you're right.</p>
+                <p class="mb-6">Master: Close your eyes. Enjoy your tea. Give yourself permission to relax.</p>
+                <p class="mb-6">Apprentice: You know what? It's <b class="highlight quiz-target" data-ans="getting easier" data-kor="점점 수월해지고 있습니다">getting easier</b>. I'm starting to understand why people enjoy doing nothing.</p>
+                <p class="mb-6">Master: Excellent. You're learning remarkably quickly.</p>
+                <p class="mb-6">Apprentice: I actually feel quite refreshed.</p>
+                <p class="mb-6">Master: Wonderful. Oh, could you move those empty cups so I have somewhere to put my tea?</p>
+                <p class="mb-6">Apprentice: But Master, I thought we weren't supposed to look for things to do.</p>
+                <p class="mb-6">Master: Well, yes, but there's nowhere for me to put my cup.</p>
+                <p class="mb-6">Apprentice: Is it really necessary to put it down?</p>
+                <p class="mb-6">Master: What?</p>
+                <p class="mb-6">Apprentice: You're already holding it. There's no need to create extra work for us.</p>
+                <p class="mb-6">Master: But my arm is getting tired.</p>
+                <p class="mb-6">Apprentice: Resist the temptation, Master.</p>
+                <p class="mb-6">Master: Good heavens.</p>
+                <p class="mb-6">Apprentice: The defeated student becomes the teacher!</p>
+                <p class="mb-6">Master: I preferred you when you were offering to clean my house.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">스승: 나의 '아무것도 하지 않는 학교'에 온 것을 환영하네. 어째서 내 제자가 되기로 했나?</p>
+                <p class="mb-6">제자: 아내가 제가 쉴 줄 모르는 사람이라고 합니다, 스승님. 쉬는 날에도 뭔가 해야 할 것 같거든요.</p>
+                <p class="mb-6">스승: 정말 안타깝군. 잘 찾아왔네. 자, 앉게.</p>
+                <p class="mb-6">제자: 감사합니다. 아, 앉기 전에 저 담요를 접어 드릴까요?</p>
+                <p class="mb-6">스승: 왜?</p>
+                <p class="mb-6">제자: 그냥 저렇게 뭉쳐져 있어서요.</p>
+                <p class="mb-6">스승: 담요가 불행해하던가?</p>
+                <p class="mb-6">제자: 아마... 아닐 겁니다.</p>
+                <p class="mb-6">스승: 그렇다면 그냥 두게.</p>
+                <p class="mb-6">제자: 알겠습니다, 스승님.</p>
+                <p class="mb-6">스승: 자, 편하게 있게.</p>
+                <p class="mb-6">제자: 음, 탁자 위에 빈 커피 잔들이 있는데 주방으로 가져다드릴까요?</p>
+                <p class="mb-6">스승: 세상에! 여기 온 지 30초밖에 안 됐는데 벌써 집안일을 두 가지나 하려고 했잖아!</p>
+                <p class="mb-6">제자: 죄송합니다. 정말 나쁜 습관이에요.</p>
+                <p class="mb-6">스승: 그래서 자네의 수련을 위해 특별히 이 방을 준비해 놓았네.</p>
+                <p class="mb-6">제자: 일부러 모든 것을 어질러 놓으신 건가요?</p>
+                <p class="mb-6">스승: 그렇지. 전부 의도한 것이야.</p>
+                <p class="mb-6">제자: 대단합니다. 이렇게까지 세심하게 수업을 준비하시는 줄 몰랐습니다.</p>
+                <p class="mb-6">스승: 자, 편하게 기대서 쉬게. 할 일을 찾지 말고.</p>
+                <p class="mb-6">제자: 노력해 보겠습니다.</p>
+                <p class="mb-6">스승: 차 좀 마시겠나?</p>
+                <p class="mb-6">제자: 네, 감사합니다. 제가 준비할까요?</p>
+                <p class="mb-6">스승: 방금 내가 뭐라고 했지?!</p>
+                <p class="mb-6">제자: 아, 맞다. 죄송합니다, 스승님.</p>
+                <p class="mb-6">스승: 그대로 있게. 차는 내가 준비하지.</p>
+                <p class="mb-6">제자: 감사합니다.</p>
+                <p class="mb-6">스승: 자, 여기 있네. 기분이 어떤가?</p>
+                <p class="mb-6">제자: 조금 불편합니다. 바닥에 쿠션이 하나 떨어져 있는데 자꾸 주워 올리고 싶어요.</p>
+                <p class="mb-6">스승: 유혹을 이겨 내게.</p>
+                <p class="mb-6">제자: 생각보다 어렵군요.</p>
+                <p class="mb-6">스승: 쿠션은 어디 가지 않아. 나중에 처리해도 되네.</p>
+                <p class="mb-6">제자: 말씀대로인 것 같습니다.</p>
+                <p class="mb-6">스승: 눈을 감게. 차를 즐기고, 스스로에게 마음 편히 쉴 수 있는 여유를 줘.</p>
+                <p class="mb-6">제자: 있잖아요, <b class="highlight">점점 수월해지고 있습니다</b>. 사람들이 왜 아무것도 하지 않는 것을 즐기는지 조금씩 이해하기 시작했어요.</p>
+                <p class="mb-6">스승: 훌륭해. 정말 빠르게 배우고 있군.</p>
+                <p class="mb-6">제자: 정말 재충전된 기분이 듭니다.</p>
+                <p class="mb-6">스승: 아주 좋군. 아, 내가 찻잔을 놓을 수 있게 저 빈 잔들 좀 옮겨 주겠나?</p>
+                <p class="mb-6">제자: 하지만 스승님, 일부러 할 일을 찾으면 안 된다고 하셨잖아요.</p>
+                <p class="mb-6">스승: 음, 그렇긴 하지만 찻잔을 놓을 자리가 없어서 말이야.</p>
+                <p class="mb-6">제자: 꼭 내려놓아야 하나요?</p>
+                <p class="mb-6">스승: 뭐라고?</p>
+                <p class="mb-6">제자: 이미 손에 들고 계시잖아요. 굳이 우리에게 할 일을 더 만들 필요는 없습니다.</p>
+                <p class="mb-6">스승: 하지만 팔이 점점 아파 오는걸.</p>
+                <p class="mb-6">제자: 유혹을 이겨 내십시오, 스승님.</p>
+                <p class="mb-6">스승: 이런 세상에.</p>
+                <p class="mb-6">제자: 부족했던 제자가 이제 스승이 되는군요!</p>
+                <p class="mb-6">스승: 자네가 내 집을 청소해 주겠다고 했을 때가 더 좋았는데.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12231200.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

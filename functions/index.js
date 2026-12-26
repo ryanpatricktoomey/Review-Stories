@@ -7,6 +7,7 @@ const {getFirestore, FieldValue} = require('firebase-admin/firestore');
 initializeApp();
 const db = getFirestore();
 const REGION = 'asia-northeast3';
+const {seoulDay,nextMonth,validDate,firstLesson,mayPublish,membershipState}=require('./lesson-policy');
 
 const TEACHER_UID = 'VWok43w84cbFLVdn7zB9NeTTVbG2';
 const currentSeoulDate = () => new Intl.DateTimeFormat('en-CA', {
@@ -26,13 +27,22 @@ const {onSchedule}=require('firebase-functions/v2/scheduler');
 const categories=['lessons','reviews','challenge','replies','announcements'];
 exports.registerRepsPush=onCall({maxInstances:3,region:REGION},async req=>{
  const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first');
- const {token,preferences,remove}=req.data||{};
+ const {token,preferences,remove,lessonOnly}=req.data||{};
  if(typeof token!=='string'||token.length<20||token.length>4096)throw new HttpsError('invalid-argument','Invalid token');
  const ref=db.collection('repsPushDevices').doc(subId(token));
  if(remove){await db.runTransaction(async t=>{const s=await t.get(ref);if(s.get('uid')===uid)t.delete(ref)});return {ok:true}}
  const p=await db.collection('publicProfiles').doc(uid).get();
  if(!p.get('nickname')||!p.get('classTime'))throw new HttpsError('failed-precondition','Complete your profile');
- await ref.set({uid,token,preferences:Object.fromEntries(categories.map(k=>[k,preferences?.[k]===true])),updatedAt:FieldValue.serverTimestamp()});
+ if(lessonOnly===true){
+  // Preserve other settings for this account/device. Never inherit another user's opt-ins.
+  await db.runTransaction(async t=>{
+   const prior=await t.get(ref),same=prior.get('uid')===uid;
+   const prefs=Object.fromEntries(categories.map(k=>[k,k==='lessons'||(same&&prior.get('preferences.'+k)===true)]));
+   t.set(ref,{uid,token,preferences:prefs,updatedAt:FieldValue.serverTimestamp()});
+  });
+ }else{
+  await ref.set({uid,token,preferences:Object.fromEntries(categories.map(k=>[k,preferences?.[k]===true])),updatedAt:FieldValue.serverTimestamp()});
+ }
  return {ok:true};
 });
 async function repsNotify(id,category,title,body,path,uid=null,month=null){
@@ -58,7 +68,65 @@ async function repsNotify(id,category,title,body,path,uid=null,month=null){
  }
  await lock.update({sent,failed,finishedAt:FieldValue.serverTimestamp()});return {sent,failed};
 }
-exports.repsLessonPublished=onDocumentCreated({maxInstances:3,region:REGION,document:'lessonMonths/{month}/packs/{pack}'},async e=>repsNotify('lesson-'+e.params.month+'-'+e.params.pack,'lessons','New Lesson Files Are Ready!','새로운 수업 자료가 올라왔어요!','lesson-files.html',null,e.params.month));
+// The month gate opens at the existing Seoul calendar boundary. Retain the
+// historical notification ID, so replacement PDFs and concurrent triggers
+// cannot send a second notification for the same pack.
+async function notifyLessonPack(month,pack,data){
+ if(!mayPublish(data,month,seoulDay()))return {pending:true};
+ return repsNotify('lesson-'+month+'-'+pack,'lessons','새로운 수업 자료가 준비되었어요! 📚',
+  '수업 자료를 지금 확인해 보세요.','lesson-files.html?pack='+encodeURIComponent(pack),null,month);
+}
+exports.repsLessonPublished=onDocumentCreated({maxInstances:3,region:REGION,document:'lessonMonths/{month}/packs/{pack}'},async e=>
+ notifyLessonPack(e.params.month,e.params.pack,e.data?.data()));
+// Packs staged before the month starts become visible when the calendar rolls over.
+// Only sweep the first day to avoid backfilling old alerts during deployment.
+exports.repsLessonMonthOpened=onSchedule({maxInstances:1,region:REGION,schedule:'*/10 * 1 * *',timeZone:'Asia/Seoul'},async()=>{
+ const day=seoulDay();if(!day.endsWith('-01'))return;
+ const month=day.slice(0,7),packs=await db.collection('lessonMonths').doc(month).collection('packs').get();
+ for(const p of packs.docs)if(mayPublish(p.data(),month,day))await notifyLessonPack(month,p.id,p.data());
+});
+// An authenticated student may enroll in the immediately upcoming month.
+// Access is recorded in the existing member collection. Never reactivate a
+// revoked member, never disclose the code, and throttle wrong guesses per UID.
+exports.repsUpcomingEnrollment=onCall({region:REGION,maxInstances:3},async req=>{
+ const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first');
+ const profile=await db.collection('publicProfiles').doc(uid).get();
+ if(!profile.get('nickname')||!profile.get('classTime'))throw new HttpsError('failed-precondition','Complete your profile');
+ const month=nextMonth(seoulDay()),action=req.data?.action||'status';
+ if(!['status','activate'].includes(action))throw new HttpsError('invalid-argument','Invalid action');
+ const ref=db.collection('lessonMonths').doc(month),codeRef=db.collection('lessonCodes').doc(month),memberRef=ref.collection('members').doc(uid);
+ const attempt=db.collection('repsPushEvents').doc(subId('enrollment:'+month+':'+uid));
+ if(action==='activate'){
+  const code=req.data?.code;
+  if(req.data?.month!==month||typeof code!=='string'||code.length<8||code.length>128)throw new HttpsError('invalid-argument','Invalid code');
+  const outcome=await db.runTransaction(async t=>{
+   const [m,c,member,a]=await Promise.all([t.get(ref),t.get(codeRef),t.get(memberRef),t.get(attempt)]);
+   if(!m.exists||!c.exists)return 'unavailable';
+   const state=membershipState(member.data());
+   if(state!=='unregistered')return state;
+   const now=Date.now(),windowStart=a.get('windowStart')||0,within=now-windowStart<15*60000;
+   const count=within?(a.get('count')||0):0;
+   if(count>=5)return 'limited';
+   if(c.get('code')!==code){
+    t.set(attempt,{windowStart:within?windowStart:now,count:count+1});return 'invalid';
+   }
+   t.create(memberRef,{code,active:true,activatedAt:FieldValue.serverTimestamp()});
+   return 'active';
+  });
+  if(outcome==='limited')throw new HttpsError('resource-exhausted','Try again in 15 minutes');
+  if(outcome==='invalid')throw new HttpsError('permission-denied','Invalid code');
+  if(outcome==='unavailable')throw new HttpsError('failed-precondition','Month not ready');
+ }
+ const [m,c,member]=await Promise.all([ref.get(),codeRef.get(),memberRef.get()]);
+ if(!m.exists||!c.exists)return {month,available:false};
+ const state=membershipState(member.data());
+ let date=m.get('firstLessonDate')||null;
+ if(!validDate(date,month)){
+  const packs=await ref.collection('packs').get();
+  date=firstLesson(month,date,packs.docs.map(p=>p.data()));
+ }
+ return {month,available:true,state,firstLessonDate:date};
+});
 exports.repsReplyPublished=onDocumentCreated({maxInstances:3,region:REGION,document:'notifications/{uid}/items/{item}'},async e=>repsNotify('reply-'+e.params.uid+'-'+e.params.item,'replies','You\'ve Got a New Reply!','새로운 답글을 확인해 보세요!','english-corner-notifications.html',e.params.uid));
 exports.repsShoutoutReply=onDocumentCreated({maxInstances:3,region:REGION,document:'shoutouts/{week}/posts/{post}/replies/{reply}'},async e=>{
  const reply=e.data?.data();if(!reply?.uid)return;

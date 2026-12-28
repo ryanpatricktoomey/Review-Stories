@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | Small Problems, Surprisingly Clever Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">📦</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">Small Problems, Surprisingly Clever Solutions</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">health check</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">건강검진</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">get a physical (exam)</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">신체검사를 받다 / 건강검진을 받다</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">check up</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">건강검진 / 상태를 확인하다</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">blush</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">얼굴을 붉히다 / 볼터치</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">vacuum cleaner</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">진공청소기</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">nooks and crannies</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">구석구석 / 좁은 틈새</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">flowerpot</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">화분</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">cut in half</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">반으로 자르다</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">oxidize</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">산화하다</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">temporary</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">임시의 / 일시적인</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">bookmark</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">책갈피</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">abalone</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">전복</td>
+                </tr>
+                <tr>
+                    <td class="p-4 font-bold text-teal-400">dissolve</td>
+                    <td class="p-4 text-slate-300 mystery-cell" onclick="revealCell(this)">녹다 / 녹이다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold">Get a physical (exam)</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">특히 북미에서 전반적인 건강 상태를 확인하기 위해 건강검진을 받는다는 뜻으로 자주 사용하는 표현이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold">Check up vs. checkup</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">건강검진이라는 명사로 사용할 때는 checkup 또는 check-up이라고 써요. Get a checkup은 건강검진을 받다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold">Nooks and crannies</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">손이 잘 닿지 않는 작은 구석이나 좁은 틈새를 통틀어 표현해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold">Dissolve</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">어떤 물질이 액체에 녹는 것을 뜻해요. 열에 의해 고체가 액체로 변하는 melt와 구별해서 사용해요. 예를 들어 설탕은 물에 dissolve하고, 얼음은 melt해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Before buying a new household accessory, take a moment to look around your home. An empty toilet paper roll or even the packaging from your groceries might be exactly what you need.</p>
+                <p class="mb-6">Here are three inexpensive tricks worth trying.</p>
+                <p class="mb-6"><strong>1. Make a Flexible Vacuum Cleaner Attachment</strong><br>A standard <b class="highlight quiz-target" data-ans="vacuum cleaner" data-kor="진공청소기">vacuum cleaner</b> attachment can't always reach narrow spaces, such as the gap between your refrigerator and the wall.</p>
+                <p class="mb-6">An empty toilet paper roll can work as a <b class="highlight quiz-target" data-ans="temporary" data-kor="임시의 / 일시적인">temporary</b> solution.</p>
+                <p class="mb-6">Fit one end of the cardboard tube over the end of your vacuum hose and hold it securely in place. If you're using a long paper towel roll, you can <b class="highlight quiz-target" data-ans="cut it in half" data-kor="반으로 자르다">cut it in half</b> first.</p>
+                <p class="mb-6">Now squeeze the other end of the tube into a narrow, flat shape.</p>
+                <p class="mb-6">Unlike a hard plastic attachment, the cardboard can be adjusted to fit different spaces. It allows you to reach awkward <b class="highlight quiz-target" data-ans="nooks and crannies" data-kor="구석구석 / 좁은 틈새">nooks and crannies</b> without purchasing specialized equipment.</p>
+                <p class="mb-6">Use low suction and keep the cardboard opening from collapsing completely.</p>
+                <p class="mb-6"><strong>2. Keep Soil from Escaping Your Flowerpots</strong><br>When you buy onions, garlic, or certain fruits, they sometimes come in plastic mesh bags. Most people simply throw these bags away.</p>
+                <p class="mb-6">However, they can be particularly useful when you're repotting a plant.</p>
+                <p class="mb-6">Cut a small piece of mesh and place it over the drainage hole at the bottom of your <b class="highlight quiz-target" data-ans="flowerpot" data-kor="화분">flowerpot</b> before adding the soil.</p>
+                <p class="mb-6">The mesh helps prevent larger pieces of soil from falling through the hole while still allowing excess water to drain out.</p>
+                <p class="mb-6">This can keep the floor of your balcony and the area around your plants much cleaner. Just make sure the openings in the mesh aren't blocked.</p>
+                <p class="mb-6"><strong>3. Use a Tea Infuser to Make Soup Stock</strong><br>If you enjoy making Korean soups and stews, you might use dried anchovies to prepare your stock.</p>
+                <p class="mb-6">Unfortunately, removing all those tiny anchovies from the pot can be annoying, especially when they begin to fall apart.</p>
+                <p class="mb-6">Try putting a few small dried anchovies inside a stainless steel tea infuser.</p>
+                <p class="mb-6">Place the infuser directly into the pot while you're making the stock. As the ingredients release their flavor into the water, the solid pieces remain inside the infuser.</p>
+                <p class="mb-6">Once the stock is ready, simply remove it. There's no need to fish around in the pot looking for pieces of anchovy.</p>
+                <p class="mb-6">A large tea infuser can also hold small pieces of garlic, ginger, or whole spices that you want to remove before serving.</p>
+                <p class="mb-6">Who knew a tool designed for making tea could be so useful when preparing dinner?</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">새로운 생활용품을 구매하기 전에 잠시 집 안을 둘러보세요. 빈 두루마리 휴지심이나 식재료의 포장재가 바로 여러분에게 필요한 물건일지도 모릅니다.</p>
+                <p class="mb-6">여기 한번 시도해 볼 만한 저렴한 꿀팁 세 가지가 있습니다.</p>
+                <p class="mb-6"><strong>1. 모양을 자유롭게 바꿀 수 있는 청소기 노즐 만들기</strong><br>일반적인 <b class="highlight">진공청소기</b> 노즐로는 냉장고와 벽 사이처럼 좁은 공간에 항상 닿을 수 있는 것은 아닙니다.</p>
+                <p class="mb-6">빈 휴지심을 <b class="highlight">임시</b> 해결책으로 활용할 수 있습니다.</p>
+                <p class="mb-6">종이 휴지심의 한쪽 끝을 진공청소기 호스 끝에 씌우고 단단히 잡아 주세요. 긴 키친타월 심을 사용하는 경우에는 먼저 <b class="highlight">반으로 잘라도</b> 됩니다.</p>
+                <p class="mb-6">이제 휴지심의 반대쪽 끝을 눌러 좁고 납작한 모양으로 만들어 주세요.</p>
+                <p class="mb-6">딱딱한 플라스틱 노즐과 달리 종이는 다양한 공간에 맞게 모양을 조절할 수 있습니다. 특별한 장비를 구매하지 않고도 청소하기 까다로운 <b class="highlight">구석구석</b>에 닿을 수 있습니다.</p>
+                <p class="mb-6">흡입력을 약하게 설정하고 종이심의 입구가 완전히 막히지 않도록 주의하세요.</p>
+                <p class="mb-6"><strong>2. 화분에서 흙이 빠져나오는 것 방지하기</strong><br>양파나 마늘, 일부 과일을 구매하면 플라스틱 망에 담겨 있는 경우가 있습니다. 대부분의 사람은 이러한 망을 그냥 버립니다.</p>
+                <p class="mb-6">하지만 식물을 분갈이할 때 특히 유용하게 활용할 수 있습니다.</p>
+                <p class="mb-6">망을 작게 잘라 흙을 채우기 전에 <b class="highlight">화분</b> 바닥의 배수구 위에 올려놓으세요.</p>
+                <p class="mb-6">망은 여분의 물이 빠져나가도록 하면서도 큰 흙 알갱이가 구멍을 통해 떨어지는 것을 막아 줍니다.</p>
+                <p class="mb-6">이렇게 하면 베란다 바닥과 화분 주변을 훨씬 깨끗하게 유지할 수 있습니다. 다만 망의 구멍이 막히지 않도록 주의하세요.</p>
+                <p class="mb-6"><strong>3. 차 거름망으로 육수 만들기</strong><br>한국식 국이나 찌개를 즐겨 만든다면 육수를 내기 위해 마른 멸치를 사용하는 경우가 있을 것입니다.</p>
+                <p class="mb-6">하지만 작은 멸치들을 냄비에서 일일이 건져 내는 것은 번거로울 수 있습니다. 특히 멸치가 부서지기 시작하면 더욱 그렇습니다.</p>
+                <p class="mb-6">작은 육수용 멸치 몇 마리를 스테인리스 차 거름망에 넣어 보세요.</p>
+                <p class="mb-6">육수를 끓일 때 거름망을 냄비에 직접 넣어 주세요. 재료의 맛이 물에 우러나는 동안 건더기는 거름망 안에 남아 있게 됩니다.</p>
+                <p class="mb-6">육수가 완성되면 거름망만 꺼내면 됩니다. 멸치 조각을 찾으려고 냄비 속을 뒤적거릴 필요가 없습니다.</p>
+                <p class="mb-6">큰 차 거름망에는 요리가 완성되기 전에 제거하고 싶은 작은 마늘 조각, 생강 또는 통향신료를 넣을 수도 있습니다.</p>
+                <p class="mb-6">차를 우려내기 위해 만들어진 도구가 저녁 식사를 준비할 때 이렇게 유용할 줄 누가 알았을까요?</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12281020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

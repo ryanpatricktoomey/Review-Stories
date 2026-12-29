@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Perfect Offer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">💍</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Perfect Offer</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">a gold digger</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">상대방의 돈을 노리고 접근하는 사람</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">comes with strings attached</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">조건이나 대가가 따른다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">power dyanic</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">권력 관계 (power dynamic의 오타)</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">power dynamic</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">권력 관계, 힘의 균형</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">waste their potential</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">자신의 잠재력을 낭비하다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">sounds so cliche</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">너무 뻔한 말처럼 들린다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">when opportunity knocks open the door</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">기회가 찾아오면 붙잡아라</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">don't get cocky</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">자만하지 마라</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">don't get a big head</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">우쭐대지 마라</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">don't fly too close to the sun</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">지나친 욕심이나 야망으로 화를 자초하지 마라</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">inherit</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">상속받다, 물려받다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">strongly opposed it</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">그것에 강력히 반대했다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">lingering feelings</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">아직 남아 있는 감정, 미련</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4 md:p-5 font-bold text-teal-400">bespoke</td>
+                    <td onclick="revealCell(this)" class="p-4 md:p-5 text-slate-300 mystery-cell">맞춤 제작된</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">A gold digger</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">연애나 결혼 상대의 재산을 주된 목적으로 관계를 맺는 사람을 비하하는 표현이에요. 성별과 관계없이 사용할 수 있어요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Come with strings attached</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">겉보기에는 좋은 제안이나 혜택처럼 보이지만 특정 조건이나 의무가 따른다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Power dynamic</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">사람들 사이에서 누가 더 많은 권력이나 영향력을 갖고 있는지를 나타내는 표현이에요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Get cocky / Get a big head</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">둘 다 자만한다는 뜻이에요. Cocky는 거만하거나 지나치게 자신만만한 태도, get a big head는 칭찬이나 성공 때문에 우쭐해지는 것을 강조해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Fly too close to the sun</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">그리스 신화의 이카로스에서 유래한 표현으로, 지나친 자신감이나 야망 때문에 실패를 초래하는 것을 뜻해요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Lingering feelings</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">시간이 지나도 완전히 사라지지 않는 감정이에요. 특히 헤어진 연인에 대한 미련을 표현할 때 자주 쓰여요.</p>
+            </div>
+            <div class="glass rounded-3xl p-6 space-y-2 border border-white/5">
+                <h3 class="text-amber-400 font-bold text-lg">Bespoke</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">고객의 요구에 맞게 특별히 제작된 것을 의미해요. 특히 영국 영어에서 맞춤 정장이나 고급 맞춤 서비스를 설명할 때 자주 사용해요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">A luxury apartment, a position at a successful company, a beautiful wife, and enough money to retire comfortably before I'm fifty.</p>
+                <p class="mb-6">All I need to do is say yes.</p>
+                <p class="mb-6">Why does that make me so uncomfortable?</p>
+                <p class="mb-6">Charlotte and I dated for three years. When we first discussed marriage, her father <b class="highlight quiz-target" data-ans="strongly opposed it" data-kor="그것에 강력히 반대했다">strongly opposed it</b>. He thought his daughter deserved someone with a more successful career.</p>
+                <p class="mb-6">Eventually, we broke up.</p>
+                <p class="mb-6">I never completely got over her. Apparently, she had <b class="highlight quiz-target" data-ans="lingering feelings" data-kor="아직 남아 있는 감정, 미련">lingering feelings</b> for me, too. We've been seeing each other privately for the past few months.</p>
+                <p class="mb-6">Now her father has changed his mind. He's even offered to make me a director at his company.</p>
+                <p class="mb-6">Charlotte will eventually <b class="highlight quiz-target" data-ans="inherit" data-kor="상속받다, 물려받다">inherit</b> the family business, and he wants me to help her run it.</p>
+                <p class="mb-6">Yesterday, he took me to a tailor and ordered a <b class="highlight quiz-target" data-ans="bespoke" data-kor="맞춤 제작된">bespoke</b> suit for me. Apparently, it's important that I look the part.</p>
+                <p class="mb-6">It was a generous gesture, but I couldn't help feeling uncomfortable.</p>
+                <p class="mb-6">Everything he offers <b class="highlight quiz-target" data-ans="comes with strings attached" data-kor="조건이나 대가가 따른다">comes with strings attached</b>. He expects us to live near him, attend family events, and devote ourselves to his business.</p>
+                <p class="mb-6">How would that affect the <b class="highlight quiz-target" data-ans="power dynamic" data-kor="권력 관계, 힘의 균형">power dynamic</b> in our marriage?</p>
+                <p class="mb-6">If we ever had an argument, would I feel free to disagree with Charlotte? Would I be afraid of losing my job, my home, and everything else?</p>
+                <p class="mb-6">And what would people think of me? Half my friends would probably call me <b class="highlight quiz-target" data-ans="a gold digger" data-kor="상대방의 돈을 노리고 접근하는 사람">a gold digger</b>.</p>
+                <p class="mb-6">But why should I care what they think? I genuinely love her.</p>
+                <p class="mb-6">My old university professor used to say that too many talented people <b class="highlight quiz-target" data-ans="waste their potential" data-kor="자신의 잠재력을 낭비하다">waste their potential</b> because they're afraid to take opportunities.</p>
+                <p class="mb-6"><b class="highlight quiz-target" data-ans="When opportunity knocks, open the door." data-kor="기회가 찾아오면 붙잡아라">When opportunity knocks, open the door.</b></p>
+                <p class="mb-6">I know that <b class="highlight quiz-target" data-ans="sounds so cliché" data-kor="너무 뻔한 말처럼 들린다">sounds so cliché</b>, but maybe he's right.</p>
+                <p class="mb-6">Then I think about my father's advice. Whenever I achieved something, he'd tell me, <b class="highlight quiz-target" data-ans="don't get cocky" data-kor="자만하지 마라">don't get cocky</b> and <b class="highlight quiz-target" data-ans="don't get a big head" data-kor="우쭐대지 마라">don't get a big head</b>. He believed that success meant nothing if you lost sight of who you were.</p>
+                <p class="mb-6">Am I being ambitious, or am I about to <b class="highlight quiz-target" data-ans="fly too close to the sun" data-kor="지나친 욕심이나 야망으로 화를 자초하지 마라">fly too close to the sun</b>?</p>
+                <p class="mb-6">Perhaps I could marry Charlotte without accepting her father's offer. But she genuinely wants me to help run the company. It's important to her that we build a life together around the business.</p>
+                <p class="mb-6">Would refusing the offer mean refusing the future she wants?</p>
+                <p class="mb-6">I could have everything I'd ever dreamed of. But so much of it would depend on someone else's approval.</p>
+                <p class="mb-6">Charlotte is waiting for my answer.</p>
+                <p class="mb-6">I know I love her. I just don't know whether I love the life that comes with her.</p>
+                <p class="mb-6">What should I do?</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">고급 아파트, 성공한 회사의 임원 자리, 아름다운 아내, 그리고 쉰 살이 되기 전에 여유롭게 은퇴할 수 있을 만큼의 돈.</p>
+                <p class="mb-6">그저 좋다고 대답하기만 하면 된다.</p>
+                <p class="mb-6">그런데 왜 이렇게 마음이 불편할까?</p>
+                <p class="mb-6">샬럿과 나는 3년 동안 사귀었다. 처음 결혼 이야기를 꺼냈을 때 그녀의 아버지는 <b class="highlight">강력히 반대하셨다</b>. 자신의 딸이 사회적으로 더 성공한 사람을 만날 자격이 있다고 생각하셨다.</p>
+                <p class="mb-6">결국 우리는 헤어졌다.</p>
+                <p class="mb-6">나는 그녀를 완전히 잊지 못했다. 알고 보니 그녀 역시 나에 대한 <b class="highlight">감정이 남아 있었다</b>. 우리는 지난 몇 달 동안 남몰래 만나고 있다.</p>
+                <p class="mb-6">이제 그녀의 아버지는 마음을 바꾸셨다. 심지어 나에게 자신의 회사 임원 자리까지 제안하셨다.</p>
+                <p class="mb-6">샬럿은 결국 가업을 <b class="highlight">물려받을</b> 것이고, 아버지는 내가 그녀와 함께 회사를 운영하기를 원하신다.</p>
+                <p class="mb-6">어제는 나를 양복점에 데려가 <b class="highlight">맞춤</b> 정장을 주문해 주셨다. 그 자리에 어울리는 모습을 갖추는 것이 중요하다고 하셨다.</p>
+                <p class="mb-6">정말 너그러운 행동이었지만, 나도 모르게 마음이 불편했다.</p>
+                <p class="mb-6">그분이 제안하는 모든 것에는 <b class="highlight">조건이 따른다</b>. 우리가 그분 가까이에 살면서 가족 행사에 참석하고 사업에 헌신하기를 기대하신다.</p>
+                <p class="mb-6">그것이 우리 부부 사이의 <b class="highlight">힘의 균형</b>에 어떤 영향을 미칠까?</p>
+                <p class="mb-6">만약 우리가 다투게 된다면 샬럿에게 자유롭게 반대 의견을 말할 수 있을까? 직장과 집, 그 밖의 모든 것을 잃을까 봐 두려워하게 되지는 않을까?</p>
+                <p class="mb-6">그리고 사람들은 나를 어떻게 생각할까? 친구들 절반은 아마 내가 <b class="highlight">돈을 보고 결혼한다</b>고 생각할 것이다.</p>
+                <p class="mb-6">하지만 다른 사람들이 어떻게 생각하든 무슨 상관이지? 나는 진심으로 그녀를 사랑한다.</p>
+                <p class="mb-6">대학교 시절 교수님은 많은 재능 있는 사람들이 기회를 잡는 것을 두려워해 <b class="highlight">자신의 잠재력을 낭비한다</b>고 말씀하시곤 했다.</p>
+                <p class="mb-6"><b class="highlight">기회가 찾아오면 붙잡아라.</b></p>
+                <p class="mb-6"><b class="highlight">너무 뻔한 말처럼 들리지만</b>, 어쩌면 그 말이 맞을지도 모른다.</p>
+                <p class="mb-6">그러다가 아버지의 조언이 떠오른다. 내가 무언가를 이룰 때마다 아버지는 <b class="highlight">자만하지 말고</b> <b class="highlight">우쭐대지 말라</b>고 하셨다. 자신의 본모습을 잃는다면 성공도 아무 의미가 없다고 믿으셨다.</p>
+                <p class="mb-6">나는 그저 야심이 있는 걸까, 아니면 <b class="highlight">지나친 욕심으로 화를 자초하려는</b> 걸까?</p>
+                <p class="mb-6">어쩌면 그녀의 아버지가 제안한 조건을 받아들이지 않고 샬럿과 결혼할 수도 있을 것이다. 하지만 그녀는 진심으로 내가 회사 운영을 함께하기를 바란다. 우리 둘이 가업을 중심으로 함께 삶을 꾸려 나가는 것을 중요하게 생각한다.</p>
+                <p class="mb-6">그 제안을 거절하는 것은 그녀가 원하는 미래까지 거절하는 것일까?</p>
+                <p class="mb-6">나는 그동안 꿈꿔 왔던 모든 것을 가질 수 있다. 하지만 그중 상당 부분은 다른 사람의 인정과 허락에 달려 있을 것이다.</p>
+                <p class="mb-6">샬럿은 내 대답을 기다리고 있다.</p>
+                <p class="mb-6">내가 그녀를 사랑한다는 건 확실하다. 다만 그녀와 함께 따라오는 삶까지 사랑하는지는 모르겠다.</p>
+                <p class="mb-6">나는 어떻게 해야 할까?</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "12291020.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

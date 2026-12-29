@@ -1,9 +1,8 @@
-# Evening Reps – staged clean clone
-This branch is not the production app. Do not merge until the configuration and access rules are validated.
-- Start with a **new Firebase project** with an empty Firestore database, a new Storage bucket, Google sign-in and a new web app registration. No import or copy of production data.
-- Replace __EVENING_PROJECT_ID__, __EVENING_AUTH_DOMAIN__, __EVENING_API_KEY__, __EVENING_STORAGE_BUCKET__, __EVENING_SENDER_ID__, __EVENING_APP_ID__, __EVENING_TEACHER_UID__, __EVENING_PUBLIC_VAPID__ with values from the new project only. Teacher UID must be obtained from the new project's authentication users after the teacher first signs in. Never use a private VAPID key.
-- Authorize ryanpatricktoomey.github.io for Google login. The evening app has isolated cache and browser storage keys.
-- The repository's morning rules file is only a partial proposed ruleset, not a verified copy of production rules. Obtain the live Firestore and Storage rules from the existing project, review and adapt the teacher ID, 19:15/20:30 class options and project-specific paths. Keep the new database deny-by-default until these are verified. Never deploy to the morning project.
-- Deploy functions only by explicitly passing the new project ID: firebase deploy --only functions --project <new-evening-project-id> from evening-backend. Cloud Functions and Storage may require the Blaze billing plan; get owner approval before enabling paid services.
-- Verify teacher and student login, access-code activation, reviews, word bank, comments, weekly materials, notifications and separation between morning/evening on a test account before publishing.
-- Review uploads go in evening/ only, as M.D Review 1915.html and M.D Review 2030.html plus corresponding unique audio files. Use explicit YYYY-M.D names for future years. Add challenge and quick-reps data only to the evening schedules.
+# Evening Reps deployment
+- Same Firebase project: review-stories-f251f. Named Firestore database: reps-evening. Never target (default).
+- Separate web app registration and client app name. Authentication is shared (same teacher UID); profiles, codes, responses, reviews, members and word banks are separate.
+- Private Google Cloud Storage bucket: review-stories-f251f-reps-evening. No Firebase client Storage access. Callable eveningRepsPdfAccess issues five-minute signed URLs after verifying the active named-database enrollment and published pack; teacher can upload. Bucket CORS is configured via cors.json.
+- Deploy from this directory with `firebase deploy --only firestore:rules --project review-stories-f251f` and `firebase deploy --only functions:evening --project review-stories-f251f`. This config contains only the named database and evening codebase. Never deploy a broad project-wide functions target or overwrite the original database rules. All exported functions are evening-prefixed.
+- PDF function uses the project's default Gen2 compute service account; it needs bucket-level roles/storage.objectAdmin and permission to sign blobs on its own service account (roles/iam.serviceAccountTokenCreator scoped to that account). No public bucket grants.
+- Verify rules and functions deployed successfully, then publish the evening frontend. Test signed-out, teacher and student flows, check that morning data and sessions remain unchanged. No copied lesson or review content.
+- Review uploads use evening/ only, M.D Review 1915.html and M.D Review 2030.html and unique audio files. Use explicit YYYY-M.D names for future years.

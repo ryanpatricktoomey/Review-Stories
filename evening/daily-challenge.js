@@ -1,5 +1,6 @@
+import {firebase} from "./evening-firebase.mjs";
 (()=>{"use strict";
-const base=new URL(".",document.currentScript.src),db=firebase.firestore(),auth=firebase.auth();
+const base=new URL(".",import.meta.url),db=firebase.firestore(),auth=firebase.auth();
 const el=(t,s,c)=>{const n=document.createElement(t);if(s!==undefined)n.textContent=s;if(c)n.className=c;return n};
 const button=(s,f,c)=>{const b=el("button",s,c);b.type="button";b.onclick=()=>Promise.resolve(f()).catch(error);return b};
 const preview=new URLSearchParams(location.search).has("challenge-preview");
@@ -20,7 +21,7 @@ async function hall(week=hallMonday()){
  prev.disabled=week<='2027-01-04';next.disabled=week>=hallMonday();nav.style.cssText='display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px;padding:4px 0;margin:0;width:100%;box-sizing:border-box';const range=el('strong',fmt(week)+' – '+fmt(shift(6)));range.style.cssText='white-space:nowrap;text-align:center;font-size:clamp(14px,4vw,18px);line-height:1.3;min-width:0';for(const b of [prev,next]){b.style.cssText='width:44px;min-width:0;max-width:44px;padding:0;margin:0;height:40px;font-size:26px;line-height:1;flex:none;justify-self:center';}prev.setAttribute('aria-label','Previous week');next.setAttribute('aria-label','Next week');nav.append(prev,range,next);
  const content=el('div');content.append(el('p','Loading winners…'));
  screen(decorate(el('h2','Weekly Hall of Fame'),'trophy'),nav,content,button('Back to Reps',close,'rq-quiet'));
- try{const result=await firebase.app().functions('asia-northeast3').httpsCallable('repsHallOfFame')({week});if(!content.isConnected)return;content.replaceChildren();
+ try{const result=await firebase.app().functions('asia-northeast3').httpsCallable('eveningRepsHallOfFame')({week});if(!content.isConnected)return;content.replaceChildren();
  const days=result.data.days||[];if(!days.length)content.append(el('p','No challenges scheduled this week.'));
  for(const day of days){const row=el('div',undefined,'rq-rank');row.style.cssText='padding:14px 4px;border-bottom:1px solid #475569;gap:12px;align-items:center';const date=el('div');date.style.minWidth='48px';date.append(el('strong',new Date(day.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'}).toUpperCase()),el('div',fmt(day.date),'rq-label'));row.append(date);const info=el('div');info.style.flex='1';if(day.winner){const w=day.winner;info.append(el('strong',(w.emoji||'')+' '+w.nickname),el('div',w.classTime||'','rq-label'));const score=el('div');score.style.cssText='text-align:right;color:#a8dcca';score.append(el('strong',w.score+'/10'),el('div',(w.elapsedMs/1000).toFixed(1)+'s','rq-label'));row.append(info,score)}else{info.append(el('span',day.status==='active'?'Challenge in progress':day.status==='upcoming'?'Upcoming challenge':'No completed attempts'));row.append(info)}content.append(row)}
  }catch(e){if(content.isConnected)content.replaceChildren(el('p','Unable to load winners. Please try again.'),button('Retry',()=>hall(week),'rq-quiet'))}

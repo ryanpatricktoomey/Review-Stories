@@ -1,11 +1,12 @@
 (function () {
+    const runtimeUrl = new URL("evening-firebase.mjs",document.currentScript.src);
     const FIREBASE_CONFIG = {
-        apiKey: "__EVENING_API_KEY__",
-        authDomain: "__EVENING_AUTH_DOMAIN__",
-        projectId: "__EVENING_PROJECT_ID__",
-        storageBucket: "__EVENING_STORAGE_BUCKET__",
-        messagingSenderId: "__EVENING_SENDER_ID__",
-        appId: "__EVENING_APP_ID__"
+        apiKey: "AIzaSyAdBI_1FG1JnY-NAopcx6YnApNq7l7OcKA",
+        authDomain: "review-stories-f251f.firebaseapp.com",
+        projectId: "review-stories-f251f",
+        storageBucket: "review-stories-f251f-reps-evening",
+        messagingSenderId: "974755614972",
+        appId: "1:974755614972:web:8beae3a8378db7df824779"
     };
 
     const COLOR_PALETTE = [
@@ -27,7 +28,7 @@
         window.location.pathname.split('/').pop().replace('.html', '')
     ).replace(/[\s\.]/g, '_');
 
-    let auth, db, currentUser, userColor, unsubscribe;
+    let firebase, auth, db, currentUser, userColor, unsubscribe;
 
     function getColorFromUid(uid) {
         let hash = 0;
@@ -213,30 +214,8 @@
         });
     }
 
-    function loadSequential(urls, i, callback) {
-        if (i >= urls.length) { callback(); return; }
-        if (document.querySelector(`script[src="${urls[i]}"]`)) {
-            loadSequential(urls, i + 1, callback); return;
-        }
-        const s = document.createElement('script');
-        s.src = urls[i];
-        s.onload = () => loadSequential(urls, i + 1, callback);
-        document.head.appendChild(s);
-    }
-
-    const FB_SCRIPTS = [
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
-        'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
-    ];
-
-    // Inject UI immediately so the box appears with the page
+    // The legacy review-page embed initializes only the evening modular app.
     injectStyles();
     injectHTML();
-
-    if (typeof firebase !== 'undefined' && firebase.apps !== undefined) {
-        initFirebase();
-    } else {
-        loadSequential(FB_SCRIPTS, 0, initFirebase);
-    }
+    import(runtimeUrl.href).then(module=>{firebase=module.firebase;initFirebase();}).catch(e=>console.error("Evening Reps unavailable",e));
 })();

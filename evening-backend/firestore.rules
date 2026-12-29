@@ -1,0 +1,292 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.uid == 'VWok43w84cbFLVdn7zB9NeTTVbG2'; }
+    function validClass(t) { return t in ['19:15','20:30']; }
+    match /users/{userId}/{document=**} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+    match /chats/{chatId}/messages/{messageId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+    match /publicProfiles/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname','classTime','emoji'])
+        && request.resource.data.keys().hasAll(['nickname','classTime'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 30
+        && validClass(request.resource.data.classTime)
+        && (!('emoji' in request.resource.data) || (request.resource.data.emoji is string && request.resource.data.emoji in ["😀","😎","🥳","😂","😊","😇","🤩","😍","🤓","😴","😺","🐱","🐶","🐻","🐼","🐰","🦊","🐸","🐯","🦁","🐨","🐧","🐢","🐝","🦋","🐳","🐙","🦄","🌸","🌻","🌷","🌹","🌈","⭐","🌙","☀️","🔥","💎","💖","🍀","🍎","🍓","🍑","🍒","🍋","🍕","🍩","🍪","☕","🍵","🎨","🎵","🎸","🎮","⚽","🏀","🚀","✈️","📚","💡"]));
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    match /notifications/{recipientUid}/items/{notificationId} {
+      allow read: if signedIn() && request.auth.uid == recipientUid;
+      allow update: if signedIn() && request.auth.uid == recipientUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if signedIn() && request.auth.uid == recipientUid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll(['activityId','responseUid','replyId','sourceReplyId','senderUid','nickname','emoji','text','read','createdAt','collectionName'])
+        && request.resource.data.keys().hasOnly(['activityId','responseUid','replyId','sourceReplyId','senderUid','nickname','emoji','text','read','createdAt','collectionName'])
+        && request.resource.data.replyId == notificationId
+        && request.resource.data.senderUid == request.auth.uid
+        && recipientUid != request.auth.uid
+        && request.resource.data.collectionName in ['responses','comments']
+        && request.resource.data.activityId is string
+        && request.resource.data.responseUid is string
+        && request.resource.data.sourceReplyId is string
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.nickname == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.nickname
+        && request.resource.data.emoji is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 500
+        && getAfter(/databases/$(database)/documents/activities/$(request.resource.data.activityId)/$(request.resource.data.collectionName)/$(request.resource.data.responseUid)/replies/$(notificationId)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/activities/$(request.resource.data.activityId)/$(request.resource.data.collectionName)/$(request.resource.data.responseUid)/replies/$(notificationId)).data.text == request.resource.data.text
+        && ( (request.resource.data.sourceReplyId == 'owner' && getAfter(/databases/$(database)/documents/activities/$(request.resource.data.activityId)/$(request.resource.data.collectionName)/$(request.resource.data.responseUid)).data.uid == recipientUid)
+          || (request.resource.data.sourceReplyId != 'owner'
+            && get(/databases/$(database)/documents/activities/$(request.resource.data.activityId)/$(request.resource.data.collectionName)/$(request.resource.data.responseUid)/replies/$(request.resource.data.sourceReplyId)).data.uid == recipientUid));
+    }
+    function validShoutout(timestampField) {
+      let d = request.resource.data;
+      let p = get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data;
+      return d.keys().hasOnly([
+          'uid', 'text', 'nickname', 'classTime',
+          'emoji', timestampField
+        ])
+        && d.keys().hasAll([
+          'uid', 'text', 'nickname', 'classTime',
+          'emoji', timestampField
+        ])
+        && d.uid == request.auth.uid
+        && d.text is string
+        && d.text.size() >= 1
+        && d.text.size() <= 500
+        && d.nickname == p.nickname
+        && d.classTime == p.classTime
+        && d.emoji == p.get('emoji', '😊')
+        && d[timestampField] == request.time;
+    }
+
+    match /shoutouts/{weekId}/posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && validShoutout('createdAt');
+      allow update: if false;
+      allow delete: if admin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+
+      match /replies/{replyId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && exists(/databases/$(database)/documents/shoutouts/$(weekId)/posts/$(postId))
+          && validShoutout('createdAt');
+        allow update: if false;
+        allow delete: if admin()
+          || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+
+      match /reactions/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/shoutouts/$(weekId)/posts/$(postId))
+          && request.resource.data.keys().hasOnly(['emoji'])
+          && request.resource.data.emoji in ['❤️','😂','👏','🙌','😊','🔥'];
+        allow delete: if signedIn()
+          && (request.auth.uid == uid || admin());
+      }
+    }
+
+    match /dailyChallenges/{challengeId} {
+      allow read: if true;
+      allow write: if admin();
+
+      match /attempts/{uid} {
+        function owner() {
+          return signedIn() && request.auth.uid == uid;
+        }
+
+        function schedule() {
+          return get(/databases/$(database)/documents/dailyChallenges/$(challengeId)).data;
+        }
+
+        function limitSeconds() {
+          return schedule().openAt >= timestamp.date(2026, 11, 27) + duration.value(3, 'h') ? 120 : 90;
+        }
+
+        function profile() {
+          return get(/databases/$(database)/documents/publicProfiles/$(uid)).data;
+        }
+
+        allow read: if owner() || admin();
+
+        allow create: if owner()
+          && request.time >= schedule().openAt
+          && request.time < schedule().closeAt
+          && request.resource.data.keys().hasOnly([
+            'uid', 'nickname', 'emoji', 'status',
+            'startedAt', 'order', 'answers'
+          ])
+          && request.resource.data.uid == uid
+          && request.resource.data.nickname == profile().nickname
+          && request.resource.data.emoji == profile().get('emoji', '')
+          && request.resource.data.status == 'active'
+          && request.resource.data.startedAt == request.time
+          && request.resource.data.order is list
+          && request.resource.data.order.size() == 10
+          && request.resource.data.order.toSet() ==
+            [0,1,2,3,4,5,6,7,8,9].toSet()
+          && request.resource.data.answers == [];
+
+        allow update: if owner()
+          && resource.data.status == 'active'
+          && (
+            (
+              request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly(['answers'])
+              && request.time < resource.data.startedAt
+                + duration.value(limitSeconds(), 's')
+              && request.time < schedule().closeAt
+              && request.resource.data.answers is list
+              && request.resource.data.answers.size()
+                == resource.data.answers.size() + 1
+              && request.resource.data.answers.size() <= 10
+              && request.resource.data.answers[
+                resource.data.answers.size()
+              ] is string
+              && request.resource.data.answers[
+                resource.data.answers.size()
+              ].size() <= 500
+            )
+            ||
+            (
+              request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly([
+                  'status', 'score', 'elapsedMs', 'finishedAt'
+                ])
+              && request.resource.data.status == 'finished'
+              && request.resource.data.finishedAt == request.time
+              && request.resource.data.score is int
+              && request.resource.data.score >= 0
+              && request.resource.data.score <= resource.data.answers.size()
+              && request.resource.data.elapsedMs is number
+              && request.resource.data.elapsedMs >= 0
+              && request.resource.data.elapsedMs <= limitSeconds() * 1000
+              && (
+                resource.data.answers.size() == 10
+                || request.time >= resource.data.startedAt
+                  + duration.value(limitSeconds(), 's')
+                || request.time >= schedule().closeAt
+              )
+            )
+          );
+
+        allow delete: if admin();
+      }
+
+      match /results/{uid} {
+        function completedAttempt() {
+          return getAfter(/databases/$(database)/documents/dailyChallenges/$(challengeId)/attempts/$(uid)).data;
+        }
+
+        allow read: if true;
+
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly([
+            'uid', 'nickname', 'emoji', 'status',
+            'score', 'elapsedMs'
+          ])
+          && completedAttempt().status == 'finished'
+          && completedAttempt().finishedAt == request.time
+          && request.resource.data.uid == uid
+          && request.resource.data.status == 'finished'
+          && request.resource.data.nickname == completedAttempt().nickname
+          && request.resource.data.emoji == completedAttempt().emoji
+          && request.resource.data.score == completedAttempt().score
+          && request.resource.data.elapsedMs == completedAttempt().elapsedMs;
+
+        allow update: if false;
+        allow delete: if admin();
+      }
+    }
+
+
+    match /activities/{activityId} {
+      allow read: if resource.data.published == true || admin();
+      allow create, update, delete: if admin();
+      match /{collectionName}/{responseId} {
+        allow read: if collectionName in ['responses','comments'] && (get(/databases/$(database)/documents/activities/$(activityId)).data.published == true || admin());
+        allow create, update: if collectionName in ['responses','comments'] && signedIn()
+          && get(/databases/$(database)/documents/activities/$(activityId)).data.published == true
+          && ((collectionName == 'responses' && get(/databases/$(database)/documents/activities/$(activityId)).data.type in ['poll','quiz'] && responseId == request.auth.uid)
+            || ((collectionName == 'comments' && get(/databases/$(database)/documents/activities/$(activityId)).data.type in ['poll','quiz'] || collectionName == 'responses' && !(get(/databases/$(database)/documents/activities/$(activityId)).data.type in ['poll','quiz'])) && request.method == 'create'))
+          && request.resource.data.keys().hasOnly(['uid','text','nickname','classTime','emoji','updatedAt'])
+          && request.resource.data.keys().hasAll(['uid','text','nickname','classTime','updatedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.nickname == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.nickname
+          && request.resource.data.classTime == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.classTime
+          && (!('emoji' in request.resource.data) || request.resource.data.emoji == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.get('emoji','😊'))
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if collectionName in ['responses','comments'] && (admin() || (signedIn() && request.auth.uid == resource.data.uid));
+        match /replies/{replyId} {
+          allow read: if collectionName in ['responses','comments'] && (get(/databases/$(database)/documents/activities/$(activityId)).data.published == true || admin());
+          allow create: if collectionName in ['responses','comments'] && signedIn()
+            && get(/databases/$(database)/documents/activities/$(activityId)).data.published == true
+            && exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+            && request.resource.data.keys().hasOnly(['uid','text','nickname','classTime','emoji','createdAt'])
+            && request.resource.data.keys().hasAll(['uid','text','nickname','classTime','createdAt'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.text is string
+            && request.resource.data.text.size() >= 1
+            && request.resource.data.text.size() <= 500
+            && request.resource.data.nickname == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.nickname
+            && request.resource.data.classTime == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.classTime
+            && (!('emoji' in request.resource.data) || request.resource.data.emoji == get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.get('emoji','😊'))
+            && request.resource.data.createdAt == request.time;
+          allow update: if false;
+          allow delete: if collectionName in ['responses','comments'] && (admin() || (signedIn() && request.auth.uid == resource.data.uid));
+        }
+      }
+    }
+
+    // Lesson Files: private monthly codes and account memberships.
+    match /lessonMonths/{month} {
+      allow read: if signedIn();
+      allow write: if admin();
+      match /packs/{pack} {
+        allow read: if admin() || lessonMember(month);
+        allow write: if admin();
+      }
+      match /members/{uid} {
+        allow read: if admin() || (signedIn() && request.auth.uid == uid);
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['code','active','activatedAt'])
+          && request.resource.data.active == true
+          && request.resource.data.activatedAt == request.time
+          && request.resource.data.code is string
+          && request.resource.data.code == get(/databases/$(database)/documents/lessonCodes/$(month)).data.code
+          && request.time >= get(/databases/$(database)/documents/lessonMonths/$(month)).data.startsAt
+          && request.time < get(/databases/$(database)/documents/lessonMonths/$(month)).data.endsAt;
+        allow update, delete: if admin();
+      }
+    }
+    match /lessonCodes/{month} {
+      allow read, write: if admin();
+    }
+    function lessonMember(month) {
+      return signedIn()
+        && get(/databases/$(database)/documents/lessonMonths/$(month)/members/$(request.auth.uid)).data.active == true
+        && request.time >= get(/databases/$(database)/documents/lessonMonths/$(month)).data.startsAt
+        && request.time < get(/databases/$(database)/documents/lessonMonths/$(month)).data.endsAt;
+    }
+  }
+}

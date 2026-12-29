@@ -21,10 +21,12 @@
   <p class="muted" style="font-size:.85rem">One announcement per Korea calendar day. Only devices that opted in will receive it.</p>
 </section>
 <section class="card"><h2>Manage activities</h2><div id="activity-list">Loading…</div></section></div></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script><script>
+<script type="module">
+import {firebase} from "./evening-firebase.mjs";
+
 (()=>{
-const config={apiKey:"__EVENING_API_KEY__",authDomain:"__EVENING_AUTH_DOMAIN__",projectId:"__EVENING_PROJECT_ID__",storageBucket:"__EVENING_STORAGE_BUCKET__",messagingSenderId:"__EVENING_SENDER_ID__",appId:"__EVENING_APP_ID__"};
-const ADMIN_UID="__EVENING_TEACHER_UID__";if(!firebase.apps.length)firebase.initializeApp(config);
+const config={apiKey:"AIzaSyAdBI_1FG1JnY-NAopcx6YnApNq7l7OcKA",authDomain:"review-stories-f251f.firebaseapp.com",projectId:"review-stories-f251f",storageBucket:"review-stories-f251f-reps-evening",messagingSenderId:"974755614972",appId:"1:974755614972:web:8beae3a8378db7df824779"};
+const ADMIN_UID="VWok43w84cbFLVdn7zB9NeTTVbG2";if(!firebase.apps.length)firebase.initializeApp(config);
 const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 $('date').value=today();let stop=null;
@@ -47,7 +49,7 @@ function displayDaily(state){
 async function loadReviewPushStatus(){
  dailyState=null;
  $('review-push-send').disabled=true;
- try{displayDaily((await pushFns.httpsCallable('repsDailyStatus')()).data)}
+ try{displayDaily((await pushFns.httpsCallable('eveningRepsDailyStatus')()).data)}
  catch(err){$('review-push-status').textContent='Daily push unavailable. Check Firebase deployment and refresh. '+err.message}
 }
 $('review-push-send').onclick=async()=>{
@@ -57,7 +59,7 @@ $('review-push-send').onclick=async()=>{
  if(!confirm('Send now without waiting for automatic checks? Confirm all five reviews and audio files are live.\\n\\n'+state.title+'\\n'+state.body))return;
  button.disabled=true;
  $('review-push-status').textContent='Sending…';
- try{displayDaily((await pushFns.httpsCallable('repsSendDaily')({day:state.day})).data)}
+ try{displayDaily((await pushFns.httpsCallable('eveningRepsSendDaily')({day:state.day})).data)}
  catch(err){$('review-push-status').textContent='Could not confirm the send. Refresh to check status. '+err.message}
 };
 function addOption(value=''){const list=$('option-list'),row=document.createElement('div');row.className='row option-row';row.style.margin='8px 0';const input=document.createElement('input');input.className='option';input.maxLength=120;input.placeholder='Answer option';input.value=value;input.style.flex='1';input.style.width='auto';const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.onclick=()=>{row.remove();refreshCorrect()};input.oninput=refreshCorrect;row.append(input,remove);list.append(row);refreshCorrect()}
@@ -74,8 +76,8 @@ $('preview-button').onclick=()=>{try{const a=values();$('preview').classList.rem
 async function save(published){if(auth.currentUser?.uid!==ADMIN_UID)return;try{const data=values();data.published=published;data.createdBy=ADMIN_UID;data.updatedAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('activities').doc(data.date).set(data);status(published?'Published/scheduled for '+data.date:'Draft saved for '+data.date)}catch(e){status('Could not save: '+e.message)}}
 $('editor').onsubmit=e=>{e.preventDefault();save(true)};$('draft-button').onclick=()=>save(false);
 function listen(){stop=db.collection('activities').orderBy('date','desc').limit(90).onSnapshot(s=>{const root=$('activity-list');root.replaceChildren();if(s.empty){root.textContent='No activities yet.';return}s.forEach(d=>{const a=d.data(),row=document.createElement('div');row.className='item';const heading=document.createElement('p');heading.textContent=d.id+' · '+a.type+' · '+(a.published?'Published':'Draft')+' — '+a.question;row.append(heading);const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>{for(const k of ['date','type','question','hint','meaning','explanation'])if($(k))$(k).value=a[k]||'';$('type').dispatchEvent(new Event('change'));setOptions(a.options||[]);$('correct').value=String(a.correctIndex??0);window.scrollTo({top:0,behavior:'smooth'});status('Loaded '+d.id+' into the editor. Save to apply changes.')};row.append(edit);const toggle=document.createElement('button');toggle.className='secondary';toggle.style.marginLeft='8px';toggle.textContent=a.published?'Unpublish':'Publish';toggle.onclick=async()=>{try{await d.ref.update({published:!a.published,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){status(e.message)}};row.append(toggle);root.append(row)})},e=>status('Could not load activities: '+e.message))}
-$('push-test').onclick=async()=>{const b=$('push-test'),out=$('push-result');b.disabled=true;try{const r=await firebase.app().functions('asia-northeast3').httpsCallable('repsTestPush')({});out.textContent='Accepted: '+r.data.sent+'; failed: '+r.data.failed}catch(e){out.textContent=e.message}finally{b.disabled=false}};
-$('push-send').onclick=async()=>{if(auth.currentUser?.uid!==ADMIN_UID)return;const title=$('push-title').value.trim(),body=$('push-body').value.trim(),out=$('push-result'),b=$('push-send');if(!title||!body){out.textContent='Enter a title and message.';return}if(!confirm('Send this announcement to opted-in devices?'))return;b.disabled=true;try{const r=await firebase.app().functions('asia-northeast3').httpsCallable('repsAnnouncement')({category:'announcements',title,body,id:crypto.randomUUID()});out.textContent='Accepted: '+r.data.sent+'; failed: '+r.data.failed;$('push-body').value=''}catch(e){out.textContent=e.message}finally{b.disabled=false}};
+$('push-test').onclick=async()=>{const b=$('push-test'),out=$('push-result');b.disabled=true;try{const r=await firebase.app().functions('asia-northeast3').httpsCallable('eveningRepsTestPush')({});out.textContent='Accepted: '+r.data.sent+'; failed: '+r.data.failed}catch(e){out.textContent=e.message}finally{b.disabled=false}};
+$('push-send').onclick=async()=>{if(auth.currentUser?.uid!==ADMIN_UID)return;const title=$('push-title').value.trim(),body=$('push-body').value.trim(),out=$('push-result'),b=$('push-send');if(!title||!body){out.textContent='Enter a title and message.';return}if(!confirm('Send this announcement to opted-in devices?'))return;b.disabled=true;try{const r=await firebase.app().functions('asia-northeast3').httpsCallable('eveningRepsAnnouncement')({category:'announcements',title,body,id:crypto.randomUUID()});out.textContent='Accepted: '+r.data.sent+'; failed: '+r.data.failed;$('push-body').value=''}catch(e){out.textContent=e.message}finally{b.disabled=false}};
 $('dc-sync').onclick=async()=>{
  if(auth.currentUser?.uid!==ADMIN_UID)return;
  const btn=$('dc-sync'),out=$('dc-status');btn.disabled=true;out.textContent='Checking published schedule…';

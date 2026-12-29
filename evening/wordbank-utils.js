@@ -122,3 +122,4 @@ function saveToWordBank(en, ko, btn) {
         btn.title = "Save to Word Bank"; btn.setAttribute('aria-label', btn.title);
     }
 }
+

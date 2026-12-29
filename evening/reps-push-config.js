@@ -3,6 +3,7 @@
 window.REPS_PUSH_CONFIG = Object.freeze({
   enabled: false,
   vapidPublicKey: '',
-  manageEndpoint: 'https://asia-northeast3-__EVENING_PROJECT_ID__.cloudfunctions.net/manageReviewPush',
+  manageEndpoint: '',
   region: 'asia-northeast3'
 });
+

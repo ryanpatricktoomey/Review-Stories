@@ -30,3 +30,4 @@ function membershipState(member) {
   return member ? (member.active === true ? 'active' : 'revoked') : 'unregistered';
 }
 module.exports = {seoulDay, nextMonth, validDate, readyPack, firstLesson, mayPublish, membershipState};
+

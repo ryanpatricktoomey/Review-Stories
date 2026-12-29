@@ -5,11 +5,11 @@ const {onCall, HttpsError} = require('firebase-functions/v2/https');
 const {initializeApp} = require('firebase-admin/app');
 const {getFirestore, FieldValue} = require('firebase-admin/firestore');
 initializeApp();
-const db = getFirestore();
+const db = getFirestore('reps-evening');
 const REGION = 'asia-northeast3';
 const {seoulDay,nextMonth,validDate,firstLesson,mayPublish,membershipState}=require('./lesson-policy');
 
-const TEACHER_UID = '__EVENING_TEACHER_UID__';
+const TEACHER_UID = 'VWok43w84cbFLVdn7zB9NeTTVbG2';
 const currentSeoulDate = () => new Intl.DateTimeFormat('en-CA', {
   timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'
 }).format(new Date());
@@ -25,7 +25,7 @@ const {getMessaging}=require('firebase-admin/messaging');
 const {onDocumentCreated}=require('firebase-functions/v2/firestore');
 const {onSchedule}=require('firebase-functions/v2/scheduler');
 const categories=['lessons','reviews','challenge','replies','announcements'];
-exports.registerRepsPush=onCall({maxInstances:3,region:REGION},async req=>{
+exports.eveningRegisterRepsPush=onCall({maxInstances:3,region:REGION},async req=>{
  const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first');
  const {token,preferences,remove,lessonOnly}=req.data||{};
  if(typeof token!=='string'||token.length<20||token.length>4096)throw new HttpsError('invalid-argument','Invalid token');
@@ -76,11 +76,11 @@ async function notifyLessonPack(month,pack,data){
  return repsNotify('lesson-'+month+'-'+pack,'lessons','새로운 수업 자료가 준비되었어요! 📚',
   '수업 자료를 지금 확인해 보세요.','lesson-files.html?pack='+encodeURIComponent(pack),null,month);
 }
-exports.repsLessonPublished=onDocumentCreated({maxInstances:3,region:REGION,document:'lessonMonths/{month}/packs/{pack}'},async e=>
+exports.eveningRepsLessonPublished=onDocumentCreated({maxInstances:3,region:REGION,database:"reps-evening",document:'lessonMonths/{month}/packs/{pack}'},async e=>
  notifyLessonPack(e.params.month,e.params.pack,e.data?.data()));
 // Packs staged before the month starts become visible when the calendar rolls over.
 // Only sweep the first day to avoid backfilling old alerts during deployment.
-exports.repsLessonMonthOpened=onSchedule({maxInstances:1,region:REGION,schedule:'*/10 * 1 * *',timeZone:'Asia/Seoul'},async()=>{
+exports.eveningRepsLessonMonthOpened=onSchedule({maxInstances:1,region:REGION,schedule:'*/10 * 1 * *',timeZone:'Asia/Seoul'},async()=>{
  const day=seoulDay();if(!day.endsWith('-01'))return;
  const month=day.slice(0,7),packs=await db.collection('lessonMonths').doc(month).collection('packs').get();
  for(const p of packs.docs)if(mayPublish(p.data(),month,day))await notifyLessonPack(month,p.id,p.data());
@@ -88,7 +88,7 @@ exports.repsLessonMonthOpened=onSchedule({maxInstances:1,region:REGION,schedule:
 // An authenticated student may enroll in the immediately upcoming month.
 // Access is recorded in the existing member collection. Never reactivate a
 // revoked member, never disclose the code, and throttle wrong guesses per UID.
-exports.repsUpcomingEnrollment=onCall({region:REGION,maxInstances:3},async req=>{
+exports.eveningRepsUpcomingEnrollment=onCall({region:REGION,maxInstances:3},async req=>{
  const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first');
  const profile=await db.collection('publicProfiles').doc(uid).get();
  if(!profile.get('nickname')||!profile.get('classTime'))throw new HttpsError('failed-precondition','Complete your profile');
@@ -127,8 +127,8 @@ exports.repsUpcomingEnrollment=onCall({region:REGION,maxInstances:3},async req=>
  }
  return {month,available:true,state,firstLessonDate:date};
 });
-exports.repsReplyPublished=onDocumentCreated({maxInstances:3,region:REGION,document:'notifications/{uid}/items/{item}'},async e=>repsNotify('reply-'+e.params.uid+'-'+e.params.item,'replies','You\'ve Got a New Reply!','새로운 답글을 확인해 보세요!','english-corner-notifications.html',e.params.uid));
-exports.repsShoutoutReply=onDocumentCreated({maxInstances:3,region:REGION,document:'shoutouts/{week}/posts/{post}/replies/{reply}'},async e=>{
+exports.eveningRepsReplyPublished=onDocumentCreated({maxInstances:3,region:REGION,database:"reps-evening",document:'notifications/{uid}/items/{item}'},async e=>repsNotify('reply-'+e.params.uid+'-'+e.params.item,'replies','You\'ve Got a New Reply!','새로운 답글을 확인해 보세요!','english-corner-notifications.html',e.params.uid));
+exports.eveningRepsShoutoutReply=onDocumentCreated({maxInstances:3,region:REGION,database:"reps-evening",document:'shoutouts/{week}/posts/{post}/replies/{reply}'},async e=>{
  const reply=e.data?.data();if(!reply?.uid)return;
  const post=e.data.ref.parent.parent;
  const owner=reply.targetReplyId?(await post.collection('replies').doc(reply.targetReplyId).get()).get('uid'):(await post.get()).get('uid');
@@ -136,7 +136,7 @@ exports.repsShoutoutReply=onDocumentCreated({maxInstances:3,region:REGION,docume
  const ref=db.collection('notifications').doc(owner).collection('items').doc('shoutout-'+e.params.reply);
  try{await ref.create({collectionName:'shoutouts',activityId:e.params.week,responseUid:e.params.post,replyId:e.params.reply,senderUid:reply.uid,nickname:reply.nickname||'Someone',emoji:reply.emoji||'💬',text:reply.text||'',read:false,createdAt:FieldValue.serverTimestamp()})}catch(err){if(err.code!==6&&err.code!=='already-exists')throw err}
 });
-exports.repsTargetShoutoutReply=onCall({region:REGION,maxInstances:3},async req=>{
+exports.eveningRepsTargetShoutoutReply=onCall({region:REGION,maxInstances:3},async req=>{
  const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first');
  const {week,post,target,text}=req.data||{};
  if(week!==(()=>{const d=new Date(currentSeoulDate()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)})()||![post,target].every(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x))||typeof text!=='string'||!text.trim()||text.length>500)throw new HttpsError('invalid-argument','Invalid reply');
@@ -147,7 +147,7 @@ exports.repsTargetShoutoutReply=onCall({region:REGION,maxInstances:3},async req=
  if(message.length>500)throw new HttpsError('invalid-argument','Reply must be 500 characters or fewer');
  await p.collection('replies').add({uid,nickname:profile.get('nickname'),classTime:profile.get('classTime'),emoji:profile.get('emoji')||'😊',text:message,targetReplyId:target,createdAt:FieldValue.serverTimestamp()});return {ok:true};
 });
-exports.repsAnnouncement=onCall({maxInstances:3,region:REGION},async req=>{
+exports.eveningRepsAnnouncement=onCall({maxInstances:3,region:REGION},async req=>{
  ensureTeacher(req);const {category,title,body,id}=req.data||{};
  if(!['reviews','announcements'].includes(category)||typeof title!=='string'||!title.trim()||title.length>100||typeof body!=='string'||body.length>240||typeof id!=='string'||id.length>100)throw new HttpsError('invalid-argument','Invalid announcement');
  return repsNotify(category+'-'+id,category,title,body,category==='reviews'?'index.html#review-stories':'index.html');
@@ -155,7 +155,7 @@ exports.repsAnnouncement=onCall({maxInstances:3,region:REGION},async req=>{
 
 // Keep the two existing scheduled endpoints deployable without deleting cloud resources.
 // Challenge opening stays silent. The upload check and teacher fallback share one daily lock.
-exports.repsDailyChallenge=onSchedule({maxInstances:3,region:REGION,schedule:'0 0 1 1 *',timeZone:'Asia/Seoul'},async ()=>{});
+exports.eveningRepsDailyChallenge=onSchedule({maxInstances:3,region:REGION,schedule:'0 0 1 1 *',timeZone:'Asia/Seoul'},async ()=>{});
 const reviewBase='https://ryanpatricktoomey.github.io/Review-Stories/evening/';
 const reviewTimes=['1915','2030'];
 
@@ -181,7 +181,7 @@ function reviewDay(now) {
  if([2,5].includes(weekday)){d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}
  return null;
 }
-exports.repsReviewReady=onSchedule({maxInstances:1,region:REGION,schedule:'*/10 * * * 1,2,4,5',timeZone:'Asia/Seoul'},async ()=>{
+exports.eveningRepsReviewReady=onSchedule({maxInstances:1,region:REGION,schedule:'*/10 * * * 1,2,4,5',timeZone:'Asia/Seoul'},async ()=>{
  const today=currentSeoulDate(),day=reviewDay(today);
  if(!day||day<'2027-01-04')return;
  const hhmm=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
@@ -205,11 +205,11 @@ async function dailyStatus(day){
  return {day,active,automatic:true,sent:event.exists,finished:!!event.get('finishedAt'),
   accepted:event.get('sent')||0,failed:event.get('failed')||0,title:dailyTitle,body:dailyBody};
 }
-exports.repsDailyStatus=onCall({region:REGION,maxInstances:3},async req=>{
+exports.eveningRepsDailyStatus=onCall({region:REGION,maxInstances:3},async req=>{
  ensureTeacher(req);
  return dailyStatus(currentSeoulDate());
 });
-exports.repsSendDaily=onCall({region:REGION,maxInstances:3},async req=>{
+exports.eveningRepsSendDaily=onCall({region:REGION,maxInstances:3},async req=>{
  ensureTeacher(req);
  const day=currentSeoulDate();
  if(req.data?.day!==day)throw new HttpsError('failed-precondition','The date changed. Refresh the dashboard.');
@@ -220,7 +220,7 @@ exports.repsSendDaily=onCall({region:REGION,maxInstances:3},async req=>{
  return dailyStatus(day);
 });
 
-exports.repsTestPush=onCall({region:REGION,maxInstances:1},async req=>{
+exports.eveningRepsTestPush=onCall({region:REGION,maxInstances:1},async req=>{
  ensureTeacher(req);
  return repsNotify('test-'+crypto.randomUUID(),'announcements','A Message from Ryan쌤','Reps 알림 테스트입니다!','index.html',req.auth.uid);
 });
@@ -230,7 +230,7 @@ async function hallDay(doc){
  const data=doc.data(),close=data.closeAt?.toMillis(),open=data.openAt?.toMillis();
  if(!close||!open)return null;
  if(Date.now()<close)return {date:doc.id,status:Date.now()<open?'upcoming':'active'};
- const ref=db.collection('repsHallOfFame').doc(doc.id);
+ const ref=db.collection('eveningRepsHallOfFame').doc(doc.id);
  const saved=await ref.get();if(saved.exists)return saved.data();
  const results=await doc.ref.collection('results').where('status','==','finished').get();
  const rows=results.docs.map(d=>d.data()).filter(v=>typeof v.uid==='string'&&Number.isInteger(v.score)&&v.score>=0&&v.score<=10&&Number.isFinite(v.elapsedMs)&&v.elapsedMs>=0).sort((a,b)=>b.score-a.score||a.elapsedMs-b.elapsedMs||a.uid.localeCompare(b.uid));
@@ -240,7 +240,7 @@ async function hallDay(doc){
  try{await ref.create(value)}catch(e){if(e.code!==6&&e.code!=='already-exists')throw e;return (await ref.get()).data()}
  return value;
 }
-exports.repsHallOfFame=onCall({region:REGION,maxInstances:3},async req=>{
+exports.eveningRepsHallOfFame=onCall({region:REGION,maxInstances:3},async req=>{
  const week=req.data?.week;
  if(typeof week!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(week))throw new HttpsError('invalid-argument','Invalid week');
  const start=new Date(week+'T12:00:00Z');
@@ -249,8 +249,30 @@ exports.repsHallOfFame=onCall({region:REGION,maxInstances:3},async req=>{
  const docs=await db.collection('dailyChallenges').where('__name__','>=',week).where('__name__','<',end).get();
  return {days:(await Promise.all(docs.docs.map(hallDay))).filter(Boolean)};
 });
-exports.repsFinalizeWinners=onSchedule({region:REGION,maxInstances:1,schedule:'5 12 * * *',timeZone:'Asia/Seoul'},async()=>{
+exports.eveningRepsFinalizeWinners=onSchedule({region:REGION,maxInstances:1,schedule:'5 12 * * *',timeZone:'Asia/Seoul'},async()=>{
  const today=currentSeoulDate(),start=new Date(Date.parse(today+'T12:00:00Z')-35*86400000).toISOString().slice(0,10);
  const docs=await db.collection('dailyChallenges').where('__name__','>=',start).where('__name__','<=',today).get();
  for(const doc of docs.docs){if(doc.get('closeAt')?.toMillis()<=Date.now())await hallDay(doc)}
+});
+
+
+
+// Dedicated private evening bucket. No default-database or morning bucket access.
+exports.eveningRepsPdfAccess=onCall({region:REGION,maxInstances:3,serviceAccount:'974755614972-compute@developer.gserviceaccount.com'},async req=>{
+ const uid=req.auth?.uid;
+ if(!uid)throw new HttpsError('unauthenticated','Sign in first');
+ const {path,action}=req.data||{};
+ const match=typeof path==='string'&&path.match(/^lesson-files\/(\d{4}-\d{2})\/(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})\/(FULL|A5|A4)\.pdf$/);
+ if(!match||!['read','write'].includes(action)||!validDate(match[2],match[1])||!validDate(match[3],match[1])||match[2]>match[3])throw new HttpsError('invalid-argument','Invalid PDF path');
+ const teacher=uid===TEACHER_UID;
+ if(action==='write'&&!teacher)throw new HttpsError('permission-denied','Teacher only');
+ const month=db.collection('lessonMonths').doc(match[1]);
+ if(!teacher){
+  const [period,member,pack]=await Promise.all([month.get(),month.collection('members').doc(uid).get(),month.collection('packs').doc(match[2]+'_'+match[3]).get()]);
+  const time=Date.now(),start=period.get('startsAt')?.toMillis(),end=period.get('endsAt')?.toMillis();
+  if(member.get('active')!==true||!Number.isFinite(start)||!Number.isFinite(end)||time<start||time>=end||!pack.get('versions')?.includes(match[4]))throw new HttpsError('permission-denied','No current lesson access');
+ }
+ const file=require('firebase-admin/storage').getStorage().bucket('review-stories-f251f-reps-evening').file(path);
+ const [url]=await file.getSignedUrl({version:'v4',action:action==='write'?'write':'read',expires:Date.now()+5*60*1000,...(action==='write'?{contentType:'application/pdf'}:{})});
+ return {url};
 });

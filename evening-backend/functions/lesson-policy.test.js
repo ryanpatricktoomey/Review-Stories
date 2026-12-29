@@ -28,3 +28,4 @@ test('revoked state cannot be treated as absent',()=>{
  assert.equal(membershipState({active:false}),'revoked');
  assert.equal(membershipState({active:true}),'active');
 });
+

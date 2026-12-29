@@ -98,3 +98,4 @@
     if (!document.hidden) render();
   });
 })();
+

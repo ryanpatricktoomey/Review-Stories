@@ -1,0 +1,9 @@
+# Evening Reps – staged clean clone
+This branch is not the production app. Do not merge until the configuration and access rules are validated.
+- Start with a **new Firebase project** with an empty Firestore database, a new Storage bucket, Google sign-in and a new web app registration. No import or copy of production data.
+- Replace __EVENING_PROJECT_ID__, __EVENING_AUTH_DOMAIN__, __EVENING_API_KEY__, __EVENING_STORAGE_BUCKET__, __EVENING_SENDER_ID__, __EVENING_APP_ID__, __EVENING_TEACHER_UID__, __EVENING_PUBLIC_VAPID__ with values from the new project only. Teacher UID must be obtained from the new project's authentication users after the teacher first signs in. Never use a private VAPID key.
+- Authorize ryanpatricktoomey.github.io for Google login. The evening app has isolated cache and browser storage keys.
+- The repository's morning rules file is only a partial proposed ruleset, not a verified copy of production rules. Obtain the live Firestore and Storage rules from the existing project, review and adapt the teacher ID, 19:15/20:30 class options and project-specific paths. Keep the new database deny-by-default until these are verified. Never deploy to the morning project.
+- Deploy functions only by explicitly passing the new project ID: firebase deploy --only functions --project <new-evening-project-id> from evening-backend. Cloud Functions and Storage may require the Blaze billing plan; get owner approval before enabling paid services.
+- Verify teacher and student login, access-code activation, reviews, word bank, comments, weekly materials, notifications and separation between morning/evening on a test account before publishing.
+- Review uploads go in evening/ only, as M.D Review 1915.html and M.D Review 2030.html plus corresponding unique audio files. Use explicit YYYY-M.D names for future years. Add challenge and quick-reps data only to the evening schedules.

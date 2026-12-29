@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>English Corner · Teacher Dashboard</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#0f172a;color:#f8fafc;font:16px/1.5 system-ui,sans-serif;margin:0;padding:22px}.wrap{max-width:760px;margin:auto}.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px;margin:16px 0}h1{margin:8px 0}a{color:#67e8f9}label{display:block;margin:12px 0 5px;font-weight:650}input,select,textarea{background:#0f172a;color:white;border:1px solid #64748b;border-radius:9px;padding:11px;width:100%;font:inherit}textarea{min-height:75px}button{border:0;border-radius:10px;background:#14b8a6;color:#042f2e;padding:11px 15px;font:inherit;font-weight:750;cursor:pointer}button.secondary{background:#334155;color:white}button:disabled{opacity:.5}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.hidden{display:none!important}.muted{color:#a7b6cb}.option{margin:8px 0}.item{border-top:1px solid #475569;padding:12px 0}#status{color:#fbbf24;min-height:24px}.preview{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main class="wrap"><a href="index.html">← Review Stories</a><h1>☕ Teacher Dashboard</h1><p class="muted">Create, preview, schedule, and manage English Corner activities.</p><p id="status" role="status">Checking your teacher account…</p>
+<section id="login" class="card hidden"><p>Only the teacher account can open this dashboard.</p><button id="signin">Sign in with Google</button></section>
+<div id="teacher" class="hidden"><section class="card"><h2><svg xmlns="http://www.w3.org/2000/svg" class="reps-chalk" aria-hidden="true" viewBox="0 0 24 24" style="color:#a8dcca;width:26px;height:26px;flex:none;vertical-align:-5px" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6v15h14M6 3h9l6 6v9H6Z"/><path d="M15 3v6h6M9 12h9M9 15h6"/></svg> Lesson Files</h2><p class="muted">Manage monthly access codes, weekly PDF packs and student memberships.</p><a href="lesson-files.html?manage=1">Open Lesson Files management →</a></section><section class="card" id="daily-challenge-admin"><h2>🏆 Daily Challenge Management</h2><p class="muted">Register challenge dates from the published schedule in Firestore. Existing attempts and results are preserved.</p><button type="button" id="dc-sync">Sync challenge dates to Firebase</button><p id="dc-status" role="status" aria-live="polite" style="white-space:pre-wrap"></p></section>
+<section class="card"><h2>Create an activity</h2><form id="editor">
+<label for="date">Activity date (Korea time)</label><input id="date" type="date" required>
+<label for="type">Activity template</label><select id="type"><option value="question">💬 Daily Question</option><option value="challenge">🎯 English Challenge</option><option value="expression">💡 Expression of the Day</option><option value="poll">📊 Poll</option><option value="quiz">🧠 Quiz</option></select>
+<label for="question" id="question-label">Discussion question</label><textarea id="question" maxlength="300" required placeholder="What's one thing you wish you'd discovered sooner?"></textarea>
+<div id="expression-fields" class="hidden"><label for="meaning">Korean meaning</label><input id="meaning" maxlength="200" placeholder="판도를 바꾸는 것"></div>
+<label for="hint" id="hint-label">Optional sentence starter or example</label><textarea id="hint" maxlength="500"></textarea>
+<div id="options-fields" class="hidden"><label>Answer options (at least 2)</label><div id="option-list"></div><button type="button" id="add-option" class="secondary">+ Add option</button><div id="quiz-fields" class="hidden"><label for="correct">Correct answer</label><select id="correct"></select><label for="explanation">Explanation (optional)</label><textarea id="explanation" maxlength="500"></textarea></div></div>
+<div class="row" style="margin-top:18px"><button type="button" id="preview-button" class="secondary">Preview</button><button type="button" id="draft-button" class="secondary">Save draft</button><button type="submit">Publish / Schedule</button></div><p class="muted">Future dates will appear automatically on their date. Publishing today's activity makes it visible immediately. Saving a draft keeps it private.</p></form>
+<div id="preview" class="card hidden preview"></div></section>
+<section class="card"><h2>Push Announcement</h2><label for="push-title">Title</label><input id="push-title" maxlength="100" value="A Message from Ryan쌤"><label for="push-body">Message</label><textarea id="push-body" maxlength="240"></textarea><button id="push-send" type="button">Send announcement</button><button id="push-test" type="button" class="secondary">Send test to my devices</button><p id="push-result" role="status"></p></section><section class="card" id="review-push-admin">
+  <h2>📢 Daily Reps Notification</h2>
+  <p class="muted">One combined alert opens the Reps homepage. The manual button is a backup.</p><p id="daily-preview"></p>
+  <p id="review-push-day" class="muted"></p>
+  <p id="review-push-status" role="status" class="muted">Checking notification setup…</p>
+  <button type="button" id="review-push-send" disabled>🔔 Send manually</button>
+  <p class="muted" style="font-size:.85rem">One announcement per Korea calendar day. Only devices that opted in will receive it.</p>
+</section>
+<section class="card"><h2>Manage activities</h2><div id="activity-list">Loading…</div></section></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script><script>
+(()=>{
+const config={apiKey:"__EVENING_API_KEY__",authDomain:"__EVENING_AUTH_DOMAIN__",projectId:"__EVENING_PROJECT_ID__",storageBucket:"__EVENING_STORAGE_BUCKET__",messagingSenderId:"__EVENING_SENDER_ID__",appId:"__EVENING_APP_ID__"};
+const ADMIN_UID="__EVENING_TEACHER_UID__";if(!firebase.apps.length)firebase.initializeApp(config);
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+$('date').value=today();let stop=null;
+const status=s=>$('status').textContent=s;
+$('signin').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>status(e.message));
+auth.onAuthStateChanged(u=>{if(stop){stop();stop=null}const ok=!!u&&u.uid===ADMIN_UID;$('login').classList.toggle('hidden',ok);$('teacher').classList.toggle('hidden',!ok);status(ok?'Signed in as teacher.':u?'This Google account is not authorized as the teacher.':'Sign in with your teacher Google account.');if(ok){listen();loadReviewPushStatus()}else{$('review-push-send').disabled=true}});
+
+// Teacher-only callable functions verify the Firebase Authentication UID on the server.
+const pushFns=firebase.app().functions('asia-northeast3');
+let dailyState=null;
+function displayDaily(state){
+ dailyState=state;
+ $('review-push-day').textContent='Korea · '+state.day;
+ $('daily-preview').textContent=state.title+' '+state.body;
+ $('review-push-status').textContent=state.sent?
+  (state.finished?'Already sent. Accepted: '+state.accepted+', failed: '+state.failed:'Send already started. Refresh for results.'):
+  state.active?(state.automatic?'Automatic checks every 5 minutes from noon through 10:55 PM KST. All five reviews and audio files must be live. No action needed.':'Manual mode. Automatic checks require the Firebase update.'):'Waiting for today’s challenge. Check the Firebase date sync and refresh after noon.';
+ $('review-push-send').disabled=state.sent||!state.active;
+}
+async function loadReviewPushStatus(){
+ dailyState=null;
+ $('review-push-send').disabled=true;
+ try{displayDaily((await pushFns.httpsCallable('repsDailyStatus')()).data)}
+ catch(err){$('review-push-status').textContent='Daily push unavailable. Check Firebase deployment and refresh. '+err.message}
+}
+$('review-push-send').onclick=async()=>{
+ const state=dailyState,button=$('review-push-send');
+ if(auth.currentUser?.uid!==ADMIN_UID||button.disabled||!state?.active||state.sent)return;
+ if(state.day!==today())return loadReviewPushStatus();
+ if(!confirm('Send now without waiting for automatic checks? Confirm all five reviews and audio files are live.\\n\\n'+state.title+'\\n'+state.body))return;
+ button.disabled=true;
+ $('review-push-status').textContent='Sending…';
+ try{displayDaily((await pushFns.httpsCallable('repsSendDaily')({day:state.day})).data)}
+ catch(err){$('review-push-status').textContent='Could not confirm the send. Refresh to check status. '+err.message}
+};
+function addOption(value=''){const list=$('option-list'),row=document.createElement('div');row.className='row option-row';row.style.margin='8px 0';const input=document.createElement('input');input.className='option';input.maxLength=120;input.placeholder='Answer option';input.value=value;input.style.flex='1';input.style.width='auto';const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.onclick=()=>{row.remove();refreshCorrect()};input.oninput=refreshCorrect;row.append(input,remove);list.append(row);refreshCorrect()}
+function refreshCorrect(){const select=$('correct'),previous=select.value;select.replaceChildren();[...document.querySelectorAll('#option-list .option')].forEach((input,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent='Option '+(i+1)+(input.value.trim()?' — '+input.value.trim():'');select.append(option)});if([...select.options].some(o=>o.value===previous))select.value=previous}
+function setOptions(options){$('option-list').replaceChildren();(options.length?options:['','']).forEach(addOption);refreshCorrect()}
+$('add-option').onclick=()=>addOption();setOptions(['','','','']);
+$('type').onchange=()=>{const type=$('type').value,choice=type==='poll'||type==='quiz';$('expression-fields').classList.toggle('hidden',type!=='expression');$('options-fields').classList.toggle('hidden',!choice);$('quiz-fields').classList.toggle('hidden',type!=='quiz');$('question-label').textContent=({question:'Discussion question',challenge:'Challenge instructions',expression:'Expression',poll:'Poll question',quiz:'Quiz question'})[type];$('hint-label').textContent=type==='expression'?'Example sentence / student task':'Optional hint, example, or instructions'};
+function values(){const type=$('type').value,options=[...document.querySelectorAll('.option')].map(x=>x.value.trim()).filter(Boolean),question=$('question').value.trim(),hint=$('hint').value.trim(),date=$('date').value;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!question)throw Error('Enter a date and activity text.');
+if((type==='poll'||type==='quiz')&&options.length<2)throw Error('Add at least two options.');
+const selectedOption=Number($('correct').value),allOptions=[...document.querySelectorAll('#option-list .option')];const correctIndex=allOptions.slice(0,selectedOption).filter(x=>x.value.trim()).length;if(type==='quiz'&&(!allOptions[selectedOption]||!allOptions[selectedOption].value.trim()))throw Error('Choose a correct answer that has text.');
+return {date,type,question,hint,meaning:type==='expression'?$('meaning').value.trim():'',options:type==='poll'||type==='quiz'?options:[],correctIndex:type==='quiz'?correctIndex:-1,explanation:type==='quiz'?$('explanation').value.trim():'',published:false}}
+$('preview-button').onclick=()=>{try{const a=values();$('preview').classList.remove('hidden');$('preview').textContent=[a.type.toUpperCase(),a.question,a.meaning,a.hint,...a.options.map((o,i)=>(i+1)+'. '+o),a.explanation].filter(Boolean).join('\n\n')}catch(e){status(e.message)}};
+async function save(published){if(auth.currentUser?.uid!==ADMIN_UID)return;try{const data=values();data.published=published;data.createdBy=ADMIN_UID;data.updatedAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('activities').doc(data.date).set(data);status(published?'Published/scheduled for '+data.date:'Draft saved for '+data.date)}catch(e){status('Could not save: '+e.message)}}
+$('editor').onsubmit=e=>{e.preventDefault();save(true)};$('draft-button').onclick=()=>save(false);
+function listen(){stop=db.collection('activities').orderBy('date','desc').limit(90).onSnapshot(s=>{const root=$('activity-list');root.replaceChildren();if(s.empty){root.textContent='No activities yet.';return}s.forEach(d=>{const a=d.data(),row=document.createElement('div');row.className='item';const heading=document.createElement('p');heading.textContent=d.id+' · '+a.type+' · '+(a.published?'Published':'Draft')+' — '+a.question;row.append(heading);const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>{for(const k of ['date','type','question','hint','meaning','explanation'])if($(k))$(k).value=a[k]||'';$('type').dispatchEvent(new Event('change'));setOptions(a.options||[]);$('correct').value=String(a.correctIndex??0);window.scrollTo({top:0,behavior:'smooth'});status('Loaded '+d.id+' into the editor. Save to apply changes.')};row.append(edit);const toggle=document.createElement('button');toggle.className='secondary';toggle.style.marginLeft='8px';toggle.textContent=a.published?'Unpublish':'Publish';toggle.onclick=async()=>{try{await d.ref.update({published:!a.published,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){status(e.message)}};row.append(toggle);root.append(row)})},e=>status('Could not load activities: '+e.message))}
+$('push-test').onclick=async()=>{const b=$('push-test'),out=$('push-result');b.disabled=true;try{const r=await firebase.app().functions('asia-northeast3').httpsCallable('repsTestPush')({});out.textContent='Accepted: '+r.data.sent+'; failed: '+r.data.failed}catch(e){out.textContent=e.message}finally{b.disabled=false}};
+$('push-send').onclick=async()=>{if(auth.currentUser?.uid!==ADMIN_UID)return;const title=$('push-title').value.trim(),body=$('push-body').value.trim(),out=$('push-result'),b=$('push-send');if(!title||!body){out.textContent='Enter a title and message.';return}if(!confirm('Send this announcement to opted-in devices?'))return;b.disabled=true;try{const r=await firebase.app().functions('asia-northeast3').httpsCallable('repsAnnouncement')({category:'announcements',title,body,id:crypto.randomUUID()});out.textContent='Accepted: '+r.data.sent+'; failed: '+r.data.failed;$('push-body').value=''}catch(e){out.textContent=e.message}finally{b.disabled=false}};
+$('dc-sync').onclick=async()=>{
+ if(auth.currentUser?.uid!==ADMIN_UID)return;
+ const btn=$('dc-sync'),out=$('dc-status');btn.disabled=true;out.textContent='Checking published schedule…';
+ try{
+ const response=await fetch('./daily-challenge/schedule.json',{cache:'no-store'});
+ if(!response.ok)throw new Error('Schedule could not be loaded: '+response.status);
+ const data=await response.json();
+ if(!Array.isArray(data.challenges)||!data.challenges.length)throw new Error('No challenges found');
+ const seen=new Set(),rows=data.challenges.map(c=>{
+ const open=Date.parse(c.openAt),close=Date.parse(c.closeAt);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(c.id)||seen.has(c.id)||!Number.isFinite(open)||!Number.isFinite(close)||close<=open||c.questions?.length!==10)throw new Error('Invalid challenge: '+c.id);
+ seen.add(c.id);return {id:c.id,open,close};
+ });
+ const messages=[];
+ for(const c of rows){
+ const ref=db.collection('dailyChallenges').doc(c.id);
+ const result=await db.runTransaction(async tx=>{
+ const snap=await tx.get(ref),old=snap.data();
+ if(old?.openAt?.toMillis?.()===c.open&&old?.closeAt?.toMillis?.()===c.close)return 'Already synced';
+ if(c.close<=Date.now())return 'Past challenge — left unchanged';
+ tx.set(ref,{openAt:firebase.firestore.Timestamp.fromMillis(c.open),closeAt:firebase.firestore.Timestamp.fromMillis(c.close)},{merge:true});
+ return snap.exists?'Updated':'Created';
+ });
+ if(result!=='Past challenge — left unchanged'){
+ const check=(await ref.get({source:'server'})).data();
+ if(check?.openAt?.toMillis?.()!==c.open||check?.closeAt?.toMillis?.()!==c.close)throw new Error('Verification failed: '+c.id);
+ }
+ messages.push(c.id+' — '+result);out.textContent=messages.join('\n');
+ }
+ out.textContent+='\nSync complete. Active and upcoming dates verified.';
+ }catch(e){out.textContent+='\nSync failed: '+e.message;console.error(e)}
+ finally{btn.disabled=false}
+};
+})();
+</script></body></html>

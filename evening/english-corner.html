@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonus Activity Archive · Reps</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:12px;background:#0f172a;color:#f8fafc;font:16px/1.55 system-ui,-apple-system,sans-serif}.wrap{max-width:680px;margin:auto}a{color:#38bdf8}.card{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:20px;margin:18px 0}h1{margin:12px 0}h2{margin:0 0 12px;font-size:1.2rem}.muted{color:#a7b6cb}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input,select,textarea,button{font:inherit;border-radius:10px;padding:10px}input,select,textarea{width:100%;background:#0f172a;border:1px solid #64748b;color:white}textarea{min-height:85px}button{background:#14b8a6;color:#082f30;border:0;font-weight:700;cursor:pointer}button.secondary{background:#334155;color:white}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}.activity-text{white-space:pre-wrap;overflow-wrap:anywhere}.reply{border-top:1px solid #475569;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.reply strong{color:#5eead4}.thread{margin:10px 0 0 14px;padding-left:12px;border-left:2px solid #475569}.thread-item{padding:8px 0;border-bottom:1px solid #334155;overflow-wrap:anywhere;white-space:pre-wrap}.thread-item:last-child{border-bottom:0}.thread-form{margin-top:8px}.thread-form textarea{min-height:65px}.reply-toggle{margin-top:8px}.view-all{display:block;text-align:center;margin:12px auto 2px}.compact-more{margin-top:10px}.teacher-name{color:#fbbf24!important}.meta{font-size:.82rem;color:#a7b6cb}.activity-type{font-size:1.08rem;font-weight:800;color:#5eead4;margin:7px 0 5px}label{display:block;margin:10px 0 5px}#status{min-height:24px;color:#fbbf24}.small{font-size:.88rem}
+ .poll-choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#0f172a;color:#f8fafc;border:1px solid #475569;margin:8px 0;padding:13px;border-radius:12px;font-weight:600}.poll-choice.selected{border-color:#2dd4bf;background:#134e4a}.poll-circle{width:20px;height:20px;border:2px solid #94a3b8;border-radius:50%;flex:none;display:grid;place-items:center}.poll-choice.selected .poll-circle{border-color:#5eead4}.poll-choice.selected .poll-circle:after{content:'';width:10px;height:10px;background:#5eead4;border-radius:50%}.poll-result{margin:12px 0}.poll-result-top{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:5px}.poll-track{height:13px;background:#334155;border-radius:999px;overflow:hidden}.poll-fill{height:100%;background:#14b8a6;border-radius:999px;transition:width .35s}.poll-result.mine .poll-fill{background:#fbbf24}.poll-result.mine .poll-result-top{color:#fbbf24;font-weight:700}.poll-comment-toggle{width:100%;margin-top:14px} </style><script src="./reps-back.js" defer></script>
+<style>body:has(#bonus-details) article.card{border:0;background:transparent;margin:0;padding:4px 0}body:has(#bonus-details){background:transparent;padding:0}body:has(#bonus-details) .activity-type{display:flex;align-items:center;gap:6px}</style><link rel="stylesheet" href="./reps-design.css?v=3">
+<script src="./reps-native.js?v=1" defer></script>
+<meta name="theme-color" content="#0f172a">
+</head><body><main class="wrap">
+<a id="back-link" href="index.html">← Review Stories</a><h1>📚 Bonus Activity Archive</h1>
+<p class="muted" id="corner-intro">A little English practice, together.</p>
+<div id="status" role="status"></div>
+<section id="account" class="card hidden"><div class="row"><span id="account-label">Checking sign-in…</span><button id="signin" class="hidden">Sign in with Google</button><button id="signout" class="secondary hidden">Sign out</button></div></section>
+<section id="profile-card" class="card hidden"><h2>What should we call you?</h2><button id="close-profile" type="button" class="secondary small hidden">Close</button><p class="muted small">Choose a nickname and class time. Only these are shown publicly, not your Google email.</p>
+<form id="profile-form"><label for="nickname">Nickname</label><input id="nickname" maxlength="30" required placeholder="e.g. Sophia">
+<label for="class-time">Class time</label><select id="class-time" required><option value="">Choose your class</option><option value="19:15">E1 · 7:15–8:15 PM</option><option value="20:30">E2 · 8:30–9:30 PM</option></select><p><button type="submit">Save my profile</button></p></form><div id="profile-account" class="row"><span id="profile-account-label" class="muted small"></span><button id="profile-signin" type="button" class="secondary hidden">Sign in with Google</button><button id="profile-signout" type="button" class="secondary hidden">Sign out</button></div></section>
+<p id="teacher-link" class="hidden"><a href="english-corner-admin.html">Teacher dashboard →</a></p>
+<section class="card" id="activity-section"><h2 id="activity-heading">Today's Bonus Activity</h2><div id="activities"><p class="muted">Loading activities…</p></div></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(()=>{
+'use strict';
+const config={apiKey:"__EVENING_API_KEY__",authDomain:"__EVENING_AUTH_DOMAIN__",projectId:"__EVENING_PROJECT_ID__",storageBucket:"__EVENING_STORAGE_BUCKET__",messagingSenderId:"__EVENING_SENDER_ID__",appId:"__EVENING_APP_ID__"};
+const ADMIN_UID="__EVENING_TEACHER_UID__";
+if(!firebase.apps.length)firebase.initializeApp(config);
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+if(new URLSearchParams(location.search).get('embed')==='1'){
+  $('back-link').classList.add('hidden');
+  document.body.style.padding='0';
+  document.querySelector('.wrap').style.maxWidth='none';
+  const reportHeight=()=>window.parent.postMessage({type:'english-corner-height',height:Math.ceil(document.querySelector('main.wrap').getBoundingClientRect().bottom+window.scrollY+8)},location.origin);
+  if(window.ResizeObserver)new ResizeObserver(reportHeight).observe(document.body);
+  window.addEventListener('load',reportHeight);
+  setTimeout(reportHeight,100);
+}
+const isEmbed=new URLSearchParams(location.search).get('embed')==='1',isArchive=new URLSearchParams(location.search).get('archive')==='1';
+if(isEmbed){document.querySelector('main.wrap > h1').classList.add('hidden');$('account').classList.add('hidden');$('profile-card').classList.add('hidden');$('corner-intro').classList.add('hidden');$('activity-section').style.margin='0';$('activity-section').style.padding='14px';$('activity-heading').style.fontSize='1.05rem'}
+if(isArchive)$('activity-heading').textContent='Bonus Activity Archive';
+let user=null,profile=null,stopActivities=null,stopResponses=[];const targetParams=new URLSearchParams(location.search),targetActivity=targetParams.get('activity'),targetResponse=targetParams.get('response'),targetReply=targetParams.get('reply');const displayName=(uid,nickname,emoji)=>uid===ADMIN_UID?'👨‍🏫 Ryan쌤':((emoji||'😊')+' '+(nickname||'Student'));
+function showProfile(){ if(isEmbed)return; $('profile-card').classList.remove('hidden');$('close-profile').classList.toggle('hidden',!profile); }
+function hideProfile(){if(profile)$('profile-card').classList.add('hidden')}
+$('close-profile').onclick=hideProfile;
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='english-corner-manage-profile')location.href='english-corner-profile.html'});
+function status(s){$('status').textContent=s}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function clearSubs(){if(stopActivities){stopActivities();stopActivities=null}stopResponses.forEach(f=>f());stopResponses=[]}
+$('signin').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>status(e.message));
+$('signout').onclick=()=>auth.signOut().catch(e=>status(e.message));
+$('profile-signin').onclick=()=>$('signin').click();
+$('profile-signout').onclick=()=>$('signout').click();
+// Published activities are readable without signing in. Begin fetching them immediately,
+// instead of waiting for Google auth and the student's profile document.
+// Show a safe cache of the PUBLIC activity while Firestore starts.
+const cachedKey='reps-evening-public-activity-v1';
+let latestDocs=null;
+function renderPublicActivities(docs) {
+  stopResponses.forEach(f=>f());stopResponses=[];
+  const list=docs.filter(d=>d.id<=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).sort((a,b)=>b.id.localeCompare(a.id)).filter(d=>!targetActivity||d.id===targetActivity).slice(0,isArchive?30:1);
+  $('activities').replaceChildren();
+  if(!list.length){$('activities').append(el('p','muted','No activities yet. Check back soon!'));if(isEmbed)window.parent.postMessage({type:'english-corner-ready'},location.origin);return;}
+  list.forEach(d=>renderActivity(d));
+  if(isEmbed){
+    const article=$('activities').querySelector('article');
+    if(article){
+      const heading=article.querySelector('h2');
+      const details=document.createElement('div');details.id='bonus-details';
+      while(heading.nextSibling)details.append(heading.nextSibling);
+      article.append(details);
+      requestAnimationFrame(()=>window.parent.postMessage({type:'english-corner-height',height:Math.ceil(document.querySelector('main.wrap').getBoundingClientRect().bottom+window.scrollY+8)},location.origin));
+    }
+  }
+  if(isEmbed)window.parent.postMessage({type:'english-corner-ready'},location.origin);
+}
+if(isEmbed&&!targetActivity){
+  try{
+    const cached=JSON.parse(localStorage.getItem(cachedKey)||'null');
+    const currentDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    if(cached&&cached.id<=currentDate&&Date.now()-cached.savedAt<96*60*60*1000){
+      renderPublicActivities([{id:cached.id,data:()=>cached.activity}]);
+    }
+  }catch(_){}
+}
+listenActivities();
+auth.onAuthStateChanged(async u=>{
+user=u;profile=null;$('signin').classList.toggle('hidden',!!u);$('signout').classList.toggle('hidden',!u);$('account-label').textContent=u?'Signed in with Google':'Browsing as a visitor';
+$('teacher-link').classList.toggle('hidden',!u||u.uid!==ADMIN_UID);$('profile-card').classList.add('hidden');$('profile-signin').classList.toggle('hidden',!!u);$('profile-signout').classList.toggle('hidden',!u);$('profile-account-label').textContent=u?'Signed in with Google':'Not signed in';
+if(u){try{const snap=await db.collection('publicProfiles').doc(u.uid).get();if(auth.currentUser?.uid!==u.uid)return;if(snap.exists){profile=snap.data();$('nickname').value=profile.nickname||'';$('class-time').value=profile.classTime||'';$('profile-card').querySelector('h2').textContent='Edit your profile';} if(!profile){window.parent===window?location.href='english-corner-profile.html?setup=1':window.parent.postMessage({type:'english-corner-setup-needed'},location.origin)}}catch(e){status('Profile unavailable: '+e.message)}}
+
+if(latestDocs)renderPublicActivities(latestDocs);
+});
+$('profile-form').onsubmit=async e=>{e.preventDefault();if(!user)return;const nickname=$('nickname').value.trim(),classTime=$('class-time').value;if(nickname.length<2||nickname.length>30||!['19:15','20:30'].includes(classTime)){status('Enter a nickname (2–30 characters) and select a class.');return}try{await db.collection('publicProfiles').doc(user.uid).set({nickname,classTime});profile={nickname,classTime};status('Profile saved!');hideProfile();listenActivities()}catch(err){status('Could not save profile: '+err.message)}};
+function listenActivities(keepVisible=false){
+  clearSubs();
+  if(!keepVisible && !$('activities').querySelector('article')) $('activities').replaceChildren(el('p','muted','Loading activities…'));
+  stopActivities=db.collection('activities').where('published','==',true).limit(100).onSnapshot(snap=>{
+    latestDocs=snap.docs;
+    if(isEmbed&&!targetActivity){
+      const mostRecent=snap.docs.filter(d=>d.id<=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())).sort((a,b)=>b.id.localeCompare(a.id))[0];
+      if(mostRecent){
+        const d=mostRecent.data();
+        const activity={date:d.date,type:d.type,question:d.question,meaning:d.meaning||'',hint:d.hint||'',options:d.options||[],correctIndex:d.correctIndex,explanation:d.explanation||''};
+        try{localStorage.setItem(cachedKey,JSON.stringify({id:mostRecent.id,activity,savedAt:Date.now()}))}catch(_){}
+      }
+    }
+    renderPublicActivities(snap.docs);
+  },e=>{status('Could not load activities: '+e.message);if(!$('activities').querySelector('article'))$('activities').replaceChildren(el('p','muted','Activities unavailable.'));if(isEmbed)window.parent.postMessage({type:'english-corner-ready'},location.origin)});
+}
+function renderPoll(doc,data,box){
+ const options=data.options.map(v=>String(v)),voteArea=el('div'),results=el('div','hidden'),note=el('p','muted small');
+ box.append(voteArea,results,note);
+ let votes=[],myVote=null,saving=false;
+ const voteRef=db.collection('activities').doc(doc.id).collection('responses');
+ function indexOfVote(v){const t=String(v.text||'').trim();const direct=options.indexOf(t);if(direct>=0)return direct;const numbered=t.match(/^([1-9])(?:[.\s]|$)/);return numbered&&Number(numbered[1])<=options.length?Number(numbered[1])-1:-1;}
+ function draw(){
+  voteArea.replaceChildren();results.replaceChildren();
+  const totals=options.map((_,i)=>votes.filter(v=>indexOfVote(v)===i).length),total=totals.reduce((a,b)=>a+b,0);
+  const hasVoted=myVote!==null,canVote=!!(user&&profile);
+  if(!hasVoted){
+   options.forEach((opt,i)=>{
+    const button=el('button','poll-choice'),circle=el('span','poll-circle'),label=el('span','',opt);
+    button.type='button';button.append(circle,label);button.disabled=!canVote||saving;
+    button.onclick=async()=>{if(!canVote||saving)return;saving=true;draw();try{await voteRef.doc(user.uid).set({uid:user.uid,text:opt,nickname:profile.nickname,classTime:profile.classTime,emoji:profile.emoji||'😊',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});myVote=i;}catch(e){status('Could not vote: '+e.message)}finally{saving=false;draw()}};
+    voteArea.append(button);
+   });
+  }else{
+   const selected=el('div','muted small','✓ You voted: '+options[myVote]);voteArea.append(selected);
+  }
+  if(hasVoted){
+   results.classList.remove('hidden');
+   options.forEach((opt,i)=>{
+    const item=el('div','poll-result'+(i===myVote?' mine':'')),top=el('div','poll-result-top'),name=el('span','',opt),percent=el('strong','',total?Math.round(totals[i]/total*100)+'%':'0%'),track=el('div','poll-track'),fill=el('div','poll-fill');
+    fill.style.width=(total?totals[i]/total*100:0)+'%';top.append(name,percent);track.append(fill);item.append(top,track);results.append(item);
+   });
+  }else results.classList.add('hidden');
+  note.textContent=!user?'Sign in to vote and see results.':!profile?'Set up your profile to vote.':hasVoted?total+' vote'+(total===1?'':'s')+' · Results update live':'Choose one option to reveal the results.';
+ }
+ const stop=voteRef.onSnapshot(snap=>{votes=snap.docs.map(d=>({...d.data(),id:d.id}));const own=user&&snap.docs.find(d=>d.id===user.uid);myVote=own?indexOfVote(own.data()):null;draw()},err=>{note.textContent='Poll unavailable: '+err.message;});
+ stopResponses.push(stop);draw();
+}
+function renderQuiz(doc,data,box){
+ const opts=data.options.map(String),area=el('div'),feedback=el('div','hidden'),note=el('p','muted small'),ref=db.collection('activities').doc(doc.id).collection('responses');
+ box.append(area,feedback,note);let chosen=null,saving=false,votes=[];
+ function draw(){
+ area.replaceChildren();feedback.replaceChildren();const ready=!!(user&&profile),answered=chosen!==null;
+ opts.forEach((option,i)=>{const b=el('button','poll-choice'+(answered&&i===chosen?' selected':''));b.type='button';b.append(el('span','poll-circle'),el('span','',option));b.disabled=!ready||saving||answered;b.onclick=async()=>{if(!ready||saving||answered)return;saving=true;draw();try{await ref.doc(user.uid).set({uid:user.uid,text:option,nickname:profile.nickname,classTime:profile.classTime,emoji:profile.emoji||'😊',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});chosen=i}catch(e){status('Could not answer: '+e.message)}finally{saving=false;draw()}};area.append(b)});
+ feedback.classList.toggle('hidden',!answered);
+ if(answered){const correct=Number(data.correctIndex),valid=Number.isInteger(correct)&&correct>=0&&correct<opts.length;if(valid){feedback.append(el('p','',chosen===correct?'✅ Correct!':'❌ Not quite!'));feedback.append(el('p','','Correct answer: '+opts[correct]))}if(data.explanation)feedback.append(el('p','activity-text',data.explanation));if(valid){const total=votes.filter(v=>opts.includes(String(v.text||'').trim())).length,correctCount=votes.filter(v=>String(v.text||'').trim()===opts[correct]).length,percent=total?Math.round(correctCount/total*100):0;const result=el('div','poll-result'),top=el('div','poll-result-top'),track=el('div','poll-track'),fill=el('div','poll-fill');top.append(el('strong','','🧠 Answered correctly'),el('strong','',percent+'%'));fill.style.width=percent+'%';track.append(fill);result.append(top,track,el('p','muted small',correctCount+' out of '+total+' students got it right.'));feedback.append(result)}}
+ note.textContent=!user?'Sign in to answer.':!profile?'Set up your profile to answer.':answered?'Answer submitted.':'Choose an answer to see the explanation.';
+ }
+ const stop=ref.onSnapshot(snap=>{votes=snap.docs.map(d=>d.data());const own=user&&snap.docs.find(d=>d.id===user.uid);if(own){const v=String(own.data().text||'').trim();chosen=opts.indexOf(v);if(chosen<0){const m=v.match(/^([1-9][0-9]*)(?:[. ]|$)/);chosen=m?Number(m[1])-1:null}}else chosen=null;draw()},e=>{note.textContent='Quiz unavailable: '+e.message});stopResponses.push(stop);draw();
+}
+function renderActivity(doc){const data=doc.data(),box=el('article','card'),head=el('h2','',data.question||'Question'),date=el('div','meta',data.date||doc.id);box.id='activity-'+doc.id;head.classList.add('activity-text');if(!isEmbed)box.append(date);box.append(el('div','activity-type',({question:'💬 Daily Question',challenge:'🎯 English Challenge',expression:'💡 Expression of the Day',poll:'📊 Poll',quiz:'🧠 Quiz'})[data.type]||'💬 Daily Question'),head);if(data.meaning)box.append(el('p','muted activity-text',data.meaning));if(data.options?.length&&!['poll','quiz'].includes(data.type)){const opts=el('div','muted');data.options.forEach((v,i)=>opts.append(el('p','',String(i+1)+'. '+v)));box.append(opts)}if(data.hint)box.append(el('p','muted activity-text',data.hint));const replies=el('div');box.append(replies);const isVote=['poll','quiz'].includes(data.type);const isPoll=data.type==='poll'&&Array.isArray(data.options)&&data.options.length>=2;const isQuiz=data.type==='quiz'&&Array.isArray(data.options)&&data.options.length>=2;const form=el('form');if(isPoll){renderPoll(doc,data,box);}else if(isQuiz){renderQuiz(doc,data,box);}else if(user&&profile){const label=el('label','',data.type==='poll'||data.type==='quiz'?'Your choice (and why!)':'Your answer');const input=el('textarea');input.maxLength=500;input.required=true;input.placeholder='Share your answer in English…';const singleAnswer=['poll','quiz'].includes(data.type);const submit=el('button','','Post answer');form.append(label,input,submit);form.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text||!user||!profile)return;submit.disabled=true;try{const ref=db.collection('activities').doc(doc.id).collection('responses');await (singleAnswer?ref.doc(user.uid).set({uid:user.uid,text,nickname:profile.nickname,classTime:profile.classTime,emoji:profile.emoji||'😊',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}):ref.add({uid:user.uid,text,nickname:profile.nickname,classTime:profile.classTime,emoji:profile.emoji||'😊',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));input.value='';status('Answer saved!')}catch(err){status('Could not post: '+err.message)}finally{submit.disabled=false}}}else if(!isPoll&&!isQuiz){const prompt=el('p','muted small');prompt.append(document.createTextNode(user?'Choose a nickname and class time to answer. ':'Sign in and set up your profile to answer. '));const link=el('a','','👤 Set Up Your Profile to Answer →');link.href='english-corner-profile.html'+(user?'?setup=1':'');link.target='_top';prompt.append(link);form.append(prompt)}if(!isPoll&&!isQuiz)box.append(form);$('activities').append(box);
+let openComments=()=>{};if(isVote){const section=el('section'),toggleComments=el('button','secondary small poll-comment-toggle','💬 View comments'),commentsArea=el('div','hidden'),commentForm=el('form');section.append(toggleComments,commentsArea);box.append(section);let opened=false;openComments=()=>{opened=true;commentsArea.classList.remove('hidden');toggleComments.textContent='↑ Hide comments'};toggleComments.onclick=()=>{opened=!opened;commentsArea.classList.toggle('hidden',!opened);toggleComments.textContent=opened?'↑ Hide comments':'💬 View comments'};if(user&&profile){const field=el('textarea'),send=el('button','','Post comment');field.maxLength=500;field.required=true;field.placeholder='React to the poll or quiz…';commentForm.append(field,send);commentForm.onsubmit=async e=>{e.preventDefault();const text=field.value.trim();if(!text)return;send.disabled=true;try{await db.collection('activities').doc(doc.id).collection('comments').add({uid:user.uid,text,nickname:profile.nickname,classTime:profile.classTime,emoji:profile.emoji||'😊',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});field.value='';opened=true;commentsArea.classList.remove('hidden');toggleComments.textContent='↑ Hide comments'}catch(err){status('Could not comment: '+err.message)}finally{send.disabled=false}}}else{commentForm.append(el('p','muted small','Sign in and set up your profile to comment.'))}commentsArea.append(commentForm);renderConversation('comments',commentsArea,'comments');}
+if(!isPoll&&!isQuiz)renderConversation('responses',replies,'answers');
+function renderConversation(collectionName,container,unit){
+let showAllAnswers=false;const stop=db.collection('activities').doc(doc.id).collection(collectionName).orderBy('updatedAt','desc').limit(100).onSnapshot(s=>{const old=container.querySelector('.conversation-rows');if(old)old.remove();const rows=el('div','conversation-rows');container.append(rows);rows.append(el('p','meta',s.size+' '+unit));s.docs.forEach((item,index)=>{const r=item.data(),row=el('div','reply');row.id='answer-'+item.id;if(isEmbed&&index>=3&&collectionName==='responses')row.classList.add('hidden','extra-answer');if(targetActivity===doc.id&&targetResponse===item.id&&(targetParams.get('collection')||'responses')===collectionName){row.classList.remove('hidden');setTimeout(()=>{row.scrollIntoView({behavior:'smooth',block:'center'});row.style.outline='2px solid #5eead4';setTimeout(()=>row.style.outline='',3500)},400)}const who=el('strong',r.uid===ADMIN_UID?'teacher-name':'',displayName(r.uid,r.nickname,r.emoji)+(r.uid===ADMIN_UID?'':' · '+(r.classTime||''))),message=el('div','',r.text||'');row.append(who,message);
+const toggle=el('button','secondary small reply-toggle','💬 Reply');const thread=el('div','thread hidden');row.append(toggle,thread);
+const threadList=el('div');thread.append(threadList);
+const threadForm=el('form','thread-form hidden');let replyTarget=null;const targetLabel=el('div','meta');const cancelTarget=el('button','secondary small','Cancel');cancelTarget.type='button';const targetBar=el('div','row hidden');targetBar.append(targetLabel,cancelTarget);cancelTarget.onclick=()=>{replyTarget=null;targetBar.classList.add('hidden')};
+if(user&&profile){const input=el('textarea');input.maxLength=500;input.required=true;input.placeholder='Write a reply…';const send=el('button','small','Post reply');threadForm.append(targetBar,input,send);threadForm.onsubmit=async e=>{e.preventDefault();const typed=input.value.trim();if(!typed||!user||!profile)return;const message=replyTarget?'@'+replyTarget.name+' '+typed:typed;if(message.length>500){status('Reply must be 500 characters or fewer.');return;}send.disabled=true;try{const replyRef=item.ref.collection('replies').doc(),batch=db.batch(),now=firebase.firestore.FieldValue.serverTimestamp();batch.set(replyRef,{uid:user.uid,text:message,nickname:profile.nickname,classTime:profile.classTime,emoji:profile.emoji||'😊',createdAt:now});const participants=new Map();if(replyTarget){if(replyTarget.uid!==user.uid)participants.set(replyTarget.uid,replyTarget.id)}else if(r.uid!==user.uid)participants.set(r.uid,'owner');for(const [uid,sourceReplyId] of participants){const nref=db.collection('notifications').doc(uid).collection('items').doc(replyRef.id);batch.set(nref,{collectionName,activityId:doc.id,responseUid:item.id,replyId:replyRef.id,sourceReplyId,senderUid:user.uid,nickname:profile.nickname,emoji:profile.emoji||'😊',text:message,read:false,createdAt:now})}await batch.commit();input.value='';cancelTarget.click();status('Reply posted!')}catch(err){status('Could not reply: '+err.message)}finally{send.disabled=false}}}
+else{const setup=el('a','','Sign in / set up profile to reply →');setup.href='english-corner-profile.html';setup.target='_top';threadForm.append(setup)}
+thread.append(threadForm);
+toggle.onclick=()=>{const opening=thread.classList.contains('hidden');thread.classList.toggle('hidden',!opening);threadForm.classList.toggle('hidden',!opening);toggle.textContent=opening?'Hide replies':'💬 Reply'};
+const stopThread=item.ref.collection('replies').orderBy('createdAt','asc').limit(100).onSnapshot(q=>{threadList.replaceChildren();toggle.textContent=thread.classList.contains('hidden')?'💬 Reply'+(q.size?' ('+q.size+')':''):'Hide replies';q.forEach(replyDoc=>{const v=replyDoc.data(),entry=el('div','thread-item');entry.dataset.replyUid=v.uid;entry.dataset.replyId=replyDoc.id;entry.id='reply-'+replyDoc.id;const author=el('strong',v.uid===ADMIN_UID?'teacher-name':'',displayName(v.uid,v.nickname,v.emoji)+(v.uid===ADMIN_UID?'':' · '+(v.classTime||''))),body=el('div','',v.text||'');entry.append(author,body);if(user&&profile){const respond=el('button','secondary small','Reply');respond.type='button';respond.onclick=()=>{replyTarget={uid:v.uid,id:replyDoc.id,name:v.uid===ADMIN_UID?'Ryan쌤':v.nickname||'Student'};targetLabel.textContent='Replying to '+replyTarget.name;targetBar.classList.remove('hidden');threadForm.querySelector('textarea').focus()};entry.append(respond)}if(user&&(user.uid===v.uid||user.uid===ADMIN_UID)){const del=el('button','secondary small','Delete reply');del.onclick=async()=>{if(!confirm('Delete this reply?'))return;try{await replyDoc.ref.delete()}catch(err){status(err.message)}};entry.append(del)}threadList.append(entry);if(targetActivity===doc.id&&targetResponse===item.id&&targetReply===replyDoc.id&&(targetParams.get('collection')||'responses')===collectionName){if(collectionName==='comments')openComments();thread.classList.remove('hidden');threadForm.classList.remove('hidden');toggle.textContent='Hide replies';setTimeout(()=>{entry.scrollIntoView({behavior:'smooth',block:'center'});entry.style.background='#115e59';setTimeout(()=>entry.style.background='',3500)},500)}})},e=>{threadList.replaceChildren(el('p','muted small','Replies unavailable: '+e.message))});stopResponses.push(stopThread);if(user&&(user.uid===r.uid||user.uid===ADMIN_UID)){const del=el('button','secondary small','Delete my answer');del.onclick=async()=>{if(!confirm('Delete your answer?'))return;try{await item.ref.delete()}catch(err){status(err.message)}};row.append(del)}rows.append(row)});if(isEmbed&&s.size>3&&collectionName==='responses'){if(targetActivity===doc.id)showAllAnswers=true;const more=el('button','secondary small view-all');const setExpanded=expanded=>{showAllAnswers=expanded;rows.querySelectorAll('.extra-answer').forEach(row=>row.classList.toggle('hidden',!expanded));more.textContent=expanded?'↑ Show fewer answers':'↓ See all '+s.size+' answers'};more.type='button';more.onclick=()=>setExpanded(!showAllAnswers);rows.append(more);setExpanded(showAllAnswers)}} ,e=>{container.append(el('p','muted','Discussion unavailable: '+e.message))});stopResponses.push(stop)}
+}
+})();
+</script><script src="./reps-chalk.js?v=2" defer></script>
+</body></html>

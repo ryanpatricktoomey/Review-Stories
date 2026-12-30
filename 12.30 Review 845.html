@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Biggest Scandal of the Year</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🎙️</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Biggest Scandal of the Year</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">video resolution</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">영상 해상도</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">noticeable</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">눈에 띄는 / 확연한</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">strained</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">긴장된 / 어색해진 / 무리가 간</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">skeptical</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">회의적인 / 쉽게 믿지 않는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">catharsis</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">카타르시스 / 억눌린 감정의 해소</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">he had it coming</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">자업자득이다 / 당해도 싸다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">it was bound to happen someday</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">언젠가는 일어날 일이었다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">fall from grace</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">명성이나 신뢰의 추락 / 몰락</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">in my good graces</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">내 호의나 신뢰를 받고 있는</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">give you the benefit of the doubt</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">확실한 증거가 없으니 일단 상대방을 믿어 주다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">strained</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">신체에 무리가 갔을 때뿐만 아니라 갈등으로 인해 관계나 분위기가 어색하고 불편해졌을 때도 사용해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">catharsis</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">쌓여 있던 감정이나 스트레스를 표출하면서 느끼는 해방감이나 후련함을 뜻해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">He had it coming.</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">자신의 잘못된 행동 때문에 결국 좋지 않은 결과를 맞았다는 표현이에요. 동정심이 없는 뉘앙스가 담겨 있어요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">be bound to happen</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">상황을 고려했을 때 결국 일어날 수밖에 없거나 일어날 가능성이 매우 높다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">fall from grace</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">존경이나 인기를 얻던 사람이 사건이나 잘못으로 인해 명성, 신뢰, 지위를 잃는 것을 뜻해요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">in someone's good graces</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">어떤 사람의 호의나 신뢰를 받고 있는 상태를 뜻해요. get back in someone's good graces라고 하면 그 사람의 호의나 신뢰를 되찾는다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">give someone the benefit of the doubt</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">의심스러운 부분이 있더라도 확실한 증거가 없으므로 일단 상대방의 말이나 의도를 믿어 주는 것이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">A local radio station invited Daniel, a small bakery owner, to participate in a special year-end interview.</p>
+                <p class="mb-6">“Let's start with your best purchase of 2026,” said the host.</p>
+                <p class="mb-6">“Hands down, my new camera. I was initially <b class="highlight quiz-target" data-ans="skeptical" data-kor="회의적인">skeptical</b> about spending so much money, but the improvement in <b class="highlight quiz-target" data-ans="video resolution" data-kor="영상 해상도">video resolution</b> was really <b class="highlight quiz-target" data-ans="noticeable" data-kor="눈에 띄는">noticeable</b>.”</p>
+                <p class="mb-6">“Has it helped your business?”</p>
+                <p class="mb-6">“More than you'd imagine. Do you remember the local baking competition in September?”</p>
+                <p class="mb-6">“Of course! Wasn't that the competition where the winner got disqualified?”</p>
+                <p class="mb-6">“Exactly.”</p>
+                <p class="mb-6">The winner, Marcus, was a popular local baking influencer. He had claimed that he made his winning chocolate cake entirely from scratch.</p>
+                <p class="mb-6">Unfortunately for Marcus, Daniel had been recording a promotional video backstage. His camera had captured Marcus removing a finished cake from a supermarket box and transferring it onto his own serving plate.</p>
+                <p class="mb-6">Daniel sent the footage to the competition organizers. When they confronted Marcus, he admitted that he had cheated. News of the incident quickly spread throughout the local baking community.</p>
+                <p class="mb-6">“His <b class="highlight quiz-target" data-ans="fall from grace" data-kor="몰락">fall from grace</b> was quite dramatic,” said the host.</p>
+                <p class="mb-6">“Honestly, <b class="highlight quiz-target" data-ans="he had it coming" data-kor="자업자득이었어요">he had it coming</b>. Our relationship had been <b class="highlight quiz-target" data-ans="strained" data-kor="긴장된 / 좋지 않은">strained</b> for months. He constantly criticized other people's baking and acted as though he was better than everyone else.”</p>
+                <p class="mb-6">“Were you surprised when it happened?”</p>
+                <p class="mb-6">“Not particularly. <b class="highlight quiz-target" data-ans="It was bound to happen someday" data-kor="언젠가는 일어날 일이었어요">It was bound to happen someday</b>.”</p>
+                <p class="mb-6">“Would you describe exposing him as your best experience of the year?”</p>
+                <p class="mb-6">“I wouldn't go that far. But watching the truth finally come out gave me a sense of <b class="highlight quiz-target" data-ans="catharsis" data-kor="카타르시스 / 후련함">catharsis</b>.”</p>
+                <p class="mb-6">The host glanced toward the studio door.</p>
+                <p class="mb-6">“Well, Marcus is actually waiting outside. He contacted us because he wanted an opportunity to apologize. Would you be willing to speak to him?”</p>
+                <p class="mb-6">Daniel hesitated before agreeing.</p>
+                <p class="mb-6">A moment later, Marcus entered the studio and sat beside him.</p>
+                <p class="mb-6">“Look, Daniel. I've apologized publicly, but you deserve a personal apology. I treated you terribly.”</p>
+                <p class="mb-6">“Are you apologizing because you realize what you did was wrong, or because you lost your sponsors?”</p>
+                <p class="mb-6">Marcus took a deep breath.</p>
+                <p class="mb-6">“Both, probably. But I really do regret what I did.”</p>
+                <p class="mb-6">Daniel considered his answer.</p>
+                <p class="mb-6">“I'm willing to <b class="highlight quiz-target" data-ans="give you the benefit of the doubt" data-kor="일단 네 말을 믿어 줄게">give you the benefit of the doubt</b>. But if you want to get back <b class="highlight quiz-target" data-ans="in my good graces" data-kor="내 신뢰를 얻고">in my good graces</b>, you'll have to prove that you've changed.”</p>
+                <p class="mb-6">“That's fair.”</p>
+                <p class="mb-6">The host smiled.</p>
+                <p class="mb-6">“Marcus, before we finish, what was your biggest letdown of 2026?”</p>
+                <p class="mb-6">Marcus looked directly at Daniel.</p>
+                <p class="mb-6">“His decision to buy that camera.”</p>
+                <p class="mb-6">Both men laughed.</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">한 지역 라디오 방송국에서 작은 빵집을 운영하는 다니엘을 특별한 연말 인터뷰에 초대했다.</p>
+                <p class="mb-6">“2026년에 가장 잘 산 물건부터 이야기해 볼까요?” 진행자가 말했다.</p>
+                <p class="mb-6">“두말할 것도 없이 새 카메라죠. 처음에는 그렇게 많은 돈을 쓰는 것에 <b class="highlight">회의적이었지만</b>, <b class="highlight">영상 해상도</b>가 좋아진 게 정말 <b class="highlight">눈에 띄었어요</b>.”</p>
+                <p class="mb-6">“사업에도 도움이 됐나요?”</p>
+                <p class="mb-6">“상상하시는 것 이상으로요. 9월에 열렸던 지역 제과 경연 대회 기억하세요?”</p>
+                <p class="mb-6">“물론이죠! 우승자가 실격당했던 대회 아닌가요?”</p>
+                <p class="mb-6">“맞아요.”</p>
+                <p class="mb-6">우승자인 마커스는 지역에서 인기 있는 제과 인플루언서였다. 그는 우승작인 초콜릿 케이크를 처음부터 전부 직접 만들었다고 주장했다.</p>
+                <p class="mb-6">하지만 마커스에게는 불운하게도 다니엘이 무대 뒤에서 홍보 영상을 촬영하고 있었다. 그의 카메라에는 마커스가 슈퍼마켓 상자에서 완성된 케이크를 꺼내 자신의 접시에 옮겨 놓는 모습이 찍혀 있었다.</p>
+                <p class="mb-6">다니엘은 영상을 대회 주최 측에 보냈다. 주최 측이 마커스에게 사실을 따져 묻자 그는 부정행위를 했다는 사실을 인정했다. 사건 소식은 지역 제과업계에 빠르게 퍼졌다.</p>
+                <p class="mb-6">“그의 <b class="highlight">몰락</b>은 꽤 극적이었죠.” 진행자가 말했다.</p>
+                <p class="mb-6">“솔직히 <b class="highlight">자업자득이었어요</b>. 저희 관계는 몇 달 전부터 <b class="highlight">좋지 않았거든요</b>. 그는 끊임없이 다른 사람들의 제과 실력을 비판하고 자신이 모두보다 뛰어난 것처럼 행동했어요.”</p>
+                <p class="mb-6">“그 일이 터졌을 때 놀라셨나요?”</p>
+                <p class="mb-6">“딱히요. <b class="highlight">언젠가는 일어날 일이었어요</b>.”</p>
+                <p class="mb-6">“그를 폭로한 것이 올해 최고의 경험이었다고 할 수 있을까요?”</p>
+                <p class="mb-6">“그 정도까지는 아니지만, 마침내 진실이 밝혀지는 모습을 보니 <b class="highlight">속이 후련했어요</b>.”</p>
+                <p class="mb-6">진행자가 스튜디오 문 쪽을 힐끗 바라보았다.</p>
+                <p class="mb-6">“사실 마커스 씨가 밖에서 기다리고 계세요. 사과할 기회를 얻고 싶다고 저희에게 연락하셨거든요. 만나서 이야기해 보시겠어요?”</p>
+                <p class="mb-6">다니엘은 잠시 망설이다가 동의했다.</p>
+                <p class="mb-6">잠시 후 마커스가 스튜디오에 들어와 그의 옆에 앉았다.</p>
+                <p class="mb-6">“저기, 다니엘. 공개적으로 사과하기는 했지만 너에게도 직접 사과해야 할 것 같아. 내가 너한테 정말 잘못했어.”</p>
+                <p class="mb-6">“네가 한 행동이 잘못됐다는 걸 깨달아서 사과하는 거야, 아니면 광고주들을 잃어서 사과하는 거야?”</p>
+                <p class="mb-6">마커스는 깊게 숨을 들이마셨다.</p>
+                <p class="mb-6">“아마 둘 다겠지. 하지만 내가 한 행동을 정말 후회하고 있어.”</p>
+                <p class="mb-6">다니엘은 그의 대답을 곰곰이 생각했다.</p>
+                <p class="mb-6">“<b class="highlight">일단 네 말을 믿어 줄게</b>. 하지만 다시 <b class="highlight">내 신뢰를 얻고</b> 싶다면 네가 달라졌다는 걸 증명해야 할 거야.”</p>
+                <p class="mb-6">“그게 맞지.”</p>
+                <p class="mb-6">진행자가 미소를 지었다.</p>
+                <p class="mb-6">“마커스 씨, 마무리하기 전에 2026년에 가장 실망스러웠던 일이 무엇인지 여쭤봐도 될까요?”</p>
+                <p class="mb-6">마커스는 다니엘을 똑바로 바라보았다.</p>
+                <p class="mb-6">“저 사람이 그 카메라를 사기로 결정한 거요.”</p>
+                <p class="mb-6">두 사람은 함께 웃었다.</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1230845.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

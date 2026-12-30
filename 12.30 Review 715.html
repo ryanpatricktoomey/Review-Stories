@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Review Note | The Interview He Wasn't Expecting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+      :root { --teal: #14b8a6; --amber: #f59e0b; --slate: #0f172a; }
+      body { background-color: var(--slate); color: #f1f5f9; font-family: 'Inter', sans-serif; -webkit-text-size-adjust: 100%; padding-bottom: 120px; }
+      .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+      .sticky-audio { position: sticky; top: 1rem; z-index: 50; }
+      input::placeholder { color: rgba(245, 158, 11, 0.4) !important; opacity: 1 !important; transition: opacity 0.2s; font-weight: 500; }
+      input:focus::placeholder { opacity: 0 !important; }
+      .mystery-cell { transition: color 0.3s; }
+      .quiz-hidden { color: transparent !important; user-select: none !important; cursor: pointer; }
+      .quiz-hidden.revealed { color: #cbd5e1 !important; user-select: auto !important; }
+      .highlight { color: var(--teal); font-weight: 700; }
+      .quiz-input { background: transparent; border-bottom: 2px solid var(--amber); outline: none; text-align: center; color: var(--amber); font-weight: bold; padding: 0 4px; -webkit-appearance: none; appearance: none; border-radius: 0; font-size: 18px; }
+      audio::-webkit-media-controls-panel { background-color: rgba(30, 41, 59, 0.9); }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <header class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-4">
+                <span class="text-5xl">🎥</span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white">The Interview He Wasn't Expecting</h1>
+            </div>
+            <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Lesson Review Note</p>
+        </header>
+
+        <div id="audio-ui" class="sticky-audio glass rounded-3xl p-4 border border-teal-500/30 w-full shadow-2xl space-y-3">
+            <div class="flex items-center justify-between px-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">🎧</span>
+                    <span class="text-xs font-bold text-teal-400 uppercase tracking-tighter">Read to Me</span>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="skipAudio(-5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        <span class="text-lg">↺</span> 5s
+                    </button>
+                    <button onclick="skipAudio(5)" class="bg-slate-800 hover:bg-teal-900/50 text-teal-400 px-3 py-1.5 rounded-xl text-xs font-black border border-teal-500/20 transition-all active:scale-90 flex items-center gap-1">
+                        5s <span class="text-lg">↻</span>
+                    </button>
+                </div>
+            </div>
+            <audio id="player" controls class="w-full h-10 accent-teal-500"></audio>
+        </div>
+
+        <div class="flex justify-center">
+            <button onclick="toggleQuiz()" id="quizBtn" class="w-full bg-[#f59e0b] hover:bg-amber-600 text-slate-900 font-bold py-4 px-10 rounded-2xl transition-all shadow-lg active:scale-95 text-lg">Quiz Mode 👻</button>
+        </div>
+
+        <section class="glass rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-slate-800/50 p-5 border-b border-white/5 flex items-center gap-2">
+                <span class="text-xl">🔑</span> <h2 class="text-teal-400 font-bold uppercase tracking-wider">Chat Expressions</h2>
+            </div>
+            <table class="w-full text-left"><tbody class="divide-y divide-white/5">
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">pneumonia</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">폐렴</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">died of natural causes</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">자연사했다 / 질병이나 노환 등으로 사망했다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">believe in him</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그를 믿다 / 그의 능력과 가능성을 믿다</td>
+                </tr>
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-5 font-bold text-teal-400 w-1/3">be there for him</td>
+                    <td class="p-5 text-slate-300 mystery-cell" onclick="revealCell(this)">그의 곁에서 힘이 되어 주다</td>
+                </tr>
+            </tbody></table>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">die of natural causes</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">사고나 외부적인 원인이 아닌 질병, 노환 등의 자연적인 원인으로 사망했다는 표현이에요. 반드시 노환으로 사망했다는 뜻은 아니에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">believe in someone</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">단순히 그 사람의 말을 믿는 것(believe someone)이 아니라 그 사람의 능력이나 가능성을 믿는다는 뜻이에요.</p>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-white/5 space-y-2">
+                <h3 class="text-amber-400 font-bold text-lg">be there for someone</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">상대방이 힘들거나 도움이 필요할 때 정서적으로 지지하고 곁을 지켜 준다는 표현이에요.</p>
+            </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 md:p-12 space-y-12 shadow-2xl">
+            <div id="englishStory" class="text-lg md:text-xl leading-relaxed text-slate-200">
+                <p class="mb-6">Kevin was recording a special year-end interview with his mother for his YouTube channel. He had spent the entire morning preparing questions and setting up his equipment.</p>
+                <p class="mb-6">“Ready, Mom?”</p>
+                <p class="mb-6">“As ready as I'll ever be.”</p>
+                <p class="mb-6">Kevin started recording.</p>
+                <p class="mb-6">“Let's start with your biggest surprise of 2026.”</p>
+                <p class="mb-6">“Your brother moving back home.”</p>
+                <p class="mb-6">“Really? I thought you'd mention something more exciting.”</p>
+                <p class="mb-6">“Well, after your father passed away, I thought I'd be living alone.”</p>
+                <p class="mb-6">Kevin turned toward the camera.</p>
+                <p class="mb-6">“A few of my viewers have asked whether Dad was in an accident. He actually <b class="highlight quiz-target" data-ans="died of natural causes" data-kor="자연사했다">died of natural causes</b>. He developed <b class="highlight quiz-target" data-ans="pneumonia" data-kor="폐렴">pneumonia</b> in the spring and never fully recovered.”</p>
+                <p class="mb-6">His mother nodded.</p>
+                <p class="mb-6">“Anyway, having your brother around has made a huge difference.”</p>
+                <p class="mb-6">Kevin moved on to the next question.</p>
+                <p class="mb-6">“What was your best experience of the year?”</p>
+                <p class="mb-6">“If I had to pick one, it would have to be hearing your brother play the piano.”</p>
+                <p class="mb-6">Kevin looked surprised.</p>
+                <p class="mb-6">“He's not particularly good at it.”</p>
+                <p class="mb-6">“I know.”</p>
+                <p class="mb-6">“Then what made it so memorable?”</p>
+                <p class="mb-6">“He hadn't touched the piano since your father died. What really stood out was how happy he looked when he finally started playing.”</p>
+                <p class="mb-6">Kevin put his list of questions down.</p>
+                <p class="mb-6">“Do you think he'll ever perform in public?”</p>
+                <p class="mb-6">“Perhaps. Someone needs to <b class="highlight quiz-target" data-ans="believe in him" data-kor="그의 가능성을 믿어 주다">believe in him</b>.”</p>
+                <p class="mb-6">His mother paused.</p>
+                <p class="mb-6">“And I'm going to <b class="highlight quiz-target" data-ans="be there for him" data-kor="그 아이 곁에서 힘이 되어 줄">be there for him</b>, even if he never becomes particularly good. He doesn't have to perform in front of thousands of people to make me proud.”</p>
+                <p class="mb-6">Kevin nodded slowly.</p>
+                <p class="mb-6">“What about you?” his mother asked.</p>
+                <p class="mb-6">“Me?”</p>
+                <p class="mb-6">“What's the best decision you've made all year?”</p>
+                <p class="mb-6">Kevin looked around his recording studio. He had invested in expensive equipment, taken on new projects, and attracted thousands of new subscribers.</p>
+                <p class="mb-6">But one decision immediately came to mind.</p>
+                <p class="mb-6">“Taking a week off work when Dad was in the hospital.”</p>
+                <p class="mb-6">“What made that so special?”</p>
+                <p class="mb-6">“Remember when we all had lunch together in the hospital garden?”</p>
+                <p class="mb-6">His mother smiled.</p>
+                <p class="mb-6">“Your father complained about the sandwiches the entire time.”</p>
+                <p class="mb-6">“He did, didn't he?”</p>
+                <p class="mb-6">They both laughed.</p>
+                <p class="mb-6">“It wasn't so much what we did as the fact that we were all together,” Kevin said.</p>
+                <p class="mb-6">His mother reached across the table and squeezed his hand.</p>
+                <p class="mb-6">Kevin stopped the recording.</p>
+                <p class="mb-6">“Are we finished?” she asked.</p>
+                <p class="mb-6">“Almost. Would you like to have lunch with me?”</p>
+                <p class="mb-6">“Don't you need to edit the video?”</p>
+                <p class="mb-6">“It can wait.”</p>
+            </div>
+            <hr class="border-white/10">
+            <div class="text-slate-400 italic leading-relaxed space-y-6">
+                <p class="mb-6">케빈은 자신의 유튜브 채널에 올릴 특별한 연말 인터뷰를 어머니와 함께 촬영하고 있었다. 그는 오전 내내 질문을 준비하고 촬영 장비를 설치했다.</p>
+                <p class="mb-6">“준비됐어요, 엄마?”</p>
+                <p class="mb-6">“이 정도면 준비됐지.”</p>
+                <p class="mb-6">케빈은 촬영을 시작했다.</p>
+                <p class="mb-6">“2026년에 가장 놀라웠던 일부터 이야기해 볼게요.”</p>
+                <p class="mb-6">“네 동생이 집으로 돌아온 거.”</p>
+                <p class="mb-6">“정말요? 좀 더 특별한 일을 말씀하실 줄 알았어요.”</p>
+                <p class="mb-6">“아빠가 돌아가신 후에는 혼자 살게 될 줄 알았거든.”</p>
+                <p class="mb-6">케빈은 카메라 쪽으로 몸을 돌렸다.</p>
+                <p class="mb-6">“몇몇 시청자분들이 아버지가 사고를 당하셨는지 물어보셨는데요. 사실 <b class="highlight">자연사하셨어요</b>. 봄에 <b class="highlight">폐렴</b>에 걸리셨는데 끝내 회복하지 못하셨어요.”</p>
+                <p class="mb-6">어머니는 고개를 끄덕였다.</p>
+                <p class="mb-6">“어쨌든 네 동생이 곁에 있으니 정말 많은 것이 달라졌어.”</p>
+                <p class="mb-6">케빈은 다음 질문으로 넘어갔다.</p>
+                <p class="mb-6">“올해 최고의 경험은 뭐였어요?”</p>
+                <p class="mb-6">“굳이 하나만 고르자면 네 동생이 피아노 치는 소리를 들었던 일이야.”</p>
+                <p class="mb-6">케빈은 놀란 표정을 지었다.</p>
+                <p class="mb-6">“피아노를 그렇게 잘 치는 것도 아닌데요.”</p>
+                <p class="mb-6">“알아.”</p>
+                <p class="mb-6">“그런데 왜 그렇게 기억에 남았어요?”</p>
+                <p class="mb-6">“아빠가 돌아가신 이후로 피아노에 손도 대지 않았거든. 가장 인상적이었던 건 마침내 피아노를 치기 시작했을 때 정말 행복해 보였다는 거야.”</p>
+                <p class="mb-6">케빈은 질문 목록을 내려놓았다.</p>
+                <p class="mb-6">“언젠가 사람들 앞에서 연주할 것 같아요?”</p>
+                <p class="mb-6">“그럴 수도 있지. 누군가는 <b class="highlight">그 아이의 가능성을 믿어 줘야</b> 하잖아.”</p>
+                <p class="mb-6">어머니는 잠시 말을 멈췄다.</p>
+                <p class="mb-6">“그리고 피아노를 아주 잘 치게 되지 않더라도 난 <b class="highlight">그 아이 곁에서 힘이 되어 줄</b> 거야. 내가 자랑스러워하려면 꼭 수천 명 앞에서 연주해야 하는 건 아니잖아.”</p>
+                <p class="mb-6">케빈은 천천히 고개를 끄덕였다.</p>
+                <p class="mb-6">“넌 어떠니?” 어머니가 물었다.</p>
+                <p class="mb-6">“저요?”</p>
+                <p class="mb-6">“올해 네가 내린 최고의 결정은 뭐였어?”</p>
+                <p class="mb-6">케빈은 촬영실을 둘러보았다. 그는 값비싼 장비에 투자하고, 새로운 프로젝트를 맡고, 수천 명의 신규 구독자를 확보했다.</p>
+                <p class="mb-6">하지만 한 가지 결정이 바로 떠올랐다.</p>
+                <p class="mb-6">“아빠가 입원하셨을 때 일주일 동안 일을 쉬었던 거요.”</p>
+                <p class="mb-6">“어떤 점이 그렇게 특별했는데?”</p>
+                <p class="mb-6">“우리 가족 모두 병원 정원에서 함께 점심 먹었던 거 기억나요?”</p>
+                <p class="mb-6">어머니가 미소를 지었다.</p>
+                <p class="mb-6">“네 아빠는 내내 샌드위치가 맛없다고 불평했지.”</p>
+                <p class="mb-6">“그랬죠?”</p>
+                <p class="mb-6">두 사람은 함께 웃었다.</p>
+                <p class="mb-6">“무엇을 했느냐보다 우리 모두 함께 있었다는 게 중요했던 것 같아요.” 케빈이 말했다.</p>
+                <p class="mb-6">어머니는 테이블 너머로 손을 뻗어 케빈의 손을 꼭 잡았다.</p>
+                <p class="mb-6">케빈은 녹화를 종료했다.</p>
+                <p class="mb-6">“다 끝났니?” 어머니가 물었다.</p>
+                <p class="mb-6">“거의요. 저랑 같이 점심 드실래요?”</p>
+                <p class="mb-6">“영상 편집해야 하지 않니?”</p>
+                <p class="mb-6">“나중에 해도 돼요.”</p>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+  function skipAudio(seconds) {
+      const player = document.getElementById('player');
+      if (player.src) {
+          player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + seconds));
+      }
+  }
+
+  function revealCell(el) { if (el.classList.contains('quiz-hidden')) el.classList.add('revealed'); }
+
+  let _quizOriginals = new Map();
+
+  function toggleQuiz() {
+      const btn = document.getElementById('quizBtn');
+      const isQuiz = btn.innerText.includes("Quiz");
+      const targets = document.querySelectorAll('.quiz-target');
+      const cells = document.querySelectorAll('.mystery-cell');
+
+      if (isQuiz) {
+          btn.innerText = "Study Mode 📖";
+          cells.forEach(c => c.classList.add('quiz-hidden'));
+          targets.forEach(t => {
+              const ans = t.dataset.ans; const kor = t.dataset.kor;
+              _quizOriginals.set(t, t.innerHTML);
+              t.innerHTML = `<input type="text" placeholder="${kor}" oninput="checkQuiz(this, '${ans}')" class="quiz-input" data-solved="false" style="width: ${ans.length * 11 + 30}px">`;
+          });
+      } else {
+          btn.innerText = "Quiz Mode 👻";
+          cells.forEach(c => c.classList.remove('quiz-hidden'));
+          targets.forEach(t => {
+              if (_quizOriginals.has(t)) t.innerHTML = _quizOriginals.get(t);
+          });
+          _quizOriginals.clear();
+      }
+  }
+
+  function checkQuiz(i, a) {
+      if (i.value.toLowerCase().trim() === a.toLowerCase().trim()) {
+          i.style.borderColor = "#10b981"; i.dataset.solved = "true";
+          confetti({ particleCount: 15, spread: 25, origin: { y: 0.8 }, colors: ['#14b8a6', '#f59e0b'] });
+          checkAllSolved();
+      } else { i.style.borderColor = (i.value === "") ? "#f59e0b" : "#ef4444"; i.dataset.solved = "false"; }
+  }
+
+  function checkAllSolved() {
+      const inputs = document.querySelectorAll('.quiz-input');
+      if (inputs.length > 0 && Array.from(inputs).every(i => i.dataset.solved === "true")) {
+          var duration = 3 * 1000; var end = Date.now() + duration;
+          (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#14b8a6', '#f59e0b'] });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#14b8a6', '#f59e0b'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+          }());
+      }
+  }
+
+  document.getElementById('player').src = "1230715.m4a";
+</script>
+
+    <script src="wordbank-utils.js"></script>
+</body>
+</html>

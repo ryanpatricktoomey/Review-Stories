@@ -247,3 +247,10 @@ exports.repsFinalizeWinners=onSchedule({region:REGION,maxInstances:1,schedule:'5
  const docs=await db.collection('dailyChallenges').where('__name__','>=',start).where('__name__','<=',today).get();
  for(const doc of docs.docs){if(doc.get('closeAt')?.toMillis()<=Date.now())await hallDay(doc)}
 });
+
+// Monthly collections: members retain access to the months they activated.
+const {createMonthlyCollectionHandler}=require('./monthly-collections');
+exports.repsMonthlyCollections=onCall({region:REGION,maxInstances:3,memory:'512MiB',timeoutSeconds:60},createMonthlyCollectionHandler({
+ db,bucket:()=>require('firebase-admin/storage').getStorage().bucket('review-stories-f251f.firebasestorage.app'),
+ teacherUid:TEACHER_UID,HttpsError,FieldValue,nowMonth:()=>currentSeoulDate().slice(0,7)
+}));

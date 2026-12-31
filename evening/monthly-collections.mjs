@@ -1,6 +1,6 @@
 import {watch,login,call} from './monthly-config.mjs';
 const $=id=>document.getElementById(id),manage=new URLSearchParams(location.search).get('manage')==='1';
-let rows=[],payload=null,teacher=false,generation=0,busy=false;
+let rows=[],payload=null,teacher=false,generation=0,busy=false,codeBusy=false;
 const label=m=>new Intl.DateTimeFormat('en',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'));
 function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
 function render(){
@@ -13,6 +13,7 @@ function render(){
   body.append(title,caption);el.append(body,tag);list.append(el);
  }
  if(!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='등록된 수강 내역이 없습니다.';list.append(p)}
+ $('codePanel').hidden=manage||teacher;if(!rows.length&&!manage&&!teacher)$('codePanel').open=true;
  $('manage').hidden=!(teacher&&manage);
  if(teacher&&manage){
   const selected=$('month').value;$('month').replaceChildren();
@@ -25,7 +26,7 @@ function syncButtons(){const m=$('month').value;$('publish').disabled=busy||!tea
 async function refresh(token){const result=await call({action:'list'});if(token!==generation)return;rows=result.collections;teacher=result.teacher;render();status(manage&&!teacher?'관리자만 자료를 공개할 수 있습니다.':'')}
 $('login').onclick=()=>login().catch(()=>status('로그인하지 못했습니다. 다시 시도해 주세요.',true));$('retry').onclick=()=>location.reload();if(manage)$('back').href='english-corner-admin.html';
 watch(async user=>{
- const token=++generation;rows=[];teacher=false;payload=null;$('file').value='';$('preview').textContent='';$('result').textContent='';$('list').replaceChildren();$('manage').hidden=true;$('login').hidden=!!user;$('retry').hidden=true;
+ const token=++generation;rows=[];teacher=false;payload=null;$('codePanel').hidden=true;$('codePanel').open=false;$('monthlyCode').value='';$('codeResult').textContent='';$('file').value='';$('preview').textContent='';$('result').textContent='';$('list').replaceChildren();$('manage').hidden=true;$('login').hidden=!!user;$('retry').hidden=true;
  if(!user){status('Google 계정으로 로그인해 주세요.');return}
  status('수강 내역을 확인 중입니다…');try{await refresh(token)}catch(e){if(token!==generation)return;status('수강 내역을 불러오지 못했습니다.',true);$('retry').hidden=false;console.error(e)}
 });
@@ -57,3 +58,16 @@ async function change(action){
  catch(e){if(token===generation)$('result').textContent=e.message||'Request failed.'}finally{busy=false;syncButtons()}
 }
 $('publish').onclick=()=>change('publish');$('unpublish').onclick=()=>change('unpublish');
+
+$('codeForm').onsubmit=async e=>{
+ e.preventDefault();if(codeBusy||teacher||manage)return;
+ const code=$('monthlyCode').value.trim(),token=generation;if(!code)return;
+ codeBusy=true;$('activateCode').disabled=true;$('codeResult').textContent='코드 확인 중…';
+ try{
+  const response=await call({action:'activate',code});
+  if(token!==generation)return;
+  $('monthlyCode').value='';await refresh(token);
+  if(token===generation)$('codeResult').textContent=label(response.month)+' 수강 코드가 등록되었습니다.';
+ }catch(e){if(token===generation)$('codeResult').textContent=e.code==='functions/resource-exhausted'?'15분 후 다시 시도해 주세요.':'코드를 확인하거나 선생님께 문의해 주세요.'}
+ finally{codeBusy=false;$('activateCode').disabled=false}
+};

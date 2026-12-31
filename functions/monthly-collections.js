@@ -42,6 +42,37 @@ function createMonthlyCollectionHandler({db,bucket,teacherUid,HttpsError,FieldVa
  return async req=>{
   const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first.');
   const {action,month,payload}=req.data||{};
+  if(action==='activate'){
+   const code=typeof req.data.code==='string'?req.data.code.trim():'';
+   if(code.length<8||code.length>128)throw invalid('Enter your monthly code.');
+   // Resolve the code only on the server, within this app's own database.
+   // A duplicate code is ambiguous; never unlock multiple months accidentally.
+   const attempt=db.collection('repsPushEvents').doc(crypto.createHash('sha256').update('monthly-collection-enrollment:'+uid).digest('hex'));
+   const matches=db.collection('lessonCodes').where('code','==',code).limit(2);
+   const outcome=await db.runTransaction(async t=>{
+    const a=await t.get(attempt),now=Date.now(),start=a.get('windowStart')||0,within=now-start<15*60000,count=within?(a.get('count')||0):0;
+    if(count>=5)return {state:'limited'};
+    const hits=(await t.get(matches)).docs;
+    let state='invalid',matchedMonth=null;
+    if(hits.length===1&&validMonth(hits[0].id)){
+     matchedMonth=hits[0].id;
+     const ref=monthRef(matchedMonth),mref=ref.collection('members').doc(uid);
+     const [period,membership]=await Promise.all([t.get(ref),t.get(mref)]);
+     if(period.exists){
+      if(membership.exists)state=membership.get('active')===true?'active':'revoked';
+      else{
+       t.create(mref,{code,active:true,activatedAt:FieldValue.serverTimestamp()});
+       state='active';
+      }
+     }
+    }
+    if(state!=='active')t.set(attempt,{windowStart:within?start:now,count:count+1});
+    return {state,month:matchedMonth};
+   });
+   if(outcome.state==='limited')throw new HttpsError('resource-exhausted','Try again in 15 minutes.');
+   if(outcome.state!=='active')throw deny();
+   return {ok:true,month:outcome.month};
+  }
   if(action==='list'){
    // Month documents are metadata only. Check each historical enrollment, not the current-month clock.
    const months=(await db.collection('lessonMonths').get()).docs.filter(d=>validMonth(d.id)).sort((a,b)=>b.id.localeCompare(a.id));

@@ -31,7 +31,7 @@ function fixture(){
   'firebase-admin/app':{initializeApp(){}},
   'firebase-admin/firestore':{getFirestore:()=>db,FieldValue:{serverTimestamp:()=>1}},
   'firebase-admin/messaging':{getMessaging:()=>({sendEachForMulticast:async m=>{sent.push(m);return {successCount:m.tokens.length,failureCount:0,responses:m.tokens.map(()=>({success:true}))}}})},
-  './lesson-policy':policy
+  './lesson-policy':policy, './monthly-collections':require('./monthly-collections')
  };
  const exports={};
  vm.runInNewContext(fs.readFileSync(require.resolve('./index.js'),'utf8'),{require:n=>{if(!hooks[n])throw Error('Unexpected import '+n);return hooks[n]},exports,console,Date,Intl,URL,AbortSignal,fetch});

@@ -32,7 +32,7 @@ function fixture(){
   'firebase-admin/firestore':{getFirestore:(id)=>{assert.equal(id,'reps-evening');return db},FieldValue:{serverTimestamp:()=>1}},
   'firebase-admin/messaging':{getMessaging:()=>({sendEachForMulticast:async m=>{sent.push(m);return {successCount:m.tokens.length,failureCount:0,responses:m.tokens.map(()=>({success:true}))}}})},
   'firebase-admin/storage':{getStorage:()=>({bucket:name=>{assert.equal(name,'review-stories-f251f-reps-evening');return {file:path=>({getSignedUrl:async opts=>{signed.push({path,opts});return ['https://example.test/private']}})}}})},
- './lesson-policy':policy
+ './lesson-policy':policy, './monthly-collections':require('./monthly-collections')
  };
  const exports={};
  vm.runInNewContext(fs.readFileSync(require.resolve('./index.js'),'utf8'),{require:n=>{if(!hooks[n])throw Error('Unexpected import '+n);return hooks[n]},exports,console,Date,Intl,URL,AbortSignal,fetch});

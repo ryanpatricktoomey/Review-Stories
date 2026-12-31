@@ -276,3 +276,10 @@ exports.eveningRepsPdfAccess=onCall({region:REGION,maxInstances:3,serviceAccount
  const [url]=await file.getSignedUrl({version:'v4',action:action==='write'?'write':'read',expires:Date.now()+5*60*1000,...(action==='write'?{contentType:'application/pdf'}:{})});
  return {url};
 });
+
+// Monthly collections are isolated in the named evening DB and the dedicated private bucket.
+const {createMonthlyCollectionHandler}=require('./monthly-collections');
+exports.eveningRepsMonthlyCollections=onCall({region:REGION,maxInstances:3,memory:'512MiB',timeoutSeconds:60,serviceAccount:'974755614972-compute@developer.gserviceaccount.com'},createMonthlyCollectionHandler({
+ db,bucket:()=>require('firebase-admin/storage').getStorage().bucket('review-stories-f251f-reps-evening'),
+ teacherUid:TEACHER_UID,HttpsError,FieldValue,nowMonth:()=>currentSeoulDate().slice(0,7)
+}));

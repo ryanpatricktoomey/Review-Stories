@@ -36,9 +36,9 @@ export function openPrep({packs,packId,date,uid,track}){
  closePrep();let pack=usable.find(p=>p.id===packId)||usable.at(-1),lesson=pack.prep.lessons.find(x=>x.date===date)||pack.prep.lessons[0],tab='lesson',search='',lastReading=0;
  const storeKey='reps-prep-v1:'+track+':'+uid;let state={saved:{},byDate:{},size:100,hideKo:false};try{const v=JSON.parse(localStorage.getItem(storeKey)||'null');if(v&&typeof v==='object')state={...state,...v}}catch(e){}
  const sectionState=()=>state.byDate[lesson.date]??={notes:{},targets:{},used:{}};
- const dialog=$('dialog',null,'prep-dialog');activeDialog=dialog;const shell=$('div',null,'prep-shell'),top=$('header',null,'prep-top'),body=$('main',null,'prep-content'),notice=$('p','Notes and selections are saved on this device.','prep-notice');let view;
+ const dialog=$('dialog',null,'prep-dialog');activeDialog=dialog;const shell=$('div',null,'prep-shell'),top=$('header',null,'prep-top'),body=$('main',null,'prep-content'),notice=$('p','Notes and selections are saved on this device.','prep-notice');let view,tour=null;
  dialog.append(shell);shell.append(top,body,notice);document.body.append(dialog);const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
- dialog.addEventListener('close',()=>{dialog.remove();if(activeDialog===dialog)activeDialog=null;document.body.style.overflow=oldOverflow});
+ dialog.addEventListener('close',()=>{finishTutorial(false);dialog.remove();if(activeDialog===dialog)activeDialog=null;document.body.style.overflow=oldOverflow});
  function save(){try{localStorage.setItem(storeKey,JSON.stringify(state));notice.textContent='Saved on this device.'}catch(e){notice.textContent='Device storage unavailable. Changes may be lost.'}}
  function switchTab(value){if(tab==='lesson'&&value!=='lesson')lastReading=body.scrollTop;if(value===tab)return;tab=value;render(true);if(value==='lesson')body.scrollTop=lastReading}
  function switchLesson(l){lesson=l;search='';lastReading=0;tab='lesson';render(true)}
@@ -53,15 +53,15 @@ export function openPrep({packs,packId,date,uid,track}){
  const panel=(title,cls='')=>{const e=$('section',null,'prep-panel '+cls);if(title)e.append($('h2',title));view.append(e);return e};
  function mission(classView=false){const p=panel(classView?'':'🎯 Speaking Mission');const box=classView?$('div',null,'prep-class-mission'):p;if(classView)p.append(box);box.append($('h3',(classView?'🎯 ':'')+lesson.missionTitle));lesson.mission.forEach(t=>box.append($('p',t,'prep-mission-copy')));return p}
  function updateCount(){const s=sectionState(),c=dialog.querySelector('.prep-guide-count');if(c)c.textContent=String(Object.keys(s.targets).length);const k=dialog.querySelector('.prep-target-meter');if(k)k.textContent=Object.keys(s.used).length+' / '+Object.keys(s.targets).length+' used'}
- function targets(classView){const p=panel(''),s=sectionState(),heading=$('div',null,'prep-class-top');heading.append($('h2','My speaking targets'));if(classView)heading.append($('span','','prep-target-meter'));p.append(heading);const a=Object.values(s.targets);if(!a.length)p.append($('p','No targets yet. Tap the target icon in Lesson or Patterns.','prep-muted'));else for(const item of a){const id=keyOf(item.date,item.en),r=$('div',null,'prep-class-target'),label=$(classView?'label':'div',null,'prep-class-target-label'),txt=$('div');txt.append($('strong',item.en),$('p',item.ko,'prep-ko'));if(classView){const c=$('input');c.type='checkbox';c.checked=!!s.used[id];c.setAttribute('aria-label','Used '+item.en);c.onchange=()=>{if(c.checked)s.used[id]=true;else delete s.used[id];save();updateCount();r.classList.toggle('prep-done',c.checked)};label.append(c);r.classList.toggle('prep-done',c.checked)}label.append(txt);r.append(label);if(!classView)r.append(iconButton('remove','Remove target '+item.en,()=>{delete s.targets[id];delete s.used[id];save();render(false)}));p.append(r)}updateCount()}
+ function targets(classView){const p=panel(''),s=sectionState(),heading=$('div',null,'prep-class-top');heading.append($('h2','My speaking targets'));if(classView){heading.className+=' prep-tour-class-target-heading';heading.append($('span','','prep-target-meter'))}p.append(heading);const a=Object.values(s.targets);if(!a.length)p.append($('p','No targets yet. Tap the target icon in Lesson or Patterns.','prep-muted'));else for(const item of a){const id=keyOf(item.date,item.en),r=$('div',null,'prep-class-target'),label=$(classView?'label':'div',null,'prep-class-target-label'),txt=$('div');txt.append($('strong',item.en),$('p',item.ko,'prep-ko'));if(classView){const c=$('input');c.type='checkbox';c.checked=!!s.used[id];c.setAttribute('aria-label','Used '+item.en);c.onchange=()=>{if(c.checked)s.used[id]=true;else delete s.used[id];save();updateCount();r.classList.toggle('prep-done',c.checked)};label.append(c);r.classList.toggle('prep-done',c.checked)}label.append(txt);r.append(label);if(!classView)r.append(iconButton('remove','Remove target '+item.en,()=>{delete s.targets[id];delete s.used[id];save();render(false)}));p.append(r)}updateCount()}
  function classNotes(){const p=panel(''),s=sectionState(),heading=$('div',null,'prep-class-top');heading.append($('h2','📝 My preparation notes'),btn('Edit',()=>switchTab('prep'),'prep-secondary'));p.append(heading);let n=0;lesson.notes.forEach((v,i)=>{if(s.notes[i]?.trim()){const row=$('div',null,'prep-class-note');row.append($('strong',v.label),$('p',s.notes[i]));p.append(row);n++}});if(!n)p.append($('p','Your preparation notes will appear here.','prep-muted'))}
- function renderHeader(){top.replaceChildren();const row=$('div',null,'prep-headrow'),brand=btn('',()=>dialog.close(),'prep-back');brand.append($('span','←','prep-back-arrow'),$('strong','reps.','prep-wordmark'),$('small','Speaking Club','prep-brand'));brand.setAttribute('aria-label','Back to Lesson Files');const bank=btn('',()=>switchTab(tab==='saved'?'lesson':'saved'),'prep-bank-button');bank.append(icon('bookmark'),document.createTextNode('My Expressions'));bank.setAttribute('aria-current',tab==='saved'?'page':'false');row.append(brand,bank);top.append(row);
+ function renderHeader(){top.replaceChildren();const row=$('div',null,'prep-headrow'),brand=btn('',()=>dialog.close(),'prep-back');brand.append($('span','←','prep-back-arrow'),$('strong','reps.','prep-wordmark'),$('small','Speaking Club','prep-brand'));brand.setAttribute('aria-label','Back to Lesson Files');const bank=btn('',()=>switchTab(tab==='saved'?'lesson':'saved'),'prep-bank-button');bank.append(icon('bookmark'),document.createTextNode('My Expressions'));bank.setAttribute('aria-current',tab==='saved'?'page':'false');const help=btn('?',()=>startTutorial(),'prep-tutorial-button');help.setAttribute('aria-label','사용법 다시 보기');help.title='사용법 다시 보기';const headerActions=$('div',null,'prep-header-actions');headerActions.append(bank,help);row.append(brand,headerActions);top.append(row);
   if(usable.length>1){const label=$('label','Week','prep-week'),select=$('select');for(const p of usable){const o=$('option',p.start+' – '+p.end);o.value=p.id;o.selected=p.id===pack.id;select.append(o)}select.onchange=()=>{pack=usable.find(p=>p.id===select.value);switchLesson(pack.prep.lessons[0])};label.append(select);top.append(label)}
   if(tab!=='saved'){const days=$('nav',null,'prep-days');days.setAttribute('aria-label','Select lesson day');for(const l of pack.prep.lessons){const b=btn(dateLabel(l.date),()=>switchLesson(l),'prep-day');b.setAttribute('aria-pressed',String(l.date===lesson.date));days.append(b)}top.append(days)}
  }
  function jumpTo(i){if(tab!=='lesson'){switchTab('lesson')}requestAnimationFrame(()=>{body.querySelector('[data-section="'+i+'"]')?.scrollIntoView({block:'start',behavior:'smooth'})})}
  function renderReader(){const sidebar=$('aside',null,'prep-sidebar'),nav=$('nav',null,'prep-sidebar-nav');sidebar.append($('div','LESSON CONTENTS','prep-sidebar-heading'));nav.setAttribute('aria-label','Lesson contents');lesson.sections.forEach((s,i)=>nav.append(btn(s.title,()=>jumpTo(i),'prep-sidebar-link')));sidebar.append(nav);body.append(sidebar);const hero=$('header',null,'prep-hero'),dateText=new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(lesson.date+'T12:00:00Z')).toUpperCase();hero.append($('div',dateText,'prep-date'),$('h1',lesson.title),$('p',lesson.ko,'prep-hero-ko'));body.append(hero);
-  const reader=$('div',null,'prep-reader'),tabs=$('nav',null,'prep-tabs');tabs.setAttribute('aria-label','Lesson modes');tabs.setAttribute('role','tablist');for(const [id,label] of [['lesson','Lesson'],['prep','Prep'],['class','Class'],['patterns','Patterns']]){const b=btn(label,()=>switchTab(id),'prep-tab');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===id));tabs.append(b)}reader.append(tabs);
+  const reader=$('div',null,'prep-reader'),tabs=$('nav',null,'prep-tabs');tabs.setAttribute('aria-label','Lesson modes');tabs.setAttribute('role','tablist');for(const [id,label] of [['lesson','Lesson'],['prep','Prep'],['class','Class'],['patterns','Patterns']]){const b=btn(label,()=>switchTab(id),'prep-tab');b.dataset.mode=id;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===id));tabs.append(b)}reader.append(tabs);
   const tools=$('div',null,'prep-tools'),sizes=$('div',null,'prep-text-size'),out=$('output',state.size+'%');const less=btn('A−',()=>resize(-15),'prep-size-button'),more=btn('A+',()=>resize(15),'prep-size-button');less.setAttribute('aria-label','Decrease text size');more.setAttribute('aria-label','Increase text size');function resize(delta){state.size=Math.min(145,Math.max(85,state.size+delta));out.textContent=state.size+'%';less.disabled=state.size<=85;more.disabled=state.size>=145;save();applyPreferences()}less.disabled=state.size<=85;more.disabled=state.size>=145;sizes.append(less,out,more);tools.append(sizes);
   const translation=btn(state.hideKo?'Show Korean':'Hide Korean',()=>{state.hideKo=!state.hideKo;save();applyPreferences();translation.textContent=state.hideKo?'Show Korean':'Hide Korean';translation.setAttribute('aria-pressed',String(state.hideKo))},'prep-translation-toggle');translation.setAttribute('aria-pressed',String(state.hideKo));translation.title='Show or hide Korean example sentence translations only';tools.append(translation);
   if(tab==='lesson'){const jump=$('select');jump.setAttribute('aria-label','Jump to section');const first=$('option','Jump to section');first.value='';jump.append(first);lesson.sections.forEach((s,i)=>{const o=$('option',s.title);o.value=String(i);jump.append(o)});jump.onchange=()=>{if(jump.value!=='')jumpTo(jump.value)};tools.append(jump)}reader.append(tools);body.append(reader);
@@ -84,5 +84,66 @@ export function openPrep({packs,packId,date,uid,track}){
   }
   updateCount();body.scrollTop=reset?0:before
  }
- try{render(true);dialog.showModal()}catch(e){dialog.remove();document.body.style.overflow=oldOverflow;activeDialog=null;throw e}
+ // First-use guide: stored alongside each user's local prep preferences.
+ // The tour never adds/removes real targets, bookmarks, or notes.
+ const tourSteps=[
+  {tab:'lesson',selector:'.prep-tab[data-mode="lesson"]',title:'Lesson · 수업 자료',text:'수업 전 Lesson에서 새 표현과 예문을 살펴보세요. 위의 날짜를 눌러 다른 날의 수업도 열 수 있어요.'},
+  {tab:'lesson',selector:'.prep-vocab-row .prep-target',fallbackTab:'patterns',fallbackSelector:'.prep-pattern-row .prep-target',title:'🎯 수업에서 써 볼 표현',text:'표현 옆의 과녁 아이콘을 누르면 오늘의 speaking target으로 추가돼요. 이번 수업에서 꼭 써 보고 싶은 표현을 골라 보세요!'},
+  {tab:'prep',selector:'.prep-note-label textarea',fallbackSelector:'.prep-tab[data-mode="prep"]',title:'Prep · 미리 준비하기',text:'미션을 확인하고 대화에 사용할 키워드나 생각을 간단히 적어 보세요. 준비한 메모와 선택한 표현은 Class에서도 확인할 수 있어요.'},
+  {tab:'class',selector:'.prep-class-target-label input',fallbackSelector:'.prep-tour-class-target-heading',title:'Class · 실제로 써 보기',text:'대화할 때 준비한 메모와 speaking targets를 참고하세요. 선택한 표현을 실제로 사용했다면 체크하고, 아래의 후속 질문으로 대화를 이어 가세요!'},
+  {tab:'patterns',selector:'.prep-pattern-row .prep-bookmark',fallbackSelector:'.prep-tab[data-mode="patterns"]',title:'Patterns · 표현 저장하기',text:'다시 연습하고 싶은 표현은 북마크 아이콘으로 저장하세요. 과녁 아이콘을 누르면 수업에서 사용할 표현으로도 추가할 수 있어요.'},
+  {tab:'patterns',selector:'.prep-bank-button',title:'My Expressions · 나만의 표현집',text:'저장한 표현은 My Expressions에서 언제든 다시 확인할 수 있어요. 다음 수업에서도 계속 모아 보세요!'}
+ ];
+ function startTutorial(){
+  if(tour)return;
+  state.tutorialSeen=true;save();
+  const layer=$('div',null,'prep-tour-layer'),spot=$('div',null,'prep-tour-spotlight'),popup=$('section',null,'prep-tour-popup');
+  popup.setAttribute('role','dialog');popup.setAttribute('aria-modal','true');popup.setAttribute('aria-label','Interactive Lesson Prep 사용법');layer.append(spot,popup);dialog.append(layer);
+  tour={layer,spot,popup,index:0,originalTab:tab,originalScroll:body.scrollTop,anchor:null};
+  shell.inert=true;window.addEventListener('resize',positionTour);body.addEventListener('scroll',positionTour,{passive:true});
+  showTourStep(0);
+ }
+ function positionTour(){
+  if(!tour||!tour.anchor||!tour.anchor.isConnected)return;
+  const {spot,popup,anchor}=tour,rect=anchor.getBoundingClientRect(),frame=dialog.getBoundingClientRect();
+  const w=dialog.clientWidth,h=dialog.clientHeight,pad=8,gap=13,edge=12;
+  const left=Math.max(edge,rect.left-frame.left),right=Math.min(w-edge,rect.right-frame.left);
+  const topY=Math.max(edge,rect.top-frame.top),bottom=Math.min(h-edge,rect.bottom-frame.top);
+  if(right<=left||bottom<=topY){spot.style.visibility='hidden';popup.style.left=Math.max(edge,(w-popup.offsetWidth)/2)+'px';popup.style.top=Math.max(edge,(h-popup.offsetHeight)/2)+'px';popup.dataset.placement='center';return;}
+  spot.style.visibility='visible';
+  const x=Math.max(2,left-pad),y=Math.max(2,topY-pad),sw=Math.min(w-2,right+pad)-x,sh=Math.min(h-2,bottom+pad)-y;
+  Object.assign(spot.style,{left:x+'px',top:y+'px',width:sw+'px',height:sh+'px'});
+  const pw=popup.offsetWidth,ph=popup.offsetHeight,center=(left+right)/2;const px=Math.max(edge,Math.min(w-pw-edge,center-pw/2));
+  const below=y+sh+gap,above=y-ph-gap,roomBelow=h-edge-below,roomAbove=y-gap-edge;
+  let py,placement;
+  if(roomBelow>=ph||roomBelow>=roomAbove){py=Math.min(h-ph-edge,below);placement='below'}else{py=Math.max(edge,above);placement='above'}
+  // On very short screens the popup stays within the viewport even if it overlaps the spotlight.
+  py=Math.max(edge,Math.min(h-ph-edge,py));if((placement==='below'&&py<y+sh)||(placement==='above'&&py+ph>y))placement='center';
+  popup.dataset.placement=placement;popup.style.left=px+'px';popup.style.top=py+'px';popup.style.setProperty('--prep-tour-arrow',Math.max(20,Math.min(pw-20,center-px))+'px');
+ }
+ function showTourStep(i){
+  if(!tour)return;const step=tourSteps[i];tour.index=i;
+  if(tab!==step.tab){tab=step.tab;render(true)}
+  let anchor=dialog.querySelector(step.selector);
+  if(!anchor&&step.fallbackTab){tab=step.fallbackTab;render(true);anchor=dialog.querySelector(step.fallbackSelector)}
+  if(!anchor&&step.fallbackSelector)anchor=dialog.querySelector(step.fallbackSelector);
+  tour.anchor=anchor||dialog.querySelector('.prep-hero')||dialog.querySelector('.prep-bank-button');
+  const popup=tour.popup;const progress=$('div','사용법 '+(i+1)+' / '+tourSteps.length,'prep-tour-progress'),heading=$('h2',step.title),message=$('p',step.text),actions=$('div',null,'prep-tour-actions');
+  const skip=btn('건너뛰기',()=>finishTutorial(),'prep-tour-skip'),nav=$('div',null,'prep-tour-nav');if(i>0)nav.append(btn('이전',()=>showTourStep(i-1),'prep-tour-prev'));
+  const next=btn(i===tourSteps.length-1?'시작하기':'다음',()=>i===tourSteps.length-1?finishTutorial():showTourStep(i+1),'prep-tour-next');nav.append(next);actions.append(skip,nav);popup.replaceChildren(progress,heading,message,actions);
+  if(tour.anchor&&body.contains(tour.anchor))tour.anchor.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  positionTour();requestAnimationFrame(()=>{if(tour&&tour.index===i){positionTour();next.focus({preventScroll:true})}});
+ }
+ function finishTutorial(restore=true){
+  if(!tour)return;const {layer,originalTab,originalScroll}=tour;tour=null;window.removeEventListener('resize',positionTour);body.removeEventListener('scroll',positionTour);layer.remove();shell.inert=false;
+  if(restore){tab=originalTab;render(false);body.scrollTop=originalScroll;dialog.querySelector('.prep-tutorial-button')?.focus({preventScroll:true})}
+ }
+ dialog.addEventListener('cancel',e=>{if(tour){e.preventDefault();finishTutorial()}});
+ dialog.addEventListener('keydown',e=>{
+  if(!tour)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finishTutorial();return;}
+  if(e.key==='Tab'){const buttons=Array.from(tour.popup.querySelectorAll('button')),first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+ });
+
+ try{render(true);dialog.showModal();if(!state.tutorialSeen)startTutorial()}catch(e){dialog.remove();document.body.style.overflow=oldOverflow;activeDialog=null;throw e}
 }

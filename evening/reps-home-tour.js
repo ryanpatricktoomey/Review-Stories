@@ -9,7 +9,7 @@ const steps=[
  {selector:'.top-actions',title:'Reps에 오신 것을 환영해요!',text:'프로필에서 Google 계정으로 로그인하고 닉네임과 수업 시간을 설정해 주세요. 🔔 알림에서는 새 활동과 소식을 확인할 수 있어요.'},
  {selector:'a[href="lesson-files.html"]',title:'Lesson Files · 수업 자료',text:'매주 수업 자료와 PDF를 확인하세요. Interactive Lesson Prep에서는 표현을 골라 보고 수업 전에 미션을 준비할 수 있어요.'},
  {selector:'a[href="monthly-collections.html"]',title:'Monthly Collections · 월간 복습',text:'지난달 수업 자료와 복습 내용을 한곳에서 다시 살펴보세요. 해당 월의 수강 인증을 하면 이용할 수 있어요.'},
- {selector:'#review-toggle',title:'Today’s Review · 오늘의 복습',text:'수업에서 배운 표현을 복습하고 예문과 함께 다시 연습해 보세요.'},
+ {selector:'#review-toggle',title:'Today’s Review · 오늘의 복습',text:'수업 자료와 수업 중 나온 질문을 바탕으로 만든 복습 스토리예요. 스토리를 읽으며 수업에서 배운 표현을 다시 익혀 보세요.'},
  {selector:null,title:'Quick Reps · 짧은 복습',text:'Reps에 들어올 때 짧은 복습 문제가 자동으로 나올 수 있어요. 한 문제씩 풀고 바로 정답과 해설을 확인해 보세요.'},
  {selector:'#reps-daily-card .dashboard-tile',title:'Daily Challenge · 매일 도전',text:'챌린지가 열리면 2분 안에 10문제에 도전하세요! 한 번만 도전할 수 있고, 순위와 정답은 결과 화면에서 확인할 수 있어요.',unavailable:'챌린지가 공개되면 홈 화면에 버튼이 나타나요. 2분 안에 10문제에 한 번 도전하고, 결과와 순위를 확인해 보세요.'},
  {selector:'#bonus-toggle',title:'Bonus Activity · 추가 활동',text:track==='evening'?'일주일에 두 번 올라오는 추가 활동으로 영어 문장을 써 보거나 다른 수강생의 답변을 읽고 소통해 보세요.':'새로운 추가 활동이 올라오면 영어 문장을 써 보거나 다른 수강생의 답변을 읽고 소통해 보세요.'},
